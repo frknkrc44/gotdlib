@@ -19,6 +19,7 @@ const (
 	ClassStickerType                            = "StickerType"
 	ClassStickerFullType                        = "StickerFullType"
 	ClassPollType                               = "PollType"
+	ClassInputPollType                          = "InputPollType"
 	ClassProfileTab                             = "ProfileTab"
 	ClassUserType                               = "UserType"
 	ClassBusinessAwayMessageSchedule            = "BusinessAwayMessageSchedule"
@@ -34,6 +35,8 @@ const (
 	ClassAffiliateProgramSortOrder              = "AffiliateProgramSortOrder"
 	ClassCanSendGiftResult                      = "CanSendGiftResult"
 	ClassUpgradedGiftOrigin                     = "UpgradedGiftOrigin"
+	ClassUpgradedGiftAttributeRarity            = "UpgradedGiftAttributeRarity"
+	ClassCraftGiftResult                        = "CraftGiftResult"
 	ClassUpgradedGiftAttributeId                = "UpgradedGiftAttributeId"
 	ClassGiftForResaleOrder                     = "GiftForResaleOrder"
 	ClassGiftResaleResult                       = "GiftResaleResult"
@@ -72,8 +75,10 @@ const (
 	ClassChatAvailableReactions                 = "ChatAvailableReactions"
 	ClassPublicChatType                         = "PublicChatType"
 	ClassChatActionBar                          = "ChatActionBar"
+	ClassButtonStyle                            = "ButtonStyle"
 	ClassKeyboardButtonType                     = "KeyboardButtonType"
 	ClassInlineKeyboardButtonType               = "InlineKeyboardButtonType"
+	ClassKeyboardButtonSource                   = "KeyboardButtonSource"
 	ClassReplyMarkup                            = "ReplyMarkup"
 	ClassLoginUrlInfo                           = "LoginUrlInfo"
 	ClassWebAppOpenMode                         = "WebAppOpenMode"
@@ -98,7 +103,10 @@ const (
 	ClassPassportElementErrorSource             = "PassportElementErrorSource"
 	ClassInputPassportElementErrorSource        = "InputPassportElementErrorSource"
 	ClassMessageContent                         = "MessageContent"
+	ClassDateTimePartPrecision                  = "DateTimePartPrecision"
+	ClassDateTimeFormattingType                 = "DateTimeFormattingType"
 	ClassTextEntityType                         = "TextEntityType"
+	ClassDiffEntityType                         = "DiffEntityType"
 	ClassInputPaidMediaType                     = "InputPaidMediaType"
 	ClassMessageSchedulingState                 = "MessageSchedulingState"
 	ClassMessageSelfDestructType                = "MessageSelfDestructType"
@@ -111,6 +119,7 @@ const (
 	ClassEmojiCategoryType                      = "EmojiCategoryType"
 	ClassStoryAreaType                          = "StoryAreaType"
 	ClassInputStoryAreaType                     = "InputStoryAreaType"
+	ClassStoryContentType                       = "StoryContentType"
 	ClassStoryContent                           = "StoryContent"
 	ClassInputStoryContent                      = "InputStoryContent"
 	ClassStoryList                              = "StoryList"
@@ -121,6 +130,7 @@ const (
 	ClassResendCodeReason                       = "ResendCodeReason"
 	ClassCallDiscardReason                      = "CallDiscardReason"
 	ClassCallServerType                         = "CallServerType"
+	ClassInputCall                              = "InputCall"
 	ClassCallState                              = "CallState"
 	ClassGroupCallVideoQuality                  = "GroupCallVideoQuality"
 	ClassInviteGroupCallParticipantResult       = "InviteGroupCallParticipantResult"
@@ -173,6 +183,7 @@ const (
 	ClassReportReason                           = "ReportReason"
 	ClassReportChatResult                       = "ReportChatResult"
 	ClassReportStoryResult                      = "ReportStoryResult"
+	ClassSettingsSection                        = "SettingsSection"
 	ClassInternalLinkType                       = "InternalLinkType"
 	ClassBlockList                              = "BlockList"
 	ClassFileType                               = "FileType"
@@ -202,6 +213,10 @@ const (
 	ClassTextEntity                             = "TextEntity"
 	ClassTextEntities                           = "TextEntities"
 	ClassFormattedText                          = "FormattedText"
+	ClassDiffEntity                             = "DiffEntity"
+	ClassDiffText                               = "DiffText"
+	ClassFixedText                              = "FixedText"
+	ClassTextCompositionStyle                   = "TextCompositionStyle"
 	ClassTermsOfService                         = "TermsOfService"
 	ClassPasskey                                = "Passkey"
 	ClassPasskeys                               = "Passkeys"
@@ -218,6 +233,7 @@ const (
 	ClassClosedVectorPath                       = "ClosedVectorPath"
 	ClassOutline                                = "Outline"
 	ClassPollOption                             = "PollOption"
+	ClassInputPollOption                        = "InputPollOption"
 	ClassChecklistTask                          = "ChecklistTask"
 	ClassInputChecklistTask                     = "InputChecklistTask"
 	ClassChecklist                              = "Checklist"
@@ -330,6 +346,8 @@ const (
 	ClassGiftsForResale                         = "GiftsForResale"
 	ClassReceivedGift                           = "ReceivedGift"
 	ClassReceivedGifts                          = "ReceivedGifts"
+	ClassAttributeCraftPersistenceProbability   = "AttributeCraftPersistenceProbability"
+	ClassGiftsForCrafting                       = "GiftsForCrafting"
 	ClassGiftUpgradePreview                     = "GiftUpgradePreview"
 	ClassGiftUpgradeVariants                    = "GiftUpgradeVariants"
 	ClassAuctionBid                             = "AuctionBid"
@@ -380,6 +398,8 @@ const (
 	ClassMessageSenders                         = "MessageSenders"
 	ClassChatMessageSender                      = "ChatMessageSender"
 	ClassChatMessageSenders                     = "ChatMessageSenders"
+	ClassPollVoter                              = "PollVoter"
+	ClassPollVoters                             = "PollVoters"
 	ClassMessageViewer                          = "MessageViewer"
 	ClassMessageViewers                         = "MessageViewers"
 	ClassForwardSource                          = "ForwardSource"
@@ -446,6 +466,7 @@ const (
 	ClassAccountInfo                            = "AccountInfo"
 	ClassKeyboardButton                         = "KeyboardButton"
 	ClassInlineKeyboardButton                   = "InlineKeyboardButton"
+	ClassOauthLinkInfo                          = "OauthLinkInfo"
 	ClassThemeParameters                        = "ThemeParameters"
 	ClassFoundWebApp                            = "FoundWebApp"
 	ClassWebAppInfo                             = "WebAppInfo"
@@ -508,6 +529,7 @@ const (
 	ClassMessageSendOptions                     = "MessageSendOptions"
 	ClassMessageCopyOptions                     = "MessageCopyOptions"
 	ClassMessageProperties                      = "MessageProperties"
+	ClassPollOptionProperties                   = "PollOptionProperties"
 	ClassEmojiKeyword                           = "EmojiKeyword"
 	ClassEmojiKeywords                          = "EmojiKeywords"
 	ClassStickers                               = "Stickers"
@@ -617,6 +639,7 @@ const (
 	ClassNotificationSounds                     = "NotificationSounds"
 	ClassNotification                           = "Notification"
 	ClassNotificationGroup                      = "NotificationGroup"
+	ClassProxy                                  = "Proxy"
 	ClassJsonObjectMember                       = "JsonObjectMember"
 	ClassUserPrivacySettingRules                = "UserPrivacySettingRules"
 	ClassReadDatePrivacySettings                = "ReadDatePrivacySettings"
@@ -655,8 +678,8 @@ const (
 	ClassFileDownloadedPrefixSize               = "FileDownloadedPrefixSize"
 	ClassStarCount                              = "StarCount"
 	ClassDeepLinkInfo                           = "DeepLinkInfo"
-	ClassProxy                                  = "Proxy"
-	ClassProxies                                = "Proxies"
+	ClassAddedProxy                             = "AddedProxy"
+	ClassAddedProxies                           = "AddedProxies"
 	ClassInputSticker                           = "InputSticker"
 	ClassDateRange                              = "DateRange"
 	ClassStatisticalValue                       = "StatisticalValue"
@@ -711,6 +734,10 @@ const (
 	TypeTextEntity                                              = "textEntity"
 	TypeTextEntities                                            = "textEntities"
 	TypeFormattedText                                           = "formattedText"
+	TypeDiffEntity                                              = "diffEntity"
+	TypeDiffText                                                = "diffText"
+	TypeFixedText                                               = "fixedText"
+	TypeTextCompositionStyle                                    = "textCompositionStyle"
 	TypeTermsOfService                                          = "termsOfService"
 	TypePasskey                                                 = "passkey"
 	TypePasskeys                                                = "passkeys"
@@ -766,8 +793,11 @@ const (
 	TypeClosedVectorPath                                        = "closedVectorPath"
 	TypeOutline                                                 = "outline"
 	TypePollOption                                              = "pollOption"
+	TypeInputPollOption                                         = "inputPollOption"
 	TypePollTypeRegular                                         = "pollTypeRegular"
 	TypePollTypeQuiz                                            = "pollTypeQuiz"
+	TypeInputPollTypeRegular                                    = "inputPollTypeRegular"
+	TypeInputPollTypeQuiz                                       = "inputPollTypeQuiz"
 	TypeChecklistTask                                           = "checklistTask"
 	TypeInputChecklistTask                                      = "inputChecklistTask"
 	TypeChecklist                                               = "checklist"
@@ -909,6 +939,12 @@ const (
 	TypeUpgradedGiftOriginBlockchain                            = "upgradedGiftOriginBlockchain"
 	TypeUpgradedGiftOriginPrepaidUpgrade                        = "upgradedGiftOriginPrepaidUpgrade"
 	TypeUpgradedGiftOriginOffer                                 = "upgradedGiftOriginOffer"
+	TypeUpgradedGiftOriginCraft                                 = "upgradedGiftOriginCraft"
+	TypeUpgradedGiftAttributeRarityPerMille                     = "upgradedGiftAttributeRarityPerMille"
+	TypeUpgradedGiftAttributeRarityUncommon                     = "upgradedGiftAttributeRarityUncommon"
+	TypeUpgradedGiftAttributeRarityRare                         = "upgradedGiftAttributeRarityRare"
+	TypeUpgradedGiftAttributeRarityEpic                         = "upgradedGiftAttributeRarityEpic"
+	TypeUpgradedGiftAttributeRarityLegendary                    = "upgradedGiftAttributeRarityLegendary"
 	TypeUpgradedGiftModel                                       = "upgradedGiftModel"
 	TypeUpgradedGiftSymbol                                      = "upgradedGiftSymbol"
 	TypeUpgradedGiftBackdropColors                              = "upgradedGiftBackdropColors"
@@ -919,6 +955,10 @@ const (
 	TypeUpgradedGift                                            = "upgradedGift"
 	TypeUpgradedGiftValueInfo                                   = "upgradedGiftValueInfo"
 	TypeUpgradeGiftResult                                       = "upgradeGiftResult"
+	TypeCraftGiftResultSuccess                                  = "craftGiftResultSuccess"
+	TypeCraftGiftResultTooEarly                                 = "craftGiftResultTooEarly"
+	TypeCraftGiftResultInvalidGift                              = "craftGiftResultInvalidGift"
+	TypeCraftGiftResultFail                                     = "craftGiftResultFail"
 	TypeAvailableGift                                           = "availableGift"
 	TypeAvailableGifts                                          = "availableGifts"
 	TypeGiftUpgradePrice                                        = "giftUpgradePrice"
@@ -939,6 +979,8 @@ const (
 	TypeSentGiftUpgraded                                        = "sentGiftUpgraded"
 	TypeReceivedGift                                            = "receivedGift"
 	TypeReceivedGifts                                           = "receivedGifts"
+	TypeAttributeCraftPersistenceProbability                    = "attributeCraftPersistenceProbability"
+	TypeGiftsForCrafting                                        = "giftsForCrafting"
 	TypeGiftUpgradePreview                                      = "giftUpgradePreview"
 	TypeGiftUpgradeVariants                                     = "giftUpgradeVariants"
 	TypeAuctionBid                                              = "auctionBid"
@@ -1004,6 +1046,8 @@ const (
 	TypeTonTransactionTypeGiftPurchaseOffer                     = "tonTransactionTypeGiftPurchaseOffer"
 	TypeTonTransactionTypeUpgradedGiftPurchase                  = "tonTransactionTypeUpgradedGiftPurchase"
 	TypeTonTransactionTypeUpgradedGiftSale                      = "tonTransactionTypeUpgradedGiftSale"
+	TypeTonTransactionTypeStakeDiceStake                        = "tonTransactionTypeStakeDiceStake"
+	TypeTonTransactionTypeStakeDicePayout                       = "tonTransactionTypeStakeDicePayout"
 	TypeTonTransactionTypeUnsupported                           = "tonTransactionTypeUnsupported"
 	TypeTonTransaction                                          = "tonTransaction"
 	TypeTonTransactions                                         = "tonTransactions"
@@ -1088,6 +1132,8 @@ const (
 	TypeMessageSenders                                          = "messageSenders"
 	TypeChatMessageSender                                       = "chatMessageSender"
 	TypeChatMessageSenders                                      = "chatMessageSenders"
+	TypePollVoter                                               = "pollVoter"
+	TypePollVoters                                              = "pollVoters"
 	TypeMessageReadDateRead                                     = "messageReadDateRead"
 	TypeMessageReadDateUnread                                   = "messageReadDateUnread"
 	TypeMessageReadDateTooOld                                   = "messageReadDateTooOld"
@@ -1221,12 +1267,17 @@ const (
 	TypeChatActionBarAddContact                                 = "chatActionBarAddContact"
 	TypeChatActionBarSharePhoneNumber                           = "chatActionBarSharePhoneNumber"
 	TypeChatActionBarJoinRequest                                = "chatActionBarJoinRequest"
+	TypeButtonStyleDefault                                      = "buttonStyleDefault"
+	TypeButtonStylePrimary                                      = "buttonStylePrimary"
+	TypeButtonStyleDanger                                       = "buttonStyleDanger"
+	TypeButtonStyleSuccess                                      = "buttonStyleSuccess"
 	TypeKeyboardButtonTypeText                                  = "keyboardButtonTypeText"
 	TypeKeyboardButtonTypeRequestPhoneNumber                    = "keyboardButtonTypeRequestPhoneNumber"
 	TypeKeyboardButtonTypeRequestLocation                       = "keyboardButtonTypeRequestLocation"
 	TypeKeyboardButtonTypeRequestPoll                           = "keyboardButtonTypeRequestPoll"
 	TypeKeyboardButtonTypeRequestUsers                          = "keyboardButtonTypeRequestUsers"
 	TypeKeyboardButtonTypeRequestChat                           = "keyboardButtonTypeRequestChat"
+	TypeKeyboardButtonTypeRequestManagedBot                     = "keyboardButtonTypeRequestManagedBot"
 	TypeKeyboardButtonTypeWebApp                                = "keyboardButtonTypeWebApp"
 	TypeKeyboardButton                                          = "keyboardButton"
 	TypeInlineKeyboardButtonTypeUrl                             = "inlineKeyboardButtonTypeUrl"
@@ -1239,6 +1290,8 @@ const (
 	TypeInlineKeyboardButtonTypeBuy                             = "inlineKeyboardButtonTypeBuy"
 	TypeInlineKeyboardButtonTypeUser                            = "inlineKeyboardButtonTypeUser"
 	TypeInlineKeyboardButtonTypeCopyText                        = "inlineKeyboardButtonTypeCopyText"
+	TypeKeyboardButtonSourceMessage                             = "keyboardButtonSourceMessage"
+	TypeKeyboardButtonSourceWebApp                              = "keyboardButtonSourceWebApp"
 	TypeInlineKeyboardButton                                    = "inlineKeyboardButton"
 	TypeReplyMarkupRemoveKeyboard                               = "replyMarkupRemoveKeyboard"
 	TypeReplyMarkupForceReply                                   = "replyMarkupForceReply"
@@ -1246,6 +1299,7 @@ const (
 	TypeReplyMarkupInlineKeyboard                               = "replyMarkupInlineKeyboard"
 	TypeLoginUrlInfoOpen                                        = "loginUrlInfoOpen"
 	TypeLoginUrlInfoRequestConfirmation                         = "loginUrlInfoRequestConfirmation"
+	TypeOauthLinkInfo                                           = "oauthLinkInfo"
 	TypeThemeParameters                                         = "themeParameters"
 	TypeWebAppOpenModeCompact                                   = "webAppOpenModeCompact"
 	TypeWebAppOpenModeFullSize                                  = "webAppOpenModeFullSize"
@@ -1355,6 +1409,7 @@ const (
 	TypeLinkPreviewTypeMessage                                  = "linkPreviewTypeMessage"
 	TypeLinkPreviewTypePhoto                                    = "linkPreviewTypePhoto"
 	TypeLinkPreviewTypePremiumGiftCode                          = "linkPreviewTypePremiumGiftCode"
+	TypeLinkPreviewTypeRequestManagedBot                        = "linkPreviewTypeRequestManagedBot"
 	TypeLinkPreviewTypeShareableChatFolder                      = "linkPreviewTypeShareableChatFolder"
 	TypeLinkPreviewTypeSticker                                  = "linkPreviewTypeSticker"
 	TypeLinkPreviewTypeStickerSet                               = "linkPreviewTypeStickerSet"
@@ -1515,11 +1570,17 @@ const (
 	TypeMessageVideoChatStarted                                 = "messageVideoChatStarted"
 	TypeMessageVideoChatEnded                                   = "messageVideoChatEnded"
 	TypeMessageInviteVideoChatParticipants                      = "messageInviteVideoChatParticipants"
+	TypeMessagePollOptionAdded                                  = "messagePollOptionAdded"
+	TypeMessagePollOptionDeleted                                = "messagePollOptionDeleted"
 	TypeMessageBasicGroupChatCreate                             = "messageBasicGroupChatCreate"
 	TypeMessageSupergroupChatCreate                             = "messageSupergroupChatCreate"
 	TypeMessageChatChangeTitle                                  = "messageChatChangeTitle"
 	TypeMessageChatChangePhoto                                  = "messageChatChangePhoto"
 	TypeMessageChatDeletePhoto                                  = "messageChatDeletePhoto"
+	TypeMessageChatOwnerLeft                                    = "messageChatOwnerLeft"
+	TypeMessageChatOwnerChanged                                 = "messageChatOwnerChanged"
+	TypeMessageChatHasProtectedContentToggled                   = "messageChatHasProtectedContentToggled"
+	TypeMessageChatHasProtectedContentDisableRequested          = "messageChatHasProtectedContentDisableRequested"
 	TypeMessageChatAddMembers                                   = "messageChatAddMembers"
 	TypeMessageChatJoinByLink                                   = "messageChatJoinByLink"
 	TypeMessageChatJoinByRequest                                = "messageChatJoinByRequest"
@@ -1540,6 +1601,7 @@ const (
 	TypeMessageSuggestBirthdate                                 = "messageSuggestBirthdate"
 	TypeMessageCustomServiceAction                              = "messageCustomServiceAction"
 	TypeMessageGameScore                                        = "messageGameScore"
+	TypeMessageManagedBotCreated                                = "messageManagedBotCreated"
 	TypeMessagePaymentSuccessful                                = "messagePaymentSuccessful"
 	TypeMessagePaymentSuccessfulBot                             = "messagePaymentSuccessfulBot"
 	TypeMessagePaymentRefunded                                  = "messagePaymentRefunded"
@@ -1577,6 +1639,11 @@ const (
 	TypeMessagePassportDataReceived                             = "messagePassportDataReceived"
 	TypeMessageProximityAlertTriggered                          = "messageProximityAlertTriggered"
 	TypeMessageUnsupported                                      = "messageUnsupported"
+	TypeDateTimePartPrecisionNone                               = "dateTimePartPrecisionNone"
+	TypeDateTimePartPrecisionShort                              = "dateTimePartPrecisionShort"
+	TypeDateTimePartPrecisionLong                               = "dateTimePartPrecisionLong"
+	TypeDateTimeFormattingTypeRelative                          = "dateTimeFormattingTypeRelative"
+	TypeDateTimeFormattingTypeAbsolute                          = "dateTimeFormattingTypeAbsolute"
 	TypeTextEntityTypeMention                                   = "textEntityTypeMention"
 	TypeTextEntityTypeHashtag                                   = "textEntityTypeHashtag"
 	TypeTextEntityTypeCashtag                                   = "textEntityTypeCashtag"
@@ -1599,6 +1666,10 @@ const (
 	TypeTextEntityTypeMentionName                               = "textEntityTypeMentionName"
 	TypeTextEntityTypeCustomEmoji                               = "textEntityTypeCustomEmoji"
 	TypeTextEntityTypeMediaTimestamp                            = "textEntityTypeMediaTimestamp"
+	TypeTextEntityTypeDateTime                                  = "textEntityTypeDateTime"
+	TypeDiffEntityTypeInsert                                    = "diffEntityTypeInsert"
+	TypeDiffEntityTypeReplace                                   = "diffEntityTypeReplace"
+	TypeDiffEntityTypeDelete                                    = "diffEntityTypeDelete"
 	TypeInputThumbnail                                          = "inputThumbnail"
 	TypeInputPaidMediaTypePhoto                                 = "inputPaidMediaTypePhoto"
 	TypeInputPaidMediaTypeVideo                                 = "inputPaidMediaTypeVideo"
@@ -1632,11 +1703,13 @@ const (
 	TypeInputMessageChecklist                                   = "inputMessageChecklist"
 	TypeInputMessageForwarded                                   = "inputMessageForwarded"
 	TypeMessageProperties                                       = "messageProperties"
+	TypePollOptionProperties                                    = "pollOptionProperties"
 	TypeSearchMessagesFilterEmpty                               = "searchMessagesFilterEmpty"
 	TypeSearchMessagesFilterAnimation                           = "searchMessagesFilterAnimation"
 	TypeSearchMessagesFilterAudio                               = "searchMessagesFilterAudio"
 	TypeSearchMessagesFilterDocument                            = "searchMessagesFilterDocument"
 	TypeSearchMessagesFilterPhoto                               = "searchMessagesFilterPhoto"
+	TypeSearchMessagesFilterPoll                                = "searchMessagesFilterPoll"
 	TypeSearchMessagesFilterVideo                               = "searchMessagesFilterVideo"
 	TypeSearchMessagesFilterVoiceNote                           = "searchMessagesFilterVoiceNote"
 	TypeSearchMessagesFilterPhotoAndVideo                       = "searchMessagesFilterPhotoAndVideo"
@@ -1647,6 +1720,7 @@ const (
 	TypeSearchMessagesFilterMention                             = "searchMessagesFilterMention"
 	TypeSearchMessagesFilterUnreadMention                       = "searchMessagesFilterUnreadMention"
 	TypeSearchMessagesFilterUnreadReaction                      = "searchMessagesFilterUnreadReaction"
+	TypeSearchMessagesFilterUnreadPollVote                      = "searchMessagesFilterUnreadPollVote"
 	TypeSearchMessagesFilterFailedToSend                        = "searchMessagesFilterFailedToSend"
 	TypeSearchMessagesFilterPinned                              = "searchMessagesFilterPinned"
 	TypeSearchMessagesChatTypeFilterPrivate                     = "searchMessagesChatTypeFilterPrivate"
@@ -1710,6 +1784,10 @@ const (
 	TypeInputStoryArea                                          = "inputStoryArea"
 	TypeInputStoryAreas                                         = "inputStoryAreas"
 	TypeStoryVideo                                              = "storyVideo"
+	TypeStoryContentTypePhoto                                   = "storyContentTypePhoto"
+	TypeStoryContentTypeVideo                                   = "storyContentTypeVideo"
+	TypeStoryContentTypeLive                                    = "storyContentTypeLive"
+	TypeStoryContentTypeUnsupported                             = "storyContentTypeUnsupported"
 	TypeStoryContentPhoto                                       = "storyContentPhoto"
 	TypeStoryContentVideo                                       = "storyContentVideo"
 	TypeStoryContentLive                                        = "storyContentLive"
@@ -1769,6 +1847,8 @@ const (
 	TypeCallServer                                              = "callServer"
 	TypeCallId                                                  = "callId"
 	TypeGroupCallId                                             = "groupCallId"
+	TypeInputCallDiscarded                                      = "inputCallDiscarded"
+	TypeInputCallFromMessage                                    = "inputCallFromMessage"
 	TypeCallStatePending                                        = "callStatePending"
 	TypeCallStateExchangingKeys                                 = "callStateExchangingKeys"
 	TypeCallStateReady                                          = "callStateReady"
@@ -1890,6 +1970,7 @@ const (
 	TypeChatEventMemberLeft                                     = "chatEventMemberLeft"
 	TypeChatEventMemberPromoted                                 = "chatEventMemberPromoted"
 	TypeChatEventMemberRestricted                               = "chatEventMemberRestricted"
+	TypeChatEventMemberTagChanged                               = "chatEventMemberTagChanged"
 	TypeChatEventMemberSubscriptionExtended                     = "chatEventMemberSubscriptionExtended"
 	TypeChatEventAvailableReactionsChanged                      = "chatEventAvailableReactionsChanged"
 	TypeChatEventBackgroundChanged                              = "chatEventBackgroundChanged"
@@ -1959,6 +2040,7 @@ const (
 	TypePremiumLimitTypeStoryCaptionLength                      = "premiumLimitTypeStoryCaptionLength"
 	TypePremiumLimitTypeStorySuggestedReactionAreaCount         = "premiumLimitTypeStorySuggestedReactionAreaCount"
 	TypePremiumLimitTypeSimilarChatCount                        = "premiumLimitTypeSimilarChatCount"
+	TypePremiumLimitTypeOwnedBotCount                           = "premiumLimitTypeOwnedBotCount"
 	TypePremiumFeatureIncreasedLimits                           = "premiumFeatureIncreasedLimits"
 	TypePremiumFeatureIncreasedUploadFileSize                   = "premiumFeatureIncreasedUploadFileSize"
 	TypePremiumFeatureImprovedDownloadSpeed                     = "premiumFeatureImprovedDownloadSpeed"
@@ -1985,6 +2067,8 @@ const (
 	TypePremiumFeatureMessageEffects                            = "premiumFeatureMessageEffects"
 	TypePremiumFeatureChecklists                                = "premiumFeatureChecklists"
 	TypePremiumFeaturePaidMessages                              = "premiumFeaturePaidMessages"
+	TypePremiumFeatureProtectPrivateChatContent                 = "premiumFeatureProtectPrivateChatContent"
+	TypePremiumFeatureTextComposition                           = "premiumFeatureTextComposition"
 	TypeBusinessFeatureLocation                                 = "businessFeatureLocation"
 	TypeBusinessFeatureOpeningHours                             = "businessFeatureOpeningHours"
 	TypeBusinessFeatureQuickReplies                             = "businessFeatureQuickReplies"
@@ -2135,6 +2219,7 @@ const (
 	TypePushMessageContentProximityAlertTriggered               = "pushMessageContentProximityAlertTriggered"
 	TypePushMessageContentChecklistTasksAdded                   = "pushMessageContentChecklistTasksAdded"
 	TypePushMessageContentChecklistTasksDone                    = "pushMessageContentChecklistTasksDone"
+	TypePushMessageContentPollOptionAdded                       = "pushMessageContentPollOptionAdded"
 	TypePushMessageContentMessageForwards                       = "pushMessageContentMessageForwards"
 	TypePushMessageContentMediaAlbum                            = "pushMessageContentMediaAlbum"
 	TypeNotificationTypeNewMessage                              = "notificationTypeNewMessage"
@@ -2149,6 +2234,7 @@ const (
 	TypeNotificationSounds                                      = "notificationSounds"
 	TypeNotification                                            = "notification"
 	TypeNotificationGroup                                       = "notificationGroup"
+	TypeProxy                                                   = "proxy"
 	TypeOptionValueBoolean                                      = "optionValueBoolean"
 	TypeOptionValueEmpty                                        = "optionValueEmpty"
 	TypeOptionValueInteger                                      = "optionValueInteger"
@@ -2237,7 +2323,27 @@ const (
 	TypeReportStoryResultOk                                     = "reportStoryResultOk"
 	TypeReportStoryResultOptionRequired                         = "reportStoryResultOptionRequired"
 	TypeReportStoryResultTextRequired                           = "reportStoryResultTextRequired"
-	TypeInternalLinkTypeActiveSessions                          = "internalLinkTypeActiveSessions"
+	TypeSettingsSectionAppearance                               = "settingsSectionAppearance"
+	TypeSettingsSectionAskQuestion                              = "settingsSectionAskQuestion"
+	TypeSettingsSectionBusiness                                 = "settingsSectionBusiness"
+	TypeSettingsSectionChatFolders                              = "settingsSectionChatFolders"
+	TypeSettingsSectionDataAndStorage                           = "settingsSectionDataAndStorage"
+	TypeSettingsSectionDevices                                  = "settingsSectionDevices"
+	TypeSettingsSectionEditProfile                              = "settingsSectionEditProfile"
+	TypeSettingsSectionFaq                                      = "settingsSectionFaq"
+	TypeSettingsSectionFeatures                                 = "settingsSectionFeatures"
+	TypeSettingsSectionInAppBrowser                             = "settingsSectionInAppBrowser"
+	TypeSettingsSectionLanguage                                 = "settingsSectionLanguage"
+	TypeSettingsSectionMyStars                                  = "settingsSectionMyStars"
+	TypeSettingsSectionMyToncoins                               = "settingsSectionMyToncoins"
+	TypeSettingsSectionNotifications                            = "settingsSectionNotifications"
+	TypeSettingsSectionPowerSaving                              = "settingsSectionPowerSaving"
+	TypeSettingsSectionPremium                                  = "settingsSectionPremium"
+	TypeSettingsSectionPrivacyAndSecurity                       = "settingsSectionPrivacyAndSecurity"
+	TypeSettingsSectionPrivacyPolicy                            = "settingsSectionPrivacyPolicy"
+	TypeSettingsSectionQrCode                                   = "settingsSectionQrCode"
+	TypeSettingsSectionSearch                                   = "settingsSectionSearch"
+	TypeSettingsSectionSendGift                                 = "settingsSectionSendGift"
 	TypeInternalLinkTypeAttachmentMenuBot                       = "internalLinkTypeAttachmentMenuBot"
 	TypeInternalLinkTypeAuthenticationCode                      = "internalLinkTypeAuthenticationCode"
 	TypeInternalLinkTypeBackground                              = "internalLinkTypeBackground"
@@ -2245,16 +2351,14 @@ const (
 	TypeInternalLinkTypeBotStart                                = "internalLinkTypeBotStart"
 	TypeInternalLinkTypeBotStartInGroup                         = "internalLinkTypeBotStartInGroup"
 	TypeInternalLinkTypeBusinessChat                            = "internalLinkTypeBusinessChat"
-	TypeInternalLinkTypeBuyStars                                = "internalLinkTypeBuyStars"
-	TypeInternalLinkTypeChangePhoneNumber                       = "internalLinkTypeChangePhoneNumber"
+	TypeInternalLinkTypeCallsPage                               = "internalLinkTypeCallsPage"
 	TypeInternalLinkTypeChatAffiliateProgram                    = "internalLinkTypeChatAffiliateProgram"
 	TypeInternalLinkTypeChatBoost                               = "internalLinkTypeChatBoost"
 	TypeInternalLinkTypeChatFolderInvite                        = "internalLinkTypeChatFolderInvite"
-	TypeInternalLinkTypeChatFolderSettings                      = "internalLinkTypeChatFolderSettings"
 	TypeInternalLinkTypeChatInvite                              = "internalLinkTypeChatInvite"
-	TypeInternalLinkTypeDefaultMessageAutoDeleteTimerSettings   = "internalLinkTypeDefaultMessageAutoDeleteTimerSettings"
+	TypeInternalLinkTypeChatSelection                           = "internalLinkTypeChatSelection"
+	TypeInternalLinkTypeContactsPage                            = "internalLinkTypeContactsPage"
 	TypeInternalLinkTypeDirectMessagesChat                      = "internalLinkTypeDirectMessagesChat"
-	TypeInternalLinkTypeEditProfileSettings                     = "internalLinkTypeEditProfileSettings"
 	TypeInternalLinkTypeGame                                    = "internalLinkTypeGame"
 	TypeInternalLinkTypeGiftAuction                             = "internalLinkTypeGiftAuction"
 	TypeInternalLinkTypeGiftCollection                          = "internalLinkTypeGiftCollection"
@@ -2262,34 +2366,35 @@ const (
 	TypeInternalLinkTypeInstantView                             = "internalLinkTypeInstantView"
 	TypeInternalLinkTypeInvoice                                 = "internalLinkTypeInvoice"
 	TypeInternalLinkTypeLanguagePack                            = "internalLinkTypeLanguagePack"
-	TypeInternalLinkTypeLanguageSettings                        = "internalLinkTypeLanguageSettings"
 	TypeInternalLinkTypeLiveStory                               = "internalLinkTypeLiveStory"
-	TypeInternalLinkTypeLoginEmailSettings                      = "internalLinkTypeLoginEmailSettings"
 	TypeInternalLinkTypeMainWebApp                              = "internalLinkTypeMainWebApp"
 	TypeInternalLinkTypeMessage                                 = "internalLinkTypeMessage"
 	TypeInternalLinkTypeMessageDraft                            = "internalLinkTypeMessageDraft"
-	TypeInternalLinkTypeMyStars                                 = "internalLinkTypeMyStars"
-	TypeInternalLinkTypeMyToncoins                              = "internalLinkTypeMyToncoins"
+	TypeInternalLinkTypeMyProfilePage                           = "internalLinkTypeMyProfilePage"
+	TypeInternalLinkTypeNewChannelChat                          = "internalLinkTypeNewChannelChat"
+	TypeInternalLinkTypeNewGroupChat                            = "internalLinkTypeNewGroupChat"
+	TypeInternalLinkTypeNewPrivateChat                          = "internalLinkTypeNewPrivateChat"
+	TypeInternalLinkTypeNewStory                                = "internalLinkTypeNewStory"
+	TypeInternalLinkTypeOauth                                   = "internalLinkTypeOauth"
 	TypeInternalLinkTypePassportDataRequest                     = "internalLinkTypePassportDataRequest"
-	TypeInternalLinkTypePasswordSettings                        = "internalLinkTypePasswordSettings"
 	TypeInternalLinkTypePhoneNumberConfirmation                 = "internalLinkTypePhoneNumberConfirmation"
-	TypeInternalLinkTypePhoneNumberPrivacySettings              = "internalLinkTypePhoneNumberPrivacySettings"
-	TypeInternalLinkTypePremiumFeatures                         = "internalLinkTypePremiumFeatures"
-	TypeInternalLinkTypePremiumGift                             = "internalLinkTypePremiumGift"
+	TypeInternalLinkTypePremiumFeaturesPage                     = "internalLinkTypePremiumFeaturesPage"
 	TypeInternalLinkTypePremiumGiftCode                         = "internalLinkTypePremiumGiftCode"
-	TypeInternalLinkTypePrivacyAndSecuritySettings              = "internalLinkTypePrivacyAndSecuritySettings"
+	TypeInternalLinkTypePremiumGiftPurchase                     = "internalLinkTypePremiumGiftPurchase"
 	TypeInternalLinkTypeProxy                                   = "internalLinkTypeProxy"
 	TypeInternalLinkTypePublicChat                              = "internalLinkTypePublicChat"
 	TypeInternalLinkTypeQrCodeAuthentication                    = "internalLinkTypeQrCodeAuthentication"
+	TypeInternalLinkTypeRequestManagedBot                       = "internalLinkTypeRequestManagedBot"
 	TypeInternalLinkTypeRestorePurchases                        = "internalLinkTypeRestorePurchases"
+	TypeInternalLinkTypeSavedMessages                           = "internalLinkTypeSavedMessages"
+	TypeInternalLinkTypeSearch                                  = "internalLinkTypeSearch"
 	TypeInternalLinkTypeSettings                                = "internalLinkTypeSettings"
+	TypeInternalLinkTypeStarPurchase                            = "internalLinkTypeStarPurchase"
 	TypeInternalLinkTypeStickerSet                              = "internalLinkTypeStickerSet"
 	TypeInternalLinkTypeStory                                   = "internalLinkTypeStory"
 	TypeInternalLinkTypeStoryAlbum                              = "internalLinkTypeStoryAlbum"
 	TypeInternalLinkTypeTheme                                   = "internalLinkTypeTheme"
-	TypeInternalLinkTypeThemeSettings                           = "internalLinkTypeThemeSettings"
 	TypeInternalLinkTypeUnknownDeepLink                         = "internalLinkTypeUnknownDeepLink"
-	TypeInternalLinkTypeUnsupportedProxy                        = "internalLinkTypeUnsupportedProxy"
 	TypeInternalLinkTypeUpgradedGift                            = "internalLinkTypeUpgradedGift"
 	TypeInternalLinkTypeUserPhoneNumber                         = "internalLinkTypeUserPhoneNumber"
 	TypeInternalLinkTypeUserToken                               = "internalLinkTypeUserToken"
@@ -2305,6 +2410,7 @@ const (
 	TypeFileTypeAnimation                                       = "fileTypeAnimation"
 	TypeFileTypeAudio                                           = "fileTypeAudio"
 	TypeFileTypeDocument                                        = "fileTypeDocument"
+	TypeFileTypeLivePhotoVideo                                  = "fileTypeLivePhotoVideo"
 	TypeFileTypeNotificationSound                               = "fileTypeNotificationSound"
 	TypeFileTypePhoto                                           = "fileTypePhoto"
 	TypeFileTypePhotoStory                                      = "fileTypePhotoStory"
@@ -2312,6 +2418,7 @@ const (
 	TypeFileTypeSecret                                          = "fileTypeSecret"
 	TypeFileTypeSecretThumbnail                                 = "fileTypeSecretThumbnail"
 	TypeFileTypeSecure                                          = "fileTypeSecure"
+	TypeFileTypeSelfDestructingLivePhotoVideo                   = "fileTypeSelfDestructingLivePhotoVideo"
 	TypeFileTypeSelfDestructingPhoto                            = "fileTypeSelfDestructingPhoto"
 	TypeFileTypeSelfDestructingVideo                            = "fileTypeSelfDestructingVideo"
 	TypeFileTypeSelfDestructingVideoNote                        = "fileTypeSelfDestructingVideoNote"
@@ -2397,8 +2504,8 @@ const (
 	TypeProxyTypeSocks5                                         = "proxyTypeSocks5"
 	TypeProxyTypeHttp                                           = "proxyTypeHttp"
 	TypeProxyTypeMtproto                                        = "proxyTypeMtproto"
-	TypeProxy                                                   = "proxy"
-	TypeProxies                                                 = "proxies"
+	TypeAddedProxy                                              = "addedProxy"
+	TypeAddedProxies                                            = "addedProxies"
 	TypeInputSticker                                            = "inputSticker"
 	TypeDateRange                                               = "dateRange"
 	TypeStatisticalValue                                        = "statisticalValue"
@@ -2485,6 +2592,7 @@ const (
 	TypeUpdateChatTheme                                         = "updateChatTheme"
 	TypeUpdateChatUnreadMentionCount                            = "updateChatUnreadMentionCount"
 	TypeUpdateChatUnreadReactionCount                           = "updateChatUnreadReactionCount"
+	TypeUpdateChatUnreadPollVoteCount                           = "updateChatUnreadPollVoteCount"
 	TypeUpdateChatVideoChat                                     = "updateChatVideoChat"
 	TypeUpdateChatDefaultDisableNotification                    = "updateChatDefaultDisableNotification"
 	TypeUpdateChatHasProtectedContent                           = "updateChatHasProtectedContent"
@@ -2523,6 +2631,7 @@ const (
 	TypeUpdateBasicGroupFullInfo                                = "updateBasicGroupFullInfo"
 	TypeUpdateSupergroupFullInfo                                = "updateSupergroupFullInfo"
 	TypeUpdateServiceNotification                               = "updateServiceNotification"
+	TypeUpdateNewOauthRequest                                   = "updateNewOauthRequest"
 	TypeUpdateFile                                              = "updateFile"
 	TypeUpdateFileGenerationStart                               = "updateFileGenerationStart"
 	TypeUpdateFileGenerationStop                                = "updateFileGenerationStop"
@@ -2593,6 +2702,7 @@ const (
 	TypeUpdateStakeDiceState                                    = "updateStakeDiceState"
 	TypeUpdateAnimatedEmojiMessageClicked                       = "updateAnimatedEmojiMessageClicked"
 	TypeUpdateAnimationSearchParameters                         = "updateAnimationSearchParameters"
+	TypeUpdateTextCompositionStyles                             = "updateTextCompositionStyles"
 	TypeUpdateSuggestedActions                                  = "updateSuggestedActions"
 	TypeUpdateSpeedLimitNotification                            = "updateSpeedLimitNotification"
 	TypeUpdateContactCloseBirthdays                             = "updateContactCloseBirthdays"
@@ -2612,6 +2722,7 @@ const (
 	TypeUpdateNewCustomQuery                                    = "updateNewCustomQuery"
 	TypeUpdatePoll                                              = "updatePoll"
 	TypeUpdatePollAnswer                                        = "updatePollAnswer"
+	TypeUpdateManagedBot                                        = "updateManagedBot"
 	TypeUpdateChatMember                                        = "updateChatMember"
 	TypeUpdateNewChatJoinRequest                                = "updateNewChatJoinRequest"
 	TypeUpdateChatBoost                                         = "updateChatBoost"
@@ -2694,6 +2805,11 @@ type PollType interface {
 	PollTypeType() string
 }
 
+// Describes the type of poll to send
+type InputPollType interface {
+	InputPollTypeType() string
+}
+
 // Describes a tab shown in a user or a chat profile
 type ProfileTab interface {
 	ProfileTabType() string
@@ -2767,6 +2883,16 @@ type CanSendGiftResult interface {
 // Describes origin from which the upgraded gift was obtained
 type UpgradedGiftOrigin interface {
 	UpgradedGiftOriginType() string
+}
+
+// Describes rarity of an upgraded gift attribute
+type UpgradedGiftAttributeRarity interface {
+	UpgradedGiftAttributeRarityType() string
+}
+
+// Contains result of gift crafting
+type CraftGiftResult interface {
+	CraftGiftResultType() string
 }
 
 // Contains identifier of an upgraded gift attribute to search for
@@ -2959,6 +3085,11 @@ type ChatActionBar interface {
 	ChatActionBarType() string
 }
 
+// Describes style of a button
+type ButtonStyle interface {
+	ButtonStyleType() string
+}
+
 // Describes a keyboard button type
 type KeyboardButtonType interface {
 	KeyboardButtonTypeType() string
@@ -2969,12 +3100,17 @@ type InlineKeyboardButtonType interface {
 	InlineKeyboardButtonTypeType() string
 }
 
+// Describes source of a keyboard button
+type KeyboardButtonSource interface {
+	KeyboardButtonSourceType() string
+}
+
 // Contains a description of a custom keyboard and actions that can be done with it to quickly reply to bots
 type ReplyMarkup interface {
 	ReplyMarkupType() string
 }
 
-// Contains information about an inline button of type inlineKeyboardButtonTypeLoginUrl
+// Contains information about an inline button of type inlineKeyboardButtonTypeLoginUrl or an external link
 type LoginUrlInfo interface {
 	LoginUrlInfoType() string
 }
@@ -2989,7 +3125,7 @@ type SavedMessagesTopicType interface {
 	SavedMessagesTopicTypeType() string
 }
 
-// Describes a built-in theme of an official app
+// Describes a built-in theme of an official application
 type BuiltInTheme interface {
 	BuiltInThemeType() string
 }
@@ -3089,9 +3225,24 @@ type MessageContent interface {
 	MessageContentType() string
 }
 
+// Describes precision with which to show a date or a time
+type DateTimePartPrecision interface {
+	DateTimePartPrecisionType() string
+}
+
+// Describes date and time formatting
+type DateTimeFormattingType interface {
+	DateTimeFormattingTypeType() string
+}
+
 // Represents a part of the text which must be formatted differently
 type TextEntityType interface {
 	TextEntityTypeType() string
+}
+
+// Represents a change of a text
+type DiffEntityType interface {
+	DiffEntityTypeType() string
 }
 
 // Describes type of paid media to sent
@@ -3154,6 +3305,11 @@ type InputStoryAreaType interface {
 	InputStoryAreaTypeType() string
 }
 
+// Contains the type of the content of a story
+type StoryContentType interface {
+	StoryContentTypeType() string
+}
+
 // Contains the content of a story
 type StoryContent interface {
 	StoryContentType() string
@@ -3202,6 +3358,11 @@ type CallDiscardReason interface {
 // Describes the type of call server
 type CallServerType interface {
 	CallServerTypeType() string
+}
+
+// Describes a call
+type InputCall interface {
+	InputCallType() string
 }
 
 // Describes the current call state
@@ -3462,6 +3623,11 @@ type ReportChatResult interface {
 // Describes result of story report
 type ReportStoryResult interface {
 	ReportStoryResultType() string
+}
+
+// Describes a section of the application settings
+type SettingsSection interface {
+	SettingsSectionType() string
 }
 
 // Describes an internal https://t.me or tg: link, which must be processed by the application in a special way
@@ -4209,7 +4375,7 @@ type FormattedText struct {
 	meta
 	// The text
 	Text string `json:"text"`
-	// Entities contained in the text. Entities can be nested, but must not mutually intersect with each other. Pre, Code and PreCode entities can't contain other entities. BlockQuote entities can't contain other BlockQuote entities. Bold, Italic, Underline, Strikethrough, and Spoiler entities can contain and can be part of any other entities. All other entities can't contain each other
+	// Entities contained in the text. Entities can be nested, but must not mutually intersect with each other. Pre, Code, PreCode, and DateTime entities can't contain other entities. BlockQuote entities can't contain other BlockQuote entities. Bold, Italic, Underline, Strikethrough, and Spoiler entities can contain and can be part of any other entities. All other entities can't contain each other
 	Entities []*TextEntity `json:"entities"`
 }
 
@@ -4227,6 +4393,131 @@ func (*FormattedText) GetClass() string {
 
 func (*FormattedText) GetType() string {
 	return TypeFormattedText
+}
+
+// Represents a change of a text
+type DiffEntity struct {
+	meta
+	// Offset of the entity, in UTF-16 code units
+	Offset int32 `json:"offset"`
+	// Length of the entity, in UTF-16 code units
+	Length int32 `json:"length"`
+	// Type of the entity
+	Type DiffEntityType `json:"type"`
+}
+
+func (entity *DiffEntity) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DiffEntity
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DiffEntity) GetClass() string {
+	return ClassDiffEntity
+}
+
+func (*DiffEntity) GetType() string {
+	return TypeDiffEntity
+}
+
+func (diffEntity *DiffEntity) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Offset int32           `json:"offset"`
+		Length int32           `json:"length"`
+		Type   json.RawMessage `json:"type"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	diffEntity.Offset = tmp.Offset
+	diffEntity.Length = tmp.Length
+
+	fieldType, _ := UnmarshalDiffEntityType(tmp.Type)
+	diffEntity.Type = fieldType
+
+	return nil
+}
+
+// A text with some changes highlighted
+type DiffText struct {
+	meta
+	// The text
+	Text string `json:"text"`
+	// Entities describing changes in the text. Entities doesn't mutually intersect with each other
+	Entities []*DiffEntity `json:"entities"`
+}
+
+func (entity *DiffText) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DiffText
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DiffText) GetClass() string {
+	return ClassDiffText
+}
+
+func (*DiffText) GetType() string {
+	return TypeDiffText
+}
+
+// A text fixed using fixTextWithAi
+type FixedText struct {
+	meta
+	// The resulting text
+	Text *FormattedText `json:"text"`
+	// Changes made to the original text
+	DiffText *DiffText `json:"diff_text"`
+}
+
+func (entity *FixedText) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub FixedText
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*FixedText) GetClass() string {
+	return ClassFixedText
+}
+
+func (*FixedText) GetType() string {
+	return TypeFixedText
+}
+
+// Describes a style that can be used to compose a text
+type TextCompositionStyle struct {
+	meta
+	// Name of the style
+	Name string `json:"name"`
+	// Identifier of the custom emoji corresponding to the style
+	CustomEmojiId JsonInt64 `json:"custom_emoji_id"`
+	// Title of the style in the user application's language
+	Title string `json:"title"`
+}
+
+func (entity *TextCompositionStyle) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub TextCompositionStyle
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*TextCompositionStyle) GetClass() string {
+	return ClassTextCompositionStyle
+}
+
+func (*TextCompositionStyle) GetType() string {
+	return TypeTextCompositionStyle
 }
 
 // Contains Telegram terms of service
@@ -5775,16 +6066,26 @@ func (*Outline) GetType() string {
 // Describes one answer option of a poll
 type PollOption struct {
 	meta
-	// Option text; 1-100 characters. Only custom emoji entities are allowed
+	// Unique identifier of the option in the poll
+	Id string `json:"id"`
+	// Option text; 1-100 characters; may contain only custom emoji entities
 	Text *FormattedText `json:"text"`
-	// Number of voters for this option, available only for closed or voted polls
+	// Option media. Currently, can be only of the types messageAnimation, messageLocation, messagePhoto, messageSticker, messageVenue, or messageVideo without caption
+	Media MessageContent `json:"media"`
+	// Number of voters for this option, available only for closed or voted polls, or if the current user is the creator of the poll
 	VoterCount int32 `json:"voter_count"`
 	// The percentage of votes for this option; 0-100
 	VotePercentage int32 `json:"vote_percentage"`
+	// Identifiers of recent voters for the option, if the poll is non-anonymous and poll results are available
+	RecentVoterIds []MessageSender `json:"recent_voter_ids"`
 	// True, if the option was chosen by the user
 	IsChosen bool `json:"is_chosen"`
 	// True, if the option is being chosen by a pending setPollAnswer request
 	IsBeingChosen bool `json:"is_being_chosen"`
+	// Identifier of the user or chat who added the option; may be null if the option existed from creation of the poll
+	Author MessageSender `json:"author"`
+	// Point in time (Unix timestamp) when the option was added; 0 if the option existed from creation of the poll
+	AdditionDate int32 `json:"addition_date"`
 }
 
 func (entity *PollOption) MarshalJSON() ([]byte, error) {
@@ -5803,11 +6104,71 @@ func (*PollOption) GetType() string {
 	return TypePollOption
 }
 
+func (pollOption *PollOption) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Id             string            `json:"id"`
+		Text           *FormattedText    `json:"text"`
+		Media          json.RawMessage   `json:"media"`
+		VoterCount     int32             `json:"voter_count"`
+		VotePercentage int32             `json:"vote_percentage"`
+		RecentVoterIds []json.RawMessage `json:"recent_voter_ids"`
+		IsChosen       bool              `json:"is_chosen"`
+		IsBeingChosen  bool              `json:"is_being_chosen"`
+		Author         json.RawMessage   `json:"author"`
+		AdditionDate   int32             `json:"addition_date"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	pollOption.Id = tmp.Id
+	pollOption.Text = tmp.Text
+	pollOption.VoterCount = tmp.VoterCount
+	pollOption.VotePercentage = tmp.VotePercentage
+	pollOption.IsChosen = tmp.IsChosen
+	pollOption.IsBeingChosen = tmp.IsBeingChosen
+	pollOption.AdditionDate = tmp.AdditionDate
+
+	fieldMedia, _ := UnmarshalMessageContent(tmp.Media)
+	pollOption.Media = fieldMedia
+
+	fieldRecentVoterIds, _ := UnmarshalListOfMessageSender(tmp.RecentVoterIds)
+	pollOption.RecentVoterIds = fieldRecentVoterIds
+
+	fieldAuthor, _ := UnmarshalMessageSender(tmp.Author)
+	pollOption.Author = fieldAuthor
+
+	return nil
+}
+
+// Describes one answer option of a poll to be created
+type InputPollOption struct {
+	meta
+	// Option text; 1-100 characters. Only custom emoji entities are allowed to be added and only by Premium users
+	Text *FormattedText `json:"text"`
+}
+
+func (entity *InputPollOption) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InputPollOption
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InputPollOption) GetClass() string {
+	return ClassInputPollOption
+}
+
+func (*InputPollOption) GetType() string {
+	return TypeInputPollOption
+}
+
 // A regular poll
 type PollTypeRegular struct {
 	meta
-	// True, if multiple answer options can be chosen simultaneously
-	AllowMultipleAnswers bool `json:"allow_multiple_answers"`
 }
 
 func (entity *PollTypeRegular) MarshalJSON() ([]byte, error) {
@@ -5830,13 +6191,15 @@ func (*PollTypeRegular) PollTypeType() string {
 	return TypePollTypeRegular
 }
 
-// A poll in quiz mode, which has exactly one correct answer option and can be answered only once
+// A poll in quiz mode, which has predefined correct answers
 type PollTypeQuiz struct {
 	meta
-	// 0-based identifier of the correct answer option; -1 for a yet unanswered poll
-	CorrectOptionId int32 `json:"correct_option_id"`
-	// Text that is shown when the user chooses an incorrect answer or taps on the lamp icon; 0-200 characters with at most 2 line feeds; empty for a yet unanswered poll
+	// Increasing list of 0-based identifiers of the correct answer options; empty for a yet unanswered poll
+	CorrectOptionIds []int32 `json:"correct_option_ids"`
+	// Text that is shown when the user chooses an incorrect answer or taps on the lamp icon; empty for a yet unanswered poll
 	Explanation *FormattedText `json:"explanation"`
+	// Media that is shown when the user chooses an incorrect answer or taps on the lamp icon; may be null if none or the poll is unanswered yet. Currently, can be only of the types messageAnimation, messageAudio, messageDocument, messageLocation, messagePhoto, messageVenue, or messageVideo without caption
+	ExplanationMedia MessageContent `json:"explanation_media"`
 }
 
 func (entity *PollTypeQuiz) MarshalJSON() ([]byte, error) {
@@ -5859,12 +6222,89 @@ func (*PollTypeQuiz) PollTypeType() string {
 	return TypePollTypeQuiz
 }
 
+func (pollTypeQuiz *PollTypeQuiz) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		CorrectOptionIds []int32         `json:"correct_option_ids"`
+		Explanation      *FormattedText  `json:"explanation"`
+		ExplanationMedia json.RawMessage `json:"explanation_media"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	pollTypeQuiz.CorrectOptionIds = tmp.CorrectOptionIds
+	pollTypeQuiz.Explanation = tmp.Explanation
+
+	fieldExplanationMedia, _ := UnmarshalMessageContent(tmp.ExplanationMedia)
+	pollTypeQuiz.ExplanationMedia = fieldExplanationMedia
+
+	return nil
+}
+
+// A regular poll
+type InputPollTypeRegular struct {
+	meta
+	// True, if answer options can be added to the poll after creation; not supported in channel chats and for anonymous polls
+	AllowAddingOptions bool `json:"allow_adding_options"`
+}
+
+func (entity *InputPollTypeRegular) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InputPollTypeRegular
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InputPollTypeRegular) GetClass() string {
+	return ClassInputPollType
+}
+
+func (*InputPollTypeRegular) GetType() string {
+	return TypeInputPollTypeRegular
+}
+
+func (*InputPollTypeRegular) InputPollTypeType() string {
+	return TypeInputPollTypeRegular
+}
+
+// A poll in quiz mode, which has predefined correct answers
+type InputPollTypeQuiz struct {
+	meta
+	// Increasing list of 0-based identifiers of the correct answer options; must be non-empty
+	CorrectOptionIds []int32 `json:"correct_option_ids"`
+	// Text that is shown when the user chooses an incorrect answer or taps on the lamp icon; 0-200 characters with at most 2 line feeds
+	Explanation *FormattedText `json:"explanation"`
+}
+
+func (entity *InputPollTypeQuiz) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InputPollTypeQuiz
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InputPollTypeQuiz) GetClass() string {
+	return ClassInputPollType
+}
+
+func (*InputPollTypeQuiz) GetType() string {
+	return TypeInputPollTypeQuiz
+}
+
+func (*InputPollTypeQuiz) InputPollTypeType() string {
+	return TypeInputPollTypeQuiz
+}
+
 // Describes a task in a checklist
 type ChecklistTask struct {
 	meta
 	// Unique identifier of the task
 	Id int32 `json:"id"`
-	// Text of the task; may contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, Url, EmailAddress, Mention, Hashtag, Cashtag and PhoneNumber entities
+	// Text of the task; may contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, DateTime and automatically found entities
 	Text *FormattedText `json:"text"`
 	// Identifier of the user or chat that completed the task; may be null if the task isn't completed yet
 	CompletedBy MessageSender `json:"completed_by"`
@@ -5916,7 +6356,7 @@ type InputChecklistTask struct {
 	meta
 	// Unique identifier of the task; must be positive
 	Id int32 `json:"id"`
-	// Text of the task; 1-getOption("checklist_task_text_length_max") characters without line feeds. May contain only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities
+	// Text of the task; 1-getOption("checklist_task_text_length_max") characters without line feeds. May contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities
 	Text *FormattedText `json:"text"`
 }
 
@@ -5939,7 +6379,7 @@ func (*InputChecklistTask) GetType() string {
 // Describes a checklist
 type Checklist struct {
 	meta
-	// Title of the checklist; may contain only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities
+	// Title of the checklist; may contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities
 	Title *FormattedText `json:"title"`
 	// List of tasks in the checklist
 	Tasks []*ChecklistTask `json:"tasks"`
@@ -5972,7 +6412,7 @@ func (*Checklist) GetType() string {
 // Describes a checklist to be sent
 type InputChecklist struct {
 	meta
-	// Title of the checklist; 1-getOption("checklist_title_length_max") characters. May contain only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities
+	// Title of the checklist; 1-getOption("checklist_title_length_max") characters. May contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities
 	Title *FormattedText `json:"title"`
 	// List of tasks in the checklist; 1-getOption("checklist_task_count_max") tasks
 	Tasks []*InputChecklistTask `json:"tasks"`
@@ -6620,16 +7060,24 @@ type Poll struct {
 	meta
 	// Unique poll identifier
 	Id JsonInt64 `json:"id"`
-	// Poll question; 1-300 characters. Only custom emoji entities are allowed
+	// Poll question; 1-300 characters; may contain only custom emoji entities
 	Question *FormattedText `json:"question"`
 	// List of poll answer options
 	Options []*PollOption `json:"options"`
 	// Total number of voters, participating in the poll
 	TotalVoterCount int32 `json:"total_voter_count"`
-	// Identifiers of recent voters, if the poll is non-anonymous
+	// Identifiers of recent voters, if the poll is non-anonymous and poll results are available
 	RecentVoterIds []MessageSender `json:"recent_voter_ids"`
+	// True, if the current user can get voters in the poll
+	CanGetVoters bool `json:"can_get_voters"`
 	// True, if the poll is anonymous
 	IsAnonymous bool `json:"is_anonymous"`
+	// True, if multiple answer options can be chosen simultaneously
+	AllowsMultipleAnswers bool `json:"allows_multiple_answers"`
+	// True, if the poll can be answered multiple times
+	AllowsRevoting bool `json:"allows_revoting"`
+	// The list of 0-based poll identifiers in which the options of the poll must be shown; empty if the order of options must not be changed
+	OptionOrder []int32 `json:"option_order"`
 	// Type of the poll
 	Type PollType `json:"type"`
 	// Amount of time the poll will be active after creation, in seconds
@@ -6658,16 +7106,20 @@ func (*Poll) GetType() string {
 
 func (poll *Poll) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		Id              JsonInt64         `json:"id"`
-		Question        *FormattedText    `json:"question"`
-		Options         []*PollOption     `json:"options"`
-		TotalVoterCount int32             `json:"total_voter_count"`
-		RecentVoterIds  []json.RawMessage `json:"recent_voter_ids"`
-		IsAnonymous     bool              `json:"is_anonymous"`
-		Type            json.RawMessage   `json:"type"`
-		OpenPeriod      int32             `json:"open_period"`
-		CloseDate       int32             `json:"close_date"`
-		IsClosed        bool              `json:"is_closed"`
+		Id                    JsonInt64         `json:"id"`
+		Question              *FormattedText    `json:"question"`
+		Options               []*PollOption     `json:"options"`
+		TotalVoterCount       int32             `json:"total_voter_count"`
+		RecentVoterIds        []json.RawMessage `json:"recent_voter_ids"`
+		CanGetVoters          bool              `json:"can_get_voters"`
+		IsAnonymous           bool              `json:"is_anonymous"`
+		AllowsMultipleAnswers bool              `json:"allows_multiple_answers"`
+		AllowsRevoting        bool              `json:"allows_revoting"`
+		OptionOrder           []int32           `json:"option_order"`
+		Type                  json.RawMessage   `json:"type"`
+		OpenPeriod            int32             `json:"open_period"`
+		CloseDate             int32             `json:"close_date"`
+		IsClosed              bool              `json:"is_closed"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -6679,7 +7131,11 @@ func (poll *Poll) UnmarshalJSON(data []byte) error {
 	poll.Question = tmp.Question
 	poll.Options = tmp.Options
 	poll.TotalVoterCount = tmp.TotalVoterCount
+	poll.CanGetVoters = tmp.CanGetVoters
 	poll.IsAnonymous = tmp.IsAnonymous
+	poll.AllowsMultipleAnswers = tmp.AllowsMultipleAnswers
+	poll.AllowsRevoting = tmp.AllowsRevoting
+	poll.OptionOrder = tmp.OptionOrder
 	poll.OpenPeriod = tmp.OpenPeriod
 	poll.CloseDate = tmp.CloseDate
 	poll.IsClosed = tmp.IsClosed
@@ -7190,6 +7646,10 @@ type UserTypeBot struct {
 	HasMainWebApp bool `json:"has_main_web_app"`
 	// True, if the bot has topics
 	HasTopics bool `json:"has_topics"`
+	// True, if users can create and delete topics in the chat with the bot
+	AllowsUsersToCreateTopics bool `json:"allows_users_to_create_topics"`
+	// True, if the bot can manage other bots
+	CanManageBots bool `json:"can_manage_bots"`
 	// True, if the bot supports inline queries
 	IsInline bool `json:"is_inline"`
 	// Placeholder for inline queries (displayed on the application input field)
@@ -7461,7 +7921,7 @@ func (*Birthdate) GetType() string {
 	return TypeBirthdate
 }
 
-// Describes a user that had or will have a birthday soon
+// Describes a user who had or will have a birthday soon
 type CloseBirthdayUser struct {
 	meta
 	// User identifier
@@ -8400,6 +8860,8 @@ type ChatPermissions struct {
 	CanSendOtherMessages bool `json:"can_send_other_messages"`
 	// True, if the user may add a link preview to their messages
 	CanAddLinkPreviews bool `json:"can_add_link_previews"`
+	// True, if the user may change the tag of self
+	CanEditTag bool `json:"can_edit_tag"`
 	// True, if the user can change the chat title, photo, and other settings
 	CanChangeInfo bool `json:"can_change_info"`
 	// True, if the user can invite new users to the chat
@@ -8459,6 +8921,8 @@ type ChatAdministratorRights struct {
 	CanDeleteStories bool `json:"can_delete_stories"`
 	// True, if the administrator can answer to channel direct messages; applicable to channels only
 	CanManageDirectMessages bool `json:"can_manage_direct_messages"`
+	// True, if the administrator can change tags of other users; applicable to basic groups and supergroups only
+	CanManageTags bool `json:"can_manage_tags"`
 	// True, if the administrator isn't shown in the chat member list and sends messages anonymously; applicable to supergroups only
 	IsAnonymous bool `json:"is_anonymous"`
 }
@@ -9674,7 +10138,7 @@ func (*PremiumGiveawayPaymentOptions) GetType() string {
 // Contains information about a Telegram Premium gift code
 type PremiumGiftCodeInfo struct {
 	meta
-	// Identifier of a chat or a user that created the gift code; may be null if unknown. If null and the code is from messagePremiumGiftCode message, then creator_id from the message can be used
+	// Identifier of a chat or a user who created the gift code; may be null if unknown. If null and the code is from messagePremiumGiftCode message, then creator_id from the message can be used
 	CreatorId MessageSender `json:"creator_id"`
 	// Point in time (Unix timestamp) when the code was created
 	CreationDate int32 `json:"creation_date"`
@@ -10334,6 +10798,158 @@ func (upgradedGiftOriginOffer *UpgradedGiftOriginOffer) UnmarshalJSON(data []byt
 	return nil
 }
 
+// The gift was crafted from other gifts
+type UpgradedGiftOriginCraft struct {
+	meta
+}
+
+func (entity *UpgradedGiftOriginCraft) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftOriginCraft
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftOriginCraft) GetClass() string {
+	return ClassUpgradedGiftOrigin
+}
+
+func (*UpgradedGiftOriginCraft) GetType() string {
+	return TypeUpgradedGiftOriginCraft
+}
+
+func (*UpgradedGiftOriginCraft) UpgradedGiftOriginType() string {
+	return TypeUpgradedGiftOriginCraft
+}
+
+// The rarity is represented as the numeric frequence of the model
+type UpgradedGiftAttributeRarityPerMille struct {
+	meta
+	// The number of upgraded gifts that receive this attribute for each 1000 gifts upgraded; if 0, then it can be shown as "<0.1%"
+	PerMille int32 `json:"per_mille"`
+}
+
+func (entity *UpgradedGiftAttributeRarityPerMille) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftAttributeRarityPerMille
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftAttributeRarityPerMille) GetClass() string {
+	return ClassUpgradedGiftAttributeRarity
+}
+
+func (*UpgradedGiftAttributeRarityPerMille) GetType() string {
+	return TypeUpgradedGiftAttributeRarityPerMille
+}
+
+func (*UpgradedGiftAttributeRarityPerMille) UpgradedGiftAttributeRarityType() string {
+	return TypeUpgradedGiftAttributeRarityPerMille
+}
+
+// The attribute is uncommon
+type UpgradedGiftAttributeRarityUncommon struct {
+	meta
+}
+
+func (entity *UpgradedGiftAttributeRarityUncommon) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftAttributeRarityUncommon
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftAttributeRarityUncommon) GetClass() string {
+	return ClassUpgradedGiftAttributeRarity
+}
+
+func (*UpgradedGiftAttributeRarityUncommon) GetType() string {
+	return TypeUpgradedGiftAttributeRarityUncommon
+}
+
+func (*UpgradedGiftAttributeRarityUncommon) UpgradedGiftAttributeRarityType() string {
+	return TypeUpgradedGiftAttributeRarityUncommon
+}
+
+// The attribute is rare
+type UpgradedGiftAttributeRarityRare struct {
+	meta
+}
+
+func (entity *UpgradedGiftAttributeRarityRare) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftAttributeRarityRare
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftAttributeRarityRare) GetClass() string {
+	return ClassUpgradedGiftAttributeRarity
+}
+
+func (*UpgradedGiftAttributeRarityRare) GetType() string {
+	return TypeUpgradedGiftAttributeRarityRare
+}
+
+func (*UpgradedGiftAttributeRarityRare) UpgradedGiftAttributeRarityType() string {
+	return TypeUpgradedGiftAttributeRarityRare
+}
+
+// The attribute is epic
+type UpgradedGiftAttributeRarityEpic struct {
+	meta
+}
+
+func (entity *UpgradedGiftAttributeRarityEpic) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftAttributeRarityEpic
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftAttributeRarityEpic) GetClass() string {
+	return ClassUpgradedGiftAttributeRarity
+}
+
+func (*UpgradedGiftAttributeRarityEpic) GetType() string {
+	return TypeUpgradedGiftAttributeRarityEpic
+}
+
+func (*UpgradedGiftAttributeRarityEpic) UpgradedGiftAttributeRarityType() string {
+	return TypeUpgradedGiftAttributeRarityEpic
+}
+
+// The attribute is legendary
+type UpgradedGiftAttributeRarityLegendary struct {
+	meta
+}
+
+func (entity *UpgradedGiftAttributeRarityLegendary) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpgradedGiftAttributeRarityLegendary
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpgradedGiftAttributeRarityLegendary) GetClass() string {
+	return ClassUpgradedGiftAttributeRarity
+}
+
+func (*UpgradedGiftAttributeRarityLegendary) GetType() string {
+	return TypeUpgradedGiftAttributeRarityLegendary
+}
+
+func (*UpgradedGiftAttributeRarityLegendary) UpgradedGiftAttributeRarityType() string {
+	return TypeUpgradedGiftAttributeRarityLegendary
+}
+
 // Describes a model of an upgraded gift
 type UpgradedGiftModel struct {
 	meta
@@ -10341,8 +10957,10 @@ type UpgradedGiftModel struct {
 	Name string `json:"name"`
 	// The sticker representing the upgraded gift
 	Sticker *Sticker `json:"sticker"`
-	// The number of upgraded gifts that receive this model for each 1000 gifts upgraded
-	RarityPerMille int32 `json:"rarity_per_mille"`
+	// The rarity of the model
+	Rarity UpgradedGiftAttributeRarity `json:"rarity"`
+	// True, if the model can be obtained only through gift crafting
+	IsCrafted bool `json:"is_crafted"`
 }
 
 func (entity *UpgradedGiftModel) MarshalJSON() ([]byte, error) {
@@ -10361,6 +10979,29 @@ func (*UpgradedGiftModel) GetType() string {
 	return TypeUpgradedGiftModel
 }
 
+func (upgradedGiftModel *UpgradedGiftModel) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Name      string          `json:"name"`
+		Sticker   *Sticker        `json:"sticker"`
+		Rarity    json.RawMessage `json:"rarity"`
+		IsCrafted bool            `json:"is_crafted"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	upgradedGiftModel.Name = tmp.Name
+	upgradedGiftModel.Sticker = tmp.Sticker
+	upgradedGiftModel.IsCrafted = tmp.IsCrafted
+
+	fieldRarity, _ := UnmarshalUpgradedGiftAttributeRarity(tmp.Rarity)
+	upgradedGiftModel.Rarity = fieldRarity
+
+	return nil
+}
+
 // Describes a symbol shown on the pattern of an upgraded gift
 type UpgradedGiftSymbol struct {
 	meta
@@ -10368,8 +11009,8 @@ type UpgradedGiftSymbol struct {
 	Name string `json:"name"`
 	// The sticker representing the symbol
 	Sticker *Sticker `json:"sticker"`
-	// The number of upgraded gifts that receive this symbol for each 1000 gifts upgraded
-	RarityPerMille int32 `json:"rarity_per_mille"`
+	// The rarity of the symbol
+	Rarity UpgradedGiftAttributeRarity `json:"rarity"`
 }
 
 func (entity *UpgradedGiftSymbol) MarshalJSON() ([]byte, error) {
@@ -10386,6 +11027,27 @@ func (*UpgradedGiftSymbol) GetClass() string {
 
 func (*UpgradedGiftSymbol) GetType() string {
 	return TypeUpgradedGiftSymbol
+}
+
+func (upgradedGiftSymbol *UpgradedGiftSymbol) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Name    string          `json:"name"`
+		Sticker *Sticker        `json:"sticker"`
+		Rarity  json.RawMessage `json:"rarity"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	upgradedGiftSymbol.Name = tmp.Name
+	upgradedGiftSymbol.Sticker = tmp.Sticker
+
+	fieldRarity, _ := UnmarshalUpgradedGiftAttributeRarity(tmp.Rarity)
+	upgradedGiftSymbol.Rarity = fieldRarity
+
+	return nil
 }
 
 // Describes colors of a backdrop of an upgraded gift
@@ -10426,8 +11088,8 @@ type UpgradedGiftBackdrop struct {
 	Name string `json:"name"`
 	// Colors of the backdrop
 	Colors *UpgradedGiftBackdropColors `json:"colors"`
-	// The number of upgraded gifts that receive this backdrop for each 1000 gifts upgraded
-	RarityPerMille int32 `json:"rarity_per_mille"`
+	// The rarity of the backdrop
+	Rarity UpgradedGiftAttributeRarity `json:"rarity"`
 }
 
 func (entity *UpgradedGiftBackdrop) MarshalJSON() ([]byte, error) {
@@ -10444,6 +11106,29 @@ func (*UpgradedGiftBackdrop) GetClass() string {
 
 func (*UpgradedGiftBackdrop) GetType() string {
 	return TypeUpgradedGiftBackdrop
+}
+
+func (upgradedGiftBackdrop *UpgradedGiftBackdrop) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Id     int32                       `json:"id"`
+		Name   string                      `json:"name"`
+		Colors *UpgradedGiftBackdropColors `json:"colors"`
+		Rarity json.RawMessage             `json:"rarity"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	upgradedGiftBackdrop.Id = tmp.Id
+	upgradedGiftBackdrop.Name = tmp.Name
+	upgradedGiftBackdrop.Colors = tmp.Colors
+
+	fieldRarity, _ := UnmarshalUpgradedGiftAttributeRarity(tmp.Rarity)
+	upgradedGiftBackdrop.Rarity = fieldRarity
+
+	return nil
 }
 
 // Describes the original details about the gift
@@ -10609,6 +11294,10 @@ type UpgradedGift struct {
 	TotalUpgradedCount int32 `json:"total_upgraded_count"`
 	// The maximum number of gifts that can be upgraded from the same gift
 	MaxUpgradedCount int32 `json:"max_upgraded_count"`
+	// True, if the gift was used to craft another gift
+	IsBurned bool `json:"is_burned"`
+	// True, if the gift was craft from another gifts
+	IsCrafted bool `json:"is_crafted"`
 	// True, if the original gift could have been bought only by Telegram Premium subscribers
 	IsPremium bool `json:"is_premium"`
 	// True, if the gift can be used to set a theme in a chat
@@ -10633,12 +11322,14 @@ type UpgradedGift struct {
 	Backdrop *UpgradedGiftBackdrop `json:"backdrop"`
 	// Information about the originally sent gift; may be null if unknown
 	OriginalDetails *UpgradedGiftOriginalDetails `json:"original_details"`
-	// Colors that can be set for user's name, background of empty chat photo, replies to messages and link previews; may be null if none
+	// Colors that can be set for user's name, background of empty chat photo, replies to messages and link previews; may be null if none or unknown
 	Colors *UpgradedGiftColors `json:"colors"`
 	// Resale parameters of the gift; may be null if resale isn't possible
 	ResaleParameters *GiftResaleParameters `json:"resale_parameters"`
 	// True, if an offer to purchase the gift can be sent using sendGiftPurchaseOffer
 	CanSendPurchaseOffer bool `json:"can_send_purchase_offer"`
+	// Probability that the gift adds to the chance of successful crafting of a new gift; 0 if the gift can't be used for crafting
+	CraftProbabilityPerMille int32 `json:"craft_probability_per_mille"`
 	// ISO 4217 currency code of the currency in which value of the gift is represented; may be empty if unavailable
 	ValueCurrency string `json:"value_currency"`
 	// Estimated value of the gift; in the smallest units of the currency; 0 if unavailable
@@ -10665,32 +11356,35 @@ func (*UpgradedGift) GetType() string {
 
 func (upgradedGift *UpgradedGift) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		Id                   JsonInt64                    `json:"id"`
-		RegularGiftId        JsonInt64                    `json:"regular_gift_id"`
-		PublisherChatId      int64                        `json:"publisher_chat_id"`
-		Title                string                       `json:"title"`
-		Name                 string                       `json:"name"`
-		Number               int32                        `json:"number"`
-		TotalUpgradedCount   int32                        `json:"total_upgraded_count"`
-		MaxUpgradedCount     int32                        `json:"max_upgraded_count"`
-		IsPremium            bool                         `json:"is_premium"`
-		IsThemeAvailable     bool                         `json:"is_theme_available"`
-		UsedThemeChatId      int64                        `json:"used_theme_chat_id"`
-		HostId               json.RawMessage              `json:"host_id"`
-		OwnerId              json.RawMessage              `json:"owner_id"`
-		OwnerAddress         string                       `json:"owner_address"`
-		OwnerName            string                       `json:"owner_name"`
-		GiftAddress          string                       `json:"gift_address"`
-		Model                *UpgradedGiftModel           `json:"model"`
-		Symbol               *UpgradedGiftSymbol          `json:"symbol"`
-		Backdrop             *UpgradedGiftBackdrop        `json:"backdrop"`
-		OriginalDetails      *UpgradedGiftOriginalDetails `json:"original_details"`
-		Colors               *UpgradedGiftColors          `json:"colors"`
-		ResaleParameters     *GiftResaleParameters        `json:"resale_parameters"`
-		CanSendPurchaseOffer bool                         `json:"can_send_purchase_offer"`
-		ValueCurrency        string                       `json:"value_currency"`
-		ValueAmount          int64                        `json:"value_amount"`
-		ValueUsdAmount       int64                        `json:"value_usd_amount"`
+		Id                       JsonInt64                    `json:"id"`
+		RegularGiftId            JsonInt64                    `json:"regular_gift_id"`
+		PublisherChatId          int64                        `json:"publisher_chat_id"`
+		Title                    string                       `json:"title"`
+		Name                     string                       `json:"name"`
+		Number                   int32                        `json:"number"`
+		TotalUpgradedCount       int32                        `json:"total_upgraded_count"`
+		MaxUpgradedCount         int32                        `json:"max_upgraded_count"`
+		IsBurned                 bool                         `json:"is_burned"`
+		IsCrafted                bool                         `json:"is_crafted"`
+		IsPremium                bool                         `json:"is_premium"`
+		IsThemeAvailable         bool                         `json:"is_theme_available"`
+		UsedThemeChatId          int64                        `json:"used_theme_chat_id"`
+		HostId                   json.RawMessage              `json:"host_id"`
+		OwnerId                  json.RawMessage              `json:"owner_id"`
+		OwnerAddress             string                       `json:"owner_address"`
+		OwnerName                string                       `json:"owner_name"`
+		GiftAddress              string                       `json:"gift_address"`
+		Model                    *UpgradedGiftModel           `json:"model"`
+		Symbol                   *UpgradedGiftSymbol          `json:"symbol"`
+		Backdrop                 *UpgradedGiftBackdrop        `json:"backdrop"`
+		OriginalDetails          *UpgradedGiftOriginalDetails `json:"original_details"`
+		Colors                   *UpgradedGiftColors          `json:"colors"`
+		ResaleParameters         *GiftResaleParameters        `json:"resale_parameters"`
+		CanSendPurchaseOffer     bool                         `json:"can_send_purchase_offer"`
+		CraftProbabilityPerMille int32                        `json:"craft_probability_per_mille"`
+		ValueCurrency            string                       `json:"value_currency"`
+		ValueAmount              int64                        `json:"value_amount"`
+		ValueUsdAmount           int64                        `json:"value_usd_amount"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -10706,6 +11400,8 @@ func (upgradedGift *UpgradedGift) UnmarshalJSON(data []byte) error {
 	upgradedGift.Number = tmp.Number
 	upgradedGift.TotalUpgradedCount = tmp.TotalUpgradedCount
 	upgradedGift.MaxUpgradedCount = tmp.MaxUpgradedCount
+	upgradedGift.IsBurned = tmp.IsBurned
+	upgradedGift.IsCrafted = tmp.IsCrafted
 	upgradedGift.IsPremium = tmp.IsPremium
 	upgradedGift.IsThemeAvailable = tmp.IsThemeAvailable
 	upgradedGift.UsedThemeChatId = tmp.UsedThemeChatId
@@ -10719,6 +11415,7 @@ func (upgradedGift *UpgradedGift) UnmarshalJSON(data []byte) error {
 	upgradedGift.Colors = tmp.Colors
 	upgradedGift.ResaleParameters = tmp.ResaleParameters
 	upgradedGift.CanSendPurchaseOffer = tmp.CanSendPurchaseOffer
+	upgradedGift.CraftProbabilityPerMille = tmp.CraftProbabilityPerMille
 	upgradedGift.ValueCurrency = tmp.ValueCurrency
 	upgradedGift.ValueAmount = tmp.ValueAmount
 	upgradedGift.ValueUsdAmount = tmp.ValueUsdAmount
@@ -10818,6 +11515,112 @@ func (*UpgradeGiftResult) GetClass() string {
 
 func (*UpgradeGiftResult) GetType() string {
 	return TypeUpgradeGiftResult
+}
+
+// Crafting was successful
+type CraftGiftResultSuccess struct {
+	meta
+	// The created gift
+	Gift *UpgradedGift `json:"gift"`
+	// Unique identifier of the received gift for the current user
+	ReceivedGiftId string `json:"received_gift_id"`
+}
+
+func (entity *CraftGiftResultSuccess) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub CraftGiftResultSuccess
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*CraftGiftResultSuccess) GetClass() string {
+	return ClassCraftGiftResult
+}
+
+func (*CraftGiftResultSuccess) GetType() string {
+	return TypeCraftGiftResultSuccess
+}
+
+func (*CraftGiftResultSuccess) CraftGiftResultType() string {
+	return TypeCraftGiftResultSuccess
+}
+
+// Crafting isn't possible because one of the gifts can't be used for crafting yet
+type CraftGiftResultTooEarly struct {
+	meta
+	// Time left before the gift can be used for crafting
+	RetryAfter int32 `json:"retry_after"`
+}
+
+func (entity *CraftGiftResultTooEarly) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub CraftGiftResultTooEarly
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*CraftGiftResultTooEarly) GetClass() string {
+	return ClassCraftGiftResult
+}
+
+func (*CraftGiftResultTooEarly) GetType() string {
+	return TypeCraftGiftResultTooEarly
+}
+
+func (*CraftGiftResultTooEarly) CraftGiftResultType() string {
+	return TypeCraftGiftResultTooEarly
+}
+
+// Crafting isn't possible because one of the gifts isn't suitable for crafting
+type CraftGiftResultInvalidGift struct {
+	meta
+}
+
+func (entity *CraftGiftResultInvalidGift) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub CraftGiftResultInvalidGift
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*CraftGiftResultInvalidGift) GetClass() string {
+	return ClassCraftGiftResult
+}
+
+func (*CraftGiftResultInvalidGift) GetType() string {
+	return TypeCraftGiftResultInvalidGift
+}
+
+func (*CraftGiftResultInvalidGift) CraftGiftResultType() string {
+	return TypeCraftGiftResultInvalidGift
+}
+
+// Crafting has failed
+type CraftGiftResultFail struct {
+	meta
+}
+
+func (entity *CraftGiftResultFail) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub CraftGiftResultFail
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*CraftGiftResultFail) GetClass() string {
+	return ClassCraftGiftResult
+}
+
+func (*CraftGiftResultFail) GetType() string {
+	return TypeCraftGiftResultFail
+}
+
+func (*CraftGiftResultFail) CraftGiftResultType() string {
+	return TypeCraftGiftResultFail
 }
 
 // Describes a gift that is available for purchase
@@ -11189,6 +11992,8 @@ func (*GiftsForResale) GetType() string {
 // Operation was successfully completed
 type GiftResaleResultOk struct {
 	meta
+	// Unique identifier of the received gift; only for the gifts sent to the current user
+	ReceivedGiftId string `json:"received_gift_id"`
 }
 
 func (entity *GiftResaleResultOk) MarshalJSON() ([]byte, error) {
@@ -11355,6 +12160,8 @@ type ReceivedGift struct {
 	ExportDate int32 `json:"export_date"`
 	// If non-empty, then the user can pay for an upgrade of the gift using buyGiftUpgrade
 	PrepaidUpgradeHash string `json:"prepaid_upgrade_hash"`
+	// Point in time (Unix timestamp) when the gift can be used to craft another gift can be in the past; only for the receiver of the gift
+	CraftDate int32 `json:"craft_date"`
 }
 
 func (entity *ReceivedGift) MarshalJSON() ([]byte, error) {
@@ -11397,6 +12204,7 @@ func (receivedGift *ReceivedGift) UnmarshalJSON(data []byte) error {
 		NextResaleDate               int32           `json:"next_resale_date"`
 		ExportDate                   int32           `json:"export_date"`
 		PrepaidUpgradeHash           string          `json:"prepaid_upgrade_hash"`
+		CraftDate                    int32           `json:"craft_date"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -11424,6 +12232,7 @@ func (receivedGift *ReceivedGift) UnmarshalJSON(data []byte) error {
 	receivedGift.NextResaleDate = tmp.NextResaleDate
 	receivedGift.ExportDate = tmp.ExportDate
 	receivedGift.PrepaidUpgradeHash = tmp.PrepaidUpgradeHash
+	receivedGift.CraftDate = tmp.CraftDate
 
 	fieldSenderId, _ := UnmarshalMessageSender(tmp.SenderId)
 	receivedGift.SenderId = fieldSenderId
@@ -11461,6 +12270,58 @@ func (*ReceivedGifts) GetClass() string {
 
 func (*ReceivedGifts) GetType() string {
 	return TypeReceivedGifts
+}
+
+// Describes chance of the crafted gift to have the backdrop or symbol of one of the original gifts
+type AttributeCraftPersistenceProbability struct {
+	meta
+	// The 4 numbers that describe probability of the craft result to have the same attribute as one of the original gifts if 1, 2, 3, or 4 gifts with the attribute are used in the craft. Each number represents the number of crafted gifts with the original attribute per 1000 successful craftings
+	PersistenceChancePerMille []int32 `json:"persistence_chance_per_mille"`
+}
+
+func (entity *AttributeCraftPersistenceProbability) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub AttributeCraftPersistenceProbability
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*AttributeCraftPersistenceProbability) GetClass() string {
+	return ClassAttributeCraftPersistenceProbability
+}
+
+func (*AttributeCraftPersistenceProbability) GetType() string {
+	return TypeAttributeCraftPersistenceProbability
+}
+
+// Represents a list of gifts received by a user or a chat
+type GiftsForCrafting struct {
+	meta
+	// The total number of received gifts
+	TotalCount int32 `json:"total_count"`
+	// The list of gifts
+	Gifts []*ReceivedGift `json:"gifts"`
+	// The 4 objects that describe probabilities of the crafted gift to have the backdrop or symbol of one of the original gifts for the cases when 1, 2, 3 or 4 gifts are used in the craft correspondingly
+	AttributePersistenceProbabilities []*AttributeCraftPersistenceProbability `json:"attribute_persistence_probabilities"`
+	// The offset for the next request. If empty, then there are no more results
+	NextOffset string `json:"next_offset"`
+}
+
+func (entity *GiftsForCrafting) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub GiftsForCrafting
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*GiftsForCrafting) GetClass() string {
+	return ClassGiftsForCrafting
+}
+
+func (*GiftsForCrafting) GetType() string {
+	return TypeGiftsForCrafting
 }
 
 // Contains examples of possible upgraded gifts for the given regular gift
@@ -12011,7 +12872,7 @@ func (*StarTransactionTypeFragmentDeposit) StarTransactionTypeType() string {
 // The transaction is a deposit of Telegram Stars by another user; relevant for regular users only
 type StarTransactionTypeUserDeposit struct {
 	meta
-	// Identifier of the user that gifted Telegram Stars; 0 if the user was anonymous
+	// Identifier of the user who gifted Telegram Stars; 0 if the user was anonymous
 	UserId int64 `json:"user_id"`
 	// The sticker to be shown in the transaction information; may be null if unknown
 	Sticker *Sticker `json:"sticker"`
@@ -12164,7 +13025,7 @@ func (*StarTransactionTypeTelegramApiUsage) StarTransactionTypeType() string {
 // The transaction is a purchase of paid media from a bot or a business account by the current user; relevant for regular users only
 type StarTransactionTypeBotPaidMediaPurchase struct {
 	meta
-	// Identifier of the bot or the business account user that sent the paid media
+	// Identifier of the bot or the business account user who sent the paid media
 	UserId int64 `json:"user_id"`
 	// The bought media if the transaction wasn't refunded
 	Media []PaidMedia `json:"media"`
@@ -12212,7 +13073,7 @@ func (starTransactionTypeBotPaidMediaPurchase *StarTransactionTypeBotPaidMediaPu
 // The transaction is a sale of paid media by the bot or a business account managed by the bot; relevant for bots only
 type StarTransactionTypeBotPaidMediaSale struct {
 	meta
-	// Identifier of the user that bought the media
+	// Identifier of the user who bought the media
 	UserId int64 `json:"user_id"`
 	// The bought media
 	Media []PaidMedia `json:"media"`
@@ -12320,7 +13181,7 @@ func (starTransactionTypeChannelPaidMediaPurchase *StarTransactionTypeChannelPai
 // The transaction is a sale of paid media by the channel chat; relevant for channel chats only
 type StarTransactionTypeChannelPaidMediaSale struct {
 	meta
-	// Identifier of the user that bought the media
+	// Identifier of the user who bought the media
 	UserId int64 `json:"user_id"`
 	// Identifier of the corresponding message with paid media; may be 0 or an identifier of a deleted message
 	MessageId int64 `json:"message_id"`
@@ -12372,7 +13233,7 @@ func (starTransactionTypeChannelPaidMediaSale *StarTransactionTypeChannelPaidMed
 // The transaction is a purchase of a product from a bot or a business account by the current user; relevant for regular users only
 type StarTransactionTypeBotInvoicePurchase struct {
 	meta
-	// Identifier of the bot or the business account user that created the invoice
+	// Identifier of the bot or the business account user who created the invoice
 	UserId int64 `json:"user_id"`
 	// Information about the bought product
 	ProductInfo *ProductInfo `json:"product_info"`
@@ -12401,7 +13262,7 @@ func (*StarTransactionTypeBotInvoicePurchase) StarTransactionTypeType() string {
 // The transaction is a sale of a product by the bot; relevant for bots only
 type StarTransactionTypeBotInvoiceSale struct {
 	meta
-	// Identifier of the user that bought the product
+	// Identifier of the user who bought the product
 	UserId int64 `json:"user_id"`
 	// Information about the bought product
 	ProductInfo *ProductInfo `json:"product_info"`
@@ -12434,7 +13295,7 @@ func (*StarTransactionTypeBotInvoiceSale) StarTransactionTypeType() string {
 // The transaction is a purchase of a subscription from a bot or a business account by the current user; relevant for regular users only
 type StarTransactionTypeBotSubscriptionPurchase struct {
 	meta
-	// Identifier of the bot or the business account user that created the subscription link
+	// Identifier of the bot or the business account user who created the subscription link
 	UserId int64 `json:"user_id"`
 	// The number of seconds between consecutive Telegram Star debitings
 	SubscriptionPeriod int32 `json:"subscription_period"`
@@ -12465,7 +13326,7 @@ func (*StarTransactionTypeBotSubscriptionPurchase) StarTransactionTypeType() str
 // The transaction is a sale of a subscription by the bot; relevant for bots only
 type StarTransactionTypeBotSubscriptionSale struct {
 	meta
-	// Identifier of the user that bought the subscription
+	// Identifier of the user who bought the subscription
 	UserId int64 `json:"user_id"`
 	// The number of seconds between consecutive Telegram Star debitings
 	SubscriptionPeriod int32 `json:"subscription_period"`
@@ -12529,7 +13390,7 @@ func (*StarTransactionTypeChannelSubscriptionPurchase) StarTransactionTypeType()
 // The transaction is a sale of a subscription by the channel chat; relevant for channel chats only
 type StarTransactionTypeChannelSubscriptionSale struct {
 	meta
-	// Identifier of the user that bought the subscription
+	// Identifier of the user who bought the subscription
 	UserId int64 `json:"user_id"`
 	// The number of seconds between consecutive Telegram Star debitings
 	SubscriptionPeriod int32 `json:"subscription_period"`
@@ -12558,7 +13419,7 @@ func (*StarTransactionTypeChannelSubscriptionSale) StarTransactionTypeType() str
 // The transaction is a bid on a gift auction; relevant for regular users only
 type StarTransactionTypeGiftAuctionBid struct {
 	meta
-	// Identifier of the user that will receive the gift
+	// Identifier of the user who will receive the gift
 	OwnerId MessageSender `json:"owner_id"`
 	// The gift
 	Gift *Gift `json:"gift"`
@@ -12777,7 +13638,7 @@ func (starTransactionTypeGiftOriginalDetailsDrop *StarTransactionTypeGiftOrigina
 // The transaction is a sale of a received gift; relevant for regular users and channel chats only
 type StarTransactionTypeGiftSale struct {
 	meta
-	// Identifier of the user that sent the gift
+	// Identifier of the user who sent the gift
 	UserId int64 `json:"user_id"`
 	// The gift
 	Gift *Gift `json:"gift"`
@@ -12806,7 +13667,7 @@ func (*StarTransactionTypeGiftSale) StarTransactionTypeType() string {
 // The transaction is an upgrade of a gift; relevant for regular users only
 type StarTransactionTypeGiftUpgrade struct {
 	meta
-	// Identifier of the user that initially sent the gift
+	// Identifier of the user who initially sent the gift
 	UserId int64 `json:"user_id"`
 	// The upgraded gift
 	Gift *UpgradedGift `json:"gift"`
@@ -12883,7 +13744,7 @@ func (starTransactionTypeGiftUpgradePurchase *StarTransactionTypeGiftUpgradePurc
 // The transaction is a purchase of an upgraded gift for some user or channel; relevant for regular users only
 type StarTransactionTypeUpgradedGiftPurchase struct {
 	meta
-	// Identifier of the user that sold the gift
+	// Identifier of the user who sold the gift
 	UserId int64 `json:"user_id"`
 	// The gift
 	Gift *UpgradedGift `json:"gift"`
@@ -12912,7 +13773,7 @@ func (*StarTransactionTypeUpgradedGiftPurchase) StarTransactionTypeType() string
 // The transaction is a sale of an upgraded gift; relevant for regular users only
 type StarTransactionTypeUpgradedGiftSale struct {
 	meta
-	// Identifier of the user that bought the gift
+	// Identifier of the user who bought the gift
 	UserId int64 `json:"user_id"`
 	// The gift
 	Gift *UpgradedGift `json:"gift"`
@@ -12976,7 +13837,7 @@ func (*StarTransactionTypeChannelPaidReactionSend) StarTransactionTypeType() str
 // The transaction is a receiving of a paid reaction to a message by the channel chat; relevant for channel chats only
 type StarTransactionTypeChannelPaidReactionReceive struct {
 	meta
-	// Identifier of the user that added the paid reaction
+	// Identifier of the user who added the paid reaction
 	UserId int64 `json:"user_id"`
 	// Identifier of the reacted message; may be 0 or an identifier of a deleted message
 	MessageId int64 `json:"message_id"`
@@ -13304,7 +14165,7 @@ func (*StarTransactionTypeSuggestedPostPaymentSend) StarTransactionTypeType() st
 // The transaction is a receiving of a payment for a suggested post by the channel chat; relevant for channel chats only
 type StarTransactionTypeSuggestedPostPaymentReceive struct {
 	meta
-	// Identifier of the user that paid for the suggested post
+	// Identifier of the user who paid for the suggested post
 	UserId int64 `json:"user_id"`
 }
 
@@ -13331,7 +14192,7 @@ func (*StarTransactionTypeSuggestedPostPaymentReceive) StarTransactionTypeType()
 // The transaction is a purchase of Telegram Premium subscription; relevant for regular users and bots only
 type StarTransactionTypePremiumPurchase struct {
 	meta
-	// Identifier of the user that received the Telegram Premium subscription
+	// Identifier of the user who received the Telegram Premium subscription
 	UserId int64 `json:"user_id"`
 	// Number of months the Telegram Premium subscription will be active
 	MonthCount int32 `json:"month_count"`
@@ -13389,7 +14250,7 @@ func (*StarTransactionTypeBusinessBotTransferSend) StarTransactionTypeType() str
 // The transaction is a transfer of Telegram Stars from a business account; relevant for bots only
 type StarTransactionTypeBusinessBotTransferReceive struct {
 	meta
-	// Identifier of the user that sent Telegram Stars
+	// Identifier of the user who sent Telegram Stars
 	UserId int64 `json:"user_id"`
 }
 
@@ -13675,7 +14536,7 @@ func (*TonTransactionTypeGiftPurchaseOffer) TonTransactionTypeType() string {
 // The transaction is a purchase of an upgraded gift for some user or channel
 type TonTransactionTypeUpgradedGiftPurchase struct {
 	meta
-	// Identifier of the user that sold the gift
+	// Identifier of the user who sold the gift
 	UserId int64 `json:"user_id"`
 	// The gift
 	Gift *UpgradedGift `json:"gift"`
@@ -13704,7 +14565,7 @@ func (*TonTransactionTypeUpgradedGiftPurchase) TonTransactionTypeType() string {
 // The transaction is a sale of an upgraded gift
 type TonTransactionTypeUpgradedGiftSale struct {
 	meta
-	// Identifier of the user that bought the gift
+	// Identifier of the user who bought the gift
 	UserId int64 `json:"user_id"`
 	// The gift
 	Gift *UpgradedGift `json:"gift"`
@@ -13734,6 +14595,56 @@ func (*TonTransactionTypeUpgradedGiftSale) GetType() string {
 
 func (*TonTransactionTypeUpgradedGiftSale) TonTransactionTypeType() string {
 	return TypeTonTransactionTypeUpgradedGiftSale
+}
+
+// The transaction is a payment for stake dice throw
+type TonTransactionTypeStakeDiceStake struct {
+	meta
+}
+
+func (entity *TonTransactionTypeStakeDiceStake) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub TonTransactionTypeStakeDiceStake
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*TonTransactionTypeStakeDiceStake) GetClass() string {
+	return ClassTonTransactionType
+}
+
+func (*TonTransactionTypeStakeDiceStake) GetType() string {
+	return TypeTonTransactionTypeStakeDiceStake
+}
+
+func (*TonTransactionTypeStakeDiceStake) TonTransactionTypeType() string {
+	return TypeTonTransactionTypeStakeDiceStake
+}
+
+// The transaction is a payment for successful stake dice throw
+type TonTransactionTypeStakeDicePayout struct {
+	meta
+}
+
+func (entity *TonTransactionTypeStakeDicePayout) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub TonTransactionTypeStakeDicePayout
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*TonTransactionTypeStakeDicePayout) GetClass() string {
+	return ClassTonTransactionType
+}
+
+func (*TonTransactionTypeStakeDicePayout) GetType() string {
+	return TypeTonTransactionTypeStakeDicePayout
+}
+
+func (*TonTransactionTypeStakeDicePayout) TonTransactionTypeType() string {
+	return TypeTonTransactionTypeStakeDicePayout
 }
 
 // The transaction is a transaction of an unsupported type
@@ -14686,6 +15597,8 @@ type BotInfo struct {
 	Photo *Photo `json:"photo"`
 	// Animation shown in the chat with the bot if the chat is empty; may be null
 	Animation *Animation `json:"animation"`
+	// Identifier of the bot, which manages the bot; 0 if none or unknown; for owner of the bot only
+	ManagerBotUserId int64 `json:"manager_bot_user_id"`
 	// Information about a button to show instead of the bot commands menu button; may be null if ordinary bot commands menu must be shown
 	MenuButton *BotMenuButton `json:"menu_button"`
 	// List of the bot commands
@@ -14746,6 +15659,7 @@ func (botInfo *BotInfo) UnmarshalJSON(data []byte) error {
 		Description                       string                     `json:"description"`
 		Photo                             *Photo                     `json:"photo"`
 		Animation                         *Animation                 `json:"animation"`
+		ManagerBotUserId                  int64                      `json:"manager_bot_user_id"`
 		MenuButton                        *BotMenuButton             `json:"menu_button"`
 		Commands                          []*BotCommand              `json:"commands"`
 		PrivacyPolicyUrl                  string                     `json:"privacy_policy_url"`
@@ -14775,6 +15689,7 @@ func (botInfo *BotInfo) UnmarshalJSON(data []byte) error {
 	botInfo.Description = tmp.Description
 	botInfo.Photo = tmp.Photo
 	botInfo.Animation = tmp.Animation
+	botInfo.ManagerBotUserId = tmp.ManagerBotUserId
 	botInfo.MenuButton = tmp.MenuButton
 	botInfo.Commands = tmp.Commands
 	botInfo.PrivacyPolicyUrl = tmp.PrivacyPolicyUrl
@@ -14834,6 +15749,8 @@ type UserFullInfo struct {
 	NeedPhoneNumberPrivacyException bool `json:"need_phone_number_privacy_exception"`
 	// True, if the user set chat background for both chat users and it wasn't reverted yet
 	SetChatBackground bool `json:"set_chat_background"`
+	// True, if the user uses an unofficial application that poses a security risk
+	UsesUnofficialApp bool `json:"uses_unofficial_app"`
 	// A short user bio; may be null for bots
 	Bio *FormattedText `json:"bio"`
 	// Birthdate of the user; may be null if unknown
@@ -14901,6 +15818,7 @@ func (userFullInfo *UserFullInfo) UnmarshalJSON(data []byte) error {
 		HasSponsoredMessagesEnabled            bool             `json:"has_sponsored_messages_enabled"`
 		NeedPhoneNumberPrivacyException        bool             `json:"need_phone_number_privacy_exception"`
 		SetChatBackground                      bool             `json:"set_chat_background"`
+		UsesUnofficialApp                      bool             `json:"uses_unofficial_app"`
 		Bio                                    *FormattedText   `json:"bio"`
 		Birthdate                              *Birthdate       `json:"birthdate"`
 		PersonalChatId                         int64            `json:"personal_chat_id"`
@@ -14937,6 +15855,7 @@ func (userFullInfo *UserFullInfo) UnmarshalJSON(data []byte) error {
 	userFullInfo.HasSponsoredMessagesEnabled = tmp.HasSponsoredMessagesEnabled
 	userFullInfo.NeedPhoneNumberPrivacyException = tmp.NeedPhoneNumberPrivacyException
 	userFullInfo.SetChatBackground = tmp.SetChatBackground
+	userFullInfo.UsesUnofficialApp = tmp.UsesUnofficialApp
 	userFullInfo.Bio = tmp.Bio
 	userFullInfo.Birthdate = tmp.Birthdate
 	userFullInfo.PersonalChatId = tmp.PersonalChatId
@@ -15022,6 +15941,8 @@ type ChatAdministrator struct {
 	CustomTitle string `json:"custom_title"`
 	// True, if the user is the owner of the chat
 	IsOwner bool `json:"is_owner"`
+	// True, if the current user can edit the administrator privileges for the administrator
+	CanBeEdited bool `json:"can_be_edited"`
 }
 
 func (entity *ChatAdministrator) MarshalJSON() ([]byte, error) {
@@ -15066,8 +15987,6 @@ func (*ChatAdministrators) GetType() string {
 // The user is the owner of the chat and has all the administrator privileges
 type ChatMemberStatusCreator struct {
 	meta
-	// A custom title of the owner; 0-16 characters without emoji; applicable to supergroups only
-	CustomTitle string `json:"custom_title"`
 	// True, if the creator isn't shown in the chat member list and sends messages anonymously; applicable to supergroups only
 	IsAnonymous bool `json:"is_anonymous"`
 	// True, if the user is a member of the chat
@@ -15097,8 +16016,6 @@ func (*ChatMemberStatusCreator) ChatMemberStatusType() string {
 // The user is a member of the chat and has some additional privileges. In basic groups, administrators can edit and delete messages sent by others, add new members, ban unprivileged members, and manage video chats. In supergroups and channels, there are more detailed options for administrator privileges
 type ChatMemberStatusAdministrator struct {
 	meta
-	// A custom title of the administrator; 0-16 characters without emoji; applicable to supergroups only
-	CustomTitle string `json:"custom_title"`
 	// True, if the current user can edit the administrator privileges for the called user
 	CanBeEdited bool `json:"can_be_edited"`
 	// Rights of the administrator
@@ -15240,7 +16157,9 @@ type ChatMember struct {
 	meta
 	// Identifier of the chat member. Currently, other chats can be only Left or Banned. Only supergroups and channels can have other chats as Left or Banned members and these chats must be supergroups or channels
 	MemberId MessageSender `json:"member_id"`
-	// Identifier of a user that invited/promoted/banned this member in the chat; 0 if unknown
+	// Tag of the chat member or its custom title if the member is an administrator of the chat; 0-16 characters without emoji; applicable to basic groups and supergroups only
+	Tag string `json:"tag"`
+	// Identifier of a user who invited/promoted/banned this member in the chat; 0 if unknown
 	InviterUserId int64 `json:"inviter_user_id"`
 	// Point in time (Unix timestamp) when the user joined/was promoted/was banned in the chat
 	JoinedChatDate int32 `json:"joined_chat_date"`
@@ -15267,6 +16186,7 @@ func (*ChatMember) GetType() string {
 func (chatMember *ChatMember) UnmarshalJSON(data []byte) error {
 	var tmp struct {
 		MemberId       json.RawMessage `json:"member_id"`
+		Tag            string          `json:"tag"`
 		InviterUserId  int64           `json:"inviter_user_id"`
 		JoinedChatDate int32           `json:"joined_chat_date"`
 		Status         json.RawMessage `json:"status"`
@@ -15277,6 +16197,7 @@ func (chatMember *ChatMember) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
+	chatMember.Tag = tmp.Tag
 	chatMember.InviterUserId = tmp.InviterUserId
 	chatMember.JoinedChatDate = tmp.JoinedChatDate
 
@@ -16106,7 +17027,7 @@ func (chatInviteLinkInfo *ChatInviteLinkInfo) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// Describes a user that sent a join request and waits for administrator approval
+// Describes a user who sent a join request and waits for administrator approval
 type ChatJoinRequest struct {
 	meta
 	// User identifier
@@ -16285,7 +17206,7 @@ type Supergroup struct {
 	Usernames *Usernames `json:"usernames"`
 	// Point in time (Unix timestamp) when the current user joined, or the point in time when the supergroup or channel was created, in case the user is not a member
 	Date int32 `json:"date"`
-	// Status of the current user in the supergroup or channel; custom title will always be empty
+	// Status of the current user in the supergroup or channel
 	Status ChatMemberStatus `json:"status"`
 	// Number of members in the supergroup or channel; 0 if unknown. Currently, it is guaranteed to be known only if the supergroup or channel was received through getChatSimilarChats, getChatsToPostStories, getCreatedPublicChats, getGroupsInCommon, getInactiveSupergroupChats, getRecommendedChats, getSuitableDiscussionChats, getUserPrivacySettingRules, getVideoChatAvailableParticipants, searchPublicChats, or in chatFolderInviteLinkInfo.missing_chat_ids, or in userFullInfo.personal_chat_id, or for chats with messages or stories from publicForwards and foundStories
 	MemberCount int32 `json:"member_count"`
@@ -16779,7 +17700,7 @@ func (*PublicPostSearchLimits) GetType() string {
 // The message was sent by a known user
 type MessageSenderUser struct {
 	meta
-	// Identifier of the user that sent the message
+	// Identifier of the user who sent the message
 	UserId int64 `json:"user_id"`
 }
 
@@ -16833,7 +17754,7 @@ func (*MessageSenderChat) MessageSenderType() string {
 // Represents a list of message senders
 type MessageSenders struct {
 	meta
-	// Approximate total number of messages senders found
+	// Approximate total number of message senders found
 	TotalCount int32 `json:"total_count"`
 	// List of message senders
 	Senders []MessageSender `json:"senders"`
@@ -16939,6 +17860,75 @@ func (*ChatMessageSenders) GetClass() string {
 
 func (*ChatMessageSenders) GetType() string {
 	return TypeChatMessageSenders
+}
+
+// Represents a poll voter
+type PollVoter struct {
+	meta
+	// The voter identifier
+	VoterId MessageSender `json:"voter_id"`
+	// Point in time (Unix timestamp) when the vote was added
+	Date int32 `json:"date"`
+}
+
+func (entity *PollVoter) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PollVoter
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PollVoter) GetClass() string {
+	return ClassPollVoter
+}
+
+func (*PollVoter) GetType() string {
+	return TypePollVoter
+}
+
+func (pollVoter *PollVoter) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		VoterId json.RawMessage `json:"voter_id"`
+		Date    int32           `json:"date"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	pollVoter.Date = tmp.Date
+
+	fieldVoterId, _ := UnmarshalMessageSender(tmp.VoterId)
+	pollVoter.VoterId = fieldVoterId
+
+	return nil
+}
+
+// Represents a list of poll voters
+type PollVoters struct {
+	meta
+	// Approximate total number of poll voters found
+	TotalCount int32 `json:"total_count"`
+	// List of poll voters
+	Voters []*PollVoter `json:"voters"`
+}
+
+func (entity *PollVoters) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PollVoters
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PollVoters) GetClass() string {
+	return ClassPollVoters
+}
+
+func (*PollVoters) GetType() string {
+	return TypePollVoters
 }
 
 // Contains read date of the message
@@ -17119,7 +18109,7 @@ func (*MessageViewers) GetType() string {
 // The message was originally sent by a known user
 type MessageOriginUser struct {
 	meta
-	// Identifier of the user that originally sent the message
+	// Identifier of the user who originally sent the message
 	SenderUserId int64 `json:"sender_user_id"`
 }
 
@@ -17446,7 +18436,7 @@ func (*PaidReactionTypeChat) PaidReactionTypeType() string {
 	return TypePaidReactionTypeChat
 }
 
-// Contains information about a user that added paid reactions
+// Contains information about a user who added paid reactions
 type PaidReactor struct {
 	meta
 	// Identifier of the user or chat that added the reactions; may be null for anonymous reactors that aren't the current user
@@ -18117,7 +19107,7 @@ func (*MessageSendingStateFailed) MessageSendingStateType() string {
 // Describes manually or automatically chosen quote from another message
 type TextQuote struct {
 	meta
-	// Text of the quote. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities can be present in the text
+	// Text of the quote. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities can be present in the text
 	Text *FormattedText `json:"text"`
 	// Approximate quote position in the original message in UTF-16 code units as specified by the message sender
 	Position int32 `json:"position"`
@@ -18144,7 +19134,7 @@ func (*TextQuote) GetType() string {
 // Describes manually chosen quote from another message
 type InputTextQuote struct {
 	meta
-	// Text of the quote; 0-getOption("message_reply_quote_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed to be kept and must be kept in the quote
+	// Text of the quote; 0-getOption("message_reply_quote_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed to be kept and must be kept in the quote
 	Text *FormattedText `json:"text"`
 	// Quote position in the original message in UTF-16 code units
 	Position int32 `json:"position"`
@@ -18177,6 +19167,8 @@ type MessageReplyToMessage struct {
 	Quote *TextQuote `json:"quote"`
 	// Identifier of the checklist task in the original message that was replied; 0 if none
 	ChecklistTaskId int32 `json:"checklist_task_id"`
+	// Identifier of the poll option in the original message that was replied; empty if none
+	PollOptionId string `json:"poll_option_id"`
 	// Information about origin of the message if the message was from another chat or topic; may be null for messages from the same chat
 	Origin MessageOrigin `json:"origin"`
 	// Point in time (Unix timestamp) when the message was sent if the message was from another chat or topic; 0 for messages from the same chat
@@ -18211,6 +19203,7 @@ func (messageReplyToMessage *MessageReplyToMessage) UnmarshalJSON(data []byte) e
 		MessageId       int64           `json:"message_id"`
 		Quote           *TextQuote      `json:"quote"`
 		ChecklistTaskId int32           `json:"checklist_task_id"`
+		PollOptionId    string          `json:"poll_option_id"`
 		Origin          json.RawMessage `json:"origin"`
 		OriginSendDate  int32           `json:"origin_send_date"`
 		Content         json.RawMessage `json:"content"`
@@ -18225,6 +19218,7 @@ func (messageReplyToMessage *MessageReplyToMessage) UnmarshalJSON(data []byte) e
 	messageReplyToMessage.MessageId = tmp.MessageId
 	messageReplyToMessage.Quote = tmp.Quote
 	messageReplyToMessage.ChecklistTaskId = tmp.ChecklistTaskId
+	messageReplyToMessage.PollOptionId = tmp.PollOptionId
 	messageReplyToMessage.OriginSendDate = tmp.OriginSendDate
 
 	fieldOrigin, _ := UnmarshalMessageOrigin(tmp.Origin)
@@ -18274,6 +19268,8 @@ type InputMessageReplyToMessage struct {
 	Quote *InputTextQuote `json:"quote"`
 	// Identifier of the checklist task in the message to be replied; pass 0 to reply to the whole message
 	ChecklistTaskId int32 `json:"checklist_task_id"`
+	// Identifier of the poll option in the message to be replied; pass an empty string if none
+	PollOptionId string `json:"poll_option_id"`
 }
 
 func (entity *InputMessageReplyToMessage) MarshalJSON() ([]byte, error) {
@@ -18307,6 +19303,8 @@ type InputMessageReplyToExternalMessage struct {
 	Quote *InputTextQuote `json:"quote"`
 	// Identifier of the checklist task in the message to be replied; pass 0 to reply to the whole message
 	ChecklistTaskId int32 `json:"checklist_task_id"`
+	// Identifier of the poll option in the message to be replied; pass an empty string if none
+	PollOptionId string `json:"poll_option_id"`
 }
 
 func (entity *InputMessageReplyToExternalMessage) MarshalJSON() ([]byte, error) {
@@ -18446,6 +19444,8 @@ type Message struct {
 	SenderBusinessBotUserId int64 `json:"sender_business_bot_user_id"`
 	// Number of times the sender of the message boosted the supergroup at the time the message was sent; 0 if none or unknown. For messages sent by the current user, supergroupFullInfo.my_boost_count must be used instead
 	SenderBoostCount int32 `json:"sender_boost_count"`
+	// Tag of the sender of the message in the supergroup at the time the message was sent; may be empty if none or unknown. For messages sent in basic groups or supergroup administrators, the current custom title or tag must be used instead
+	SenderTag string `json:"sender_tag"`
 	// The number of Telegram Stars the sender paid to send the message
 	PaidMessageStarCount int64 `json:"paid_message_star_count"`
 	// For channel posts and anonymous group messages, optional author signature
@@ -18512,6 +19512,7 @@ func (message *Message) UnmarshalJSON(data []byte) error {
 		ViaBotUserId            int64                   `json:"via_bot_user_id"`
 		SenderBusinessBotUserId int64                   `json:"sender_business_bot_user_id"`
 		SenderBoostCount        int32                   `json:"sender_boost_count"`
+		SenderTag               string                  `json:"sender_tag"`
 		PaidMessageStarCount    int64                   `json:"paid_message_star_count"`
 		AuthorSignature         string                  `json:"author_signature"`
 		MediaAlbumId            JsonInt64               `json:"media_album_id"`
@@ -18551,6 +19552,7 @@ func (message *Message) UnmarshalJSON(data []byte) error {
 	message.ViaBotUserId = tmp.ViaBotUserId
 	message.SenderBusinessBotUserId = tmp.SenderBusinessBotUserId
 	message.SenderBoostCount = tmp.SenderBoostCount
+	message.SenderTag = tmp.SenderTag
 	message.PaidMessageStarCount = tmp.PaidMessageStarCount
 	message.AuthorSignature = tmp.AuthorSignature
 	message.MediaAlbumId = tmp.MediaAlbumId
@@ -19154,7 +20156,7 @@ type SponsoredMessage struct {
 	IsRecommended bool `json:"is_recommended"`
 	// True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage
 	CanBeReported bool `json:"can_be_reported"`
-	// Content of the message. Currently, can be only of the types messageText, messageAnimation, messagePhoto, or messageVideo. Video messages can be viewed fullscreen
+	// Content of the message. Currently, can be only of the types messageText, messageAnimation, messagePhoto, or messageVideo. Video messages can be viewed fullscreen. The content must be fully downloaded before the message is shown
 	Content MessageContent `json:"content"`
 	// Information about the sponsor of the message
 	Sponsor *AdvertisementSponsor `json:"sponsor"`
@@ -19843,13 +20845,15 @@ func (*ReactionNotificationSourceAll) ReactionNotificationSourceType() string {
 	return TypeReactionNotificationSourceAll
 }
 
-// Contains information about notification settings for reactions
+// Contains information about notification settings for reactions and poll votes
 type ReactionNotificationSettings struct {
 	meta
 	// Source of message reactions for which notifications are shown
 	MessageReactionSource ReactionNotificationSource `json:"message_reaction_source"`
 	// Source of story reactions for which notifications are shown
 	StoryReactionSource ReactionNotificationSource `json:"story_reaction_source"`
+	// Source of poll votes for which notifications are shown
+	PollVoteSource ReactionNotificationSource `json:"poll_vote_source"`
 	// Identifier of the notification sound to be played; 0 if sound is disabled
 	SoundId JsonInt64 `json:"sound_id"`
 	// True, if reaction sender and emoji must be displayed in notifications
@@ -19876,6 +20880,7 @@ func (reactionNotificationSettings *ReactionNotificationSettings) UnmarshalJSON(
 	var tmp struct {
 		MessageReactionSource json.RawMessage `json:"message_reaction_source"`
 		StoryReactionSource   json.RawMessage `json:"story_reaction_source"`
+		PollVoteSource        json.RawMessage `json:"poll_vote_source"`
 		SoundId               JsonInt64       `json:"sound_id"`
 		ShowPreview           bool            `json:"show_preview"`
 	}
@@ -19893,6 +20898,9 @@ func (reactionNotificationSettings *ReactionNotificationSettings) UnmarshalJSON(
 
 	fieldStoryReactionSource, _ := UnmarshalReactionNotificationSource(tmp.StoryReactionSource)
 	reactionNotificationSettings.StoryReactionSource = fieldStoryReactionSource
+
+	fieldPollVoteSource, _ := UnmarshalReactionNotificationSource(tmp.PollVoteSource)
+	reactionNotificationSettings.PollVoteSource = fieldPollVoteSource
 
 	return nil
 }
@@ -20859,6 +21867,8 @@ type Chat struct {
 	UnreadMentionCount int32 `json:"unread_mention_count"`
 	// Number of messages with unread reactions in the chat
 	UnreadReactionCount int32 `json:"unread_reaction_count"`
+	// Number of messages with unread poll votes in the chat
+	UnreadPollVoteCount int32 `json:"unread_poll_vote_count"`
 	// Notification settings for the chat
 	NotificationSettings *ChatNotificationSettings `json:"notification_settings"`
 	// Types of reaction, available in the chat
@@ -20879,7 +21889,7 @@ type Chat struct {
 	VideoChat *VideoChat `json:"video_chat"`
 	// Information about pending join requests; may be null if none
 	PendingJoinRequests *ChatJoinRequestsInfo `json:"pending_join_requests"`
-	// Identifier of the message from which reply markup needs to be used; 0 if there is no default custom reply markup in the chat
+	// Identifier of the message from which reply markup needs to be used; 0 if there is no reply markup in the chat
 	ReplyMarkupMessageId int64 `json:"reply_markup_message_id"`
 	// A draft of a message in the chat; may be null if none
 	DraftMessage *DraftMessage `json:"draft_message"`
@@ -20934,6 +21944,7 @@ func (chat *Chat) UnmarshalJSON(data []byte) error {
 		LastReadOutboxMessageId        int64                     `json:"last_read_outbox_message_id"`
 		UnreadMentionCount             int32                     `json:"unread_mention_count"`
 		UnreadReactionCount            int32                     `json:"unread_reaction_count"`
+		UnreadPollVoteCount            int32                     `json:"unread_poll_vote_count"`
 		NotificationSettings           *ChatNotificationSettings `json:"notification_settings"`
 		AvailableReactions             json.RawMessage           `json:"available_reactions"`
 		MessageAutoDeleteTime          int32                     `json:"message_auto_delete_time"`
@@ -20979,6 +21990,7 @@ func (chat *Chat) UnmarshalJSON(data []byte) error {
 	chat.LastReadOutboxMessageId = tmp.LastReadOutboxMessageId
 	chat.UnreadMentionCount = tmp.UnreadMentionCount
 	chat.UnreadReactionCount = tmp.UnreadReactionCount
+	chat.UnreadPollVoteCount = tmp.UnreadPollVoteCount
 	chat.NotificationSettings = tmp.NotificationSettings
 	chat.MessageAutoDeleteTime = tmp.MessageAutoDeleteTime
 	chat.EmojiStatus = tmp.EmojiStatus
@@ -21039,7 +22051,7 @@ func (*Chats) GetType() string {
 	return TypeChats
 }
 
-// Contains information about a user that has failed to be added to a chat
+// Contains information about a user who has failed to be added to a chat
 type FailedToAddMember struct {
 	meta
 	// User identifier
@@ -21164,7 +22176,7 @@ func (*PublicChatTypeIsLocationBased) PublicChatTypeType() string {
 	return TypePublicChatTypeIsLocationBased
 }
 
-// Contains basic information about another user that started a chat with the current user
+// Contains basic information about another user who started a chat with the current user
 type AccountInfo struct {
 	meta
 	// Month when the user was registered in Telegram; 0-12; may be 0 if unknown
@@ -21355,6 +22367,106 @@ func (*ChatActionBarJoinRequest) GetType() string {
 
 func (*ChatActionBarJoinRequest) ChatActionBarType() string {
 	return TypeChatActionBarJoinRequest
+}
+
+// The button has default style
+type ButtonStyleDefault struct {
+	meta
+}
+
+func (entity *ButtonStyleDefault) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub ButtonStyleDefault
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*ButtonStyleDefault) GetClass() string {
+	return ClassButtonStyle
+}
+
+func (*ButtonStyleDefault) GetType() string {
+	return TypeButtonStyleDefault
+}
+
+func (*ButtonStyleDefault) ButtonStyleType() string {
+	return TypeButtonStyleDefault
+}
+
+// The button has dark blue color
+type ButtonStylePrimary struct {
+	meta
+}
+
+func (entity *ButtonStylePrimary) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub ButtonStylePrimary
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*ButtonStylePrimary) GetClass() string {
+	return ClassButtonStyle
+}
+
+func (*ButtonStylePrimary) GetType() string {
+	return TypeButtonStylePrimary
+}
+
+func (*ButtonStylePrimary) ButtonStyleType() string {
+	return TypeButtonStylePrimary
+}
+
+// The button has red color
+type ButtonStyleDanger struct {
+	meta
+}
+
+func (entity *ButtonStyleDanger) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub ButtonStyleDanger
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*ButtonStyleDanger) GetClass() string {
+	return ClassButtonStyle
+}
+
+func (*ButtonStyleDanger) GetType() string {
+	return TypeButtonStyleDanger
+}
+
+func (*ButtonStyleDanger) ButtonStyleType() string {
+	return TypeButtonStyleDanger
+}
+
+// The button has green color
+type ButtonStyleSuccess struct {
+	meta
+}
+
+func (entity *ButtonStyleSuccess) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub ButtonStyleSuccess
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*ButtonStyleSuccess) GetClass() string {
+	return ClassButtonStyle
+}
+
+func (*ButtonStyleSuccess) GetType() string {
+	return TypeButtonStyleSuccess
+}
+
+func (*ButtonStyleSuccess) ButtonStyleType() string {
+	return TypeButtonStyleSuccess
 }
 
 // A simple button, with text that must be sent when the button is pressed
@@ -21555,6 +22667,37 @@ func (*KeyboardButtonTypeRequestChat) KeyboardButtonTypeType() string {
 	return TypeKeyboardButtonTypeRequestChat
 }
 
+// A button that requests creation of a managed bot by the current user; available only in private chats. Use the method createBot to complete the request
+type KeyboardButtonTypeRequestManagedBot struct {
+	meta
+	// Unique button identifier
+	Id int32 `json:"id"`
+	// Suggested name for the bot; may be empty if not specified
+	SuggestedName string `json:"suggested_name"`
+	// Suggested username for the bot; may be empty if not specified
+	SuggestedUsername string `json:"suggested_username"`
+}
+
+func (entity *KeyboardButtonTypeRequestManagedBot) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub KeyboardButtonTypeRequestManagedBot
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*KeyboardButtonTypeRequestManagedBot) GetClass() string {
+	return ClassKeyboardButtonType
+}
+
+func (*KeyboardButtonTypeRequestManagedBot) GetType() string {
+	return TypeKeyboardButtonTypeRequestManagedBot
+}
+
+func (*KeyboardButtonTypeRequestManagedBot) KeyboardButtonTypeType() string {
+	return TypeKeyboardButtonTypeRequestManagedBot
+}
+
 // A button that opens a Web App by calling getWebAppUrl
 type KeyboardButtonTypeWebApp struct {
 	meta
@@ -21587,6 +22730,10 @@ type KeyboardButton struct {
 	meta
 	// Text of the button
 	Text string `json:"text"`
+	// Identifier of the custom emoji that must be shown on the button; 0 if none
+	IconCustomEmojiId JsonInt64 `json:"icon_custom_emoji_id"`
+	// Style of the button
+	Style ButtonStyle `json:"style"`
 	// Type of the button
 	Type KeyboardButtonType `json:"type"`
 }
@@ -21609,8 +22756,10 @@ func (*KeyboardButton) GetType() string {
 
 func (keyboardButton *KeyboardButton) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		Text string          `json:"text"`
-		Type json.RawMessage `json:"type"`
+		Text              string          `json:"text"`
+		IconCustomEmojiId JsonInt64       `json:"icon_custom_emoji_id"`
+		Style             json.RawMessage `json:"style"`
+		Type              json.RawMessage `json:"type"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -21619,6 +22768,10 @@ func (keyboardButton *KeyboardButton) UnmarshalJSON(data []byte) error {
 	}
 
 	keyboardButton.Text = tmp.Text
+	keyboardButton.IconCustomEmojiId = tmp.IconCustomEmojiId
+
+	fieldStyle, _ := UnmarshalButtonStyle(tmp.Style)
+	keyboardButton.Style = fieldStyle
 
 	fieldType, _ := UnmarshalKeyboardButtonType(tmp.Type)
 	keyboardButton.Type = fieldType
@@ -21917,11 +23070,73 @@ func (*InlineKeyboardButtonTypeCopyText) InlineKeyboardButtonTypeType() string {
 	return TypeInlineKeyboardButtonTypeCopyText
 }
 
+// The button is from a bot's message
+type KeyboardButtonSourceMessage struct {
+	meta
+	// Identifier of the chat with the message
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message with the button
+	MessageId int64 `json:"message_id"`
+}
+
+func (entity *KeyboardButtonSourceMessage) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub KeyboardButtonSourceMessage
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*KeyboardButtonSourceMessage) GetClass() string {
+	return ClassKeyboardButtonSource
+}
+
+func (*KeyboardButtonSourceMessage) GetType() string {
+	return TypeKeyboardButtonSourceMessage
+}
+
+func (*KeyboardButtonSourceMessage) KeyboardButtonSourceType() string {
+	return TypeKeyboardButtonSourceMessage
+}
+
+// The button is a prepared keyboard button from a Mini App received via getPreparedKeyboardButton
+type KeyboardButtonSourceWebApp struct {
+	meta
+	// Identifier of the bot that created the button
+	BotUserId int64 `json:"bot_user_id"`
+	// Identifier of the prepared button
+	PreparedButtonId string `json:"prepared_button_id"`
+}
+
+func (entity *KeyboardButtonSourceWebApp) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub KeyboardButtonSourceWebApp
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*KeyboardButtonSourceWebApp) GetClass() string {
+	return ClassKeyboardButtonSource
+}
+
+func (*KeyboardButtonSourceWebApp) GetType() string {
+	return TypeKeyboardButtonSourceWebApp
+}
+
+func (*KeyboardButtonSourceWebApp) KeyboardButtonSourceType() string {
+	return TypeKeyboardButtonSourceWebApp
+}
+
 // Represents a single button in an inline keyboard
 type InlineKeyboardButton struct {
 	meta
 	// Text of the button
 	Text string `json:"text"`
+	// Identifier of the custom emoji that must be shown on the button; 0 if none
+	IconCustomEmojiId JsonInt64 `json:"icon_custom_emoji_id"`
+	// Style of the button
+	Style ButtonStyle `json:"style"`
 	// Type of the button
 	Type InlineKeyboardButtonType `json:"type"`
 }
@@ -21944,8 +23159,10 @@ func (*InlineKeyboardButton) GetType() string {
 
 func (inlineKeyboardButton *InlineKeyboardButton) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		Text string          `json:"text"`
-		Type json.RawMessage `json:"type"`
+		Text              string          `json:"text"`
+		IconCustomEmojiId JsonInt64       `json:"icon_custom_emoji_id"`
+		Style             json.RawMessage `json:"style"`
+		Type              json.RawMessage `json:"type"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -21954,6 +23171,10 @@ func (inlineKeyboardButton *InlineKeyboardButton) UnmarshalJSON(data []byte) err
 	}
 
 	inlineKeyboardButton.Text = tmp.Text
+	inlineKeyboardButton.IconCustomEmojiId = tmp.IconCustomEmojiId
+
+	fieldStyle, _ := UnmarshalButtonStyle(tmp.Style)
+	inlineKeyboardButton.Style = fieldStyle
 
 	fieldType, _ := UnmarshalInlineKeyboardButtonType(tmp.Type)
 	inlineKeyboardButton.Type = fieldType
@@ -21961,7 +23182,7 @@ func (inlineKeyboardButton *InlineKeyboardButton) UnmarshalJSON(data []byte) err
 	return nil
 }
 
-// Instructs application to remove the keyboard once this message has been received. This kind of keyboard can't be received in an incoming message; instead, updateChatReplyMarkup with message_id == 0 will be sent
+// Instructs application to remove the keyboard once this message has been received. This kind of keyboard can't be received in an incoming message; instead, updateChatReplyMarkup with reply_markup_message == null will be sent
 type ReplyMarkupRemoveKeyboard struct {
 	meta
 	// True, if the keyboard is removed only for the mentioned users or the target user of a reply
@@ -22141,6 +23362,55 @@ func (*LoginUrlInfoRequestConfirmation) GetType() string {
 
 func (*LoginUrlInfoRequestConfirmation) LoginUrlInfoType() string {
 	return TypeLoginUrlInfoRequestConfirmation
+}
+
+// Information about the OAuth authorization
+type OauthLinkInfo struct {
+	meta
+	// Identifier of the user for which the link was generated; may be 0 if unknown. The corresponding user may be unknown. If the user is logged in the application, then they must be chosen for authorization by default
+	UserId int64 `json:"user_id"`
+	// An HTTP URL where the user authorizes
+	Url string `json:"url"`
+	// A domain of the URL
+	Domain string `json:"domain"`
+	// True, if the authorization originates from an application
+	FromApp bool `json:"from_app"`
+	// Verified name of the application; if empty, then "Unverified App" must be shown instead
+	VerifiedAppName string `json:"verified_app_name"`
+	// User identifier of a bot linked with the website
+	BotUserId int64 `json:"bot_user_id"`
+	// True, if the user must be asked for the permission to the bot to send them messages
+	RequestWriteAccess bool `json:"request_write_access"`
+	// True, if the user must be asked for the permission to share their phone number
+	RequestPhoneNumberAccess bool `json:"request_phone_number_access"`
+	// The version of a browser used for the authorization
+	Browser string `json:"browser"`
+	// Operating system the browser is running on
+	Platform string `json:"platform"`
+	// IP address from which the authorization is performed, in human-readable format
+	IpAddress string `json:"ip_address"`
+	// Human-readable description of a country and a region from which the authorization is performed, based on the IP address
+	Location string `json:"location"`
+	// True, if code matching dialog must be shown first and checkOauthRequestMatchCode must be called before acceptOauthRequest. Otherwise, checkOauthRequestMatchCode must not be called
+	MatchCodeFirst bool `json:"match_code_first"`
+	// The list of codes to match; may be empty if irrelevant
+	MatchCodes []string `json:"match_codes"`
+}
+
+func (entity *OauthLinkInfo) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub OauthLinkInfo
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*OauthLinkInfo) GetClass() string {
+	return ClassOauthLinkInfo
+}
+
+func (*OauthLinkInfo) GetType() string {
+	return TypeOauthLinkInfo
 }
 
 // Contains parameters of the application theme
@@ -22793,6 +24063,8 @@ type ForumTopic struct {
 	UnreadMentionCount int32 `json:"unread_mention_count"`
 	// Number of messages with unread reactions in the topic
 	UnreadReactionCount int32 `json:"unread_reaction_count"`
+	// Number of messages with unread poll votes in the topic
+	UnreadPollVoteCount int32 `json:"unread_poll_vote_count"`
 	// Notification settings for the topic
 	NotificationSettings *ChatNotificationSettings `json:"notification_settings"`
 	// A draft of a message in the topic; may be null if none
@@ -25839,6 +27111,8 @@ type LinkPreviewTypeEmbeddedAnimationPlayer struct {
 	meta
 	// URL of the external animation player
 	Url string `json:"url"`
+	// The cached animation; may be null if unknown
+	Animation *Animation `json:"animation"`
 	// Thumbnail of the animation; may be null if unknown
 	Thumbnail *Photo `json:"thumbnail"`
 	// Duration of the animation, in seconds
@@ -25874,6 +27148,8 @@ type LinkPreviewTypeEmbeddedAudioPlayer struct {
 	meta
 	// URL of the external audio player
 	Url string `json:"url"`
+	// The cached audio; may be null if unknown
+	Audio *Audio `json:"audio"`
 	// Thumbnail of the audio; may be null if unknown
 	Thumbnail *Photo `json:"thumbnail"`
 	// Duration of the audio, in seconds
@@ -25909,6 +27185,8 @@ type LinkPreviewTypeEmbeddedVideoPlayer struct {
 	meta
 	// URL of the external video player
 	Url string `json:"url"`
+	// The cached video; may be null if unknown
+	Video *Video `json:"video"`
 	// Thumbnail of the video; may be null if unknown
 	Thumbnail *Photo `json:"thumbnail"`
 	// Duration of the video, in seconds
@@ -26215,6 +27493,31 @@ func (*LinkPreviewTypePremiumGiftCode) GetType() string {
 
 func (*LinkPreviewTypePremiumGiftCode) LinkPreviewTypeType() string {
 	return TypeLinkPreviewTypePremiumGiftCode
+}
+
+// The link is a link to a dialog for creating of a managed bot
+type LinkPreviewTypeRequestManagedBot struct {
+	meta
+}
+
+func (entity *LinkPreviewTypeRequestManagedBot) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub LinkPreviewTypeRequestManagedBot
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*LinkPreviewTypeRequestManagedBot) GetClass() string {
+	return ClassLinkPreviewType
+}
+
+func (*LinkPreviewTypeRequestManagedBot) GetType() string {
+	return TypeLinkPreviewTypeRequestManagedBot
+}
+
+func (*LinkPreviewTypeRequestManagedBot) LinkPreviewTypeType() string {
+	return TypeLinkPreviewTypeRequestManagedBot
 }
 
 // The link is a link to a shareable chat folder
@@ -27868,6 +29171,8 @@ type PaidMediaPhoto struct {
 	meta
 	// The photo
 	Photo *Photo `json:"photo"`
+	// The video representing the live photo; may be null if the photo is static
+	Video *Video `json:"video"`
 }
 
 func (entity *PaidMediaPhoto) MarshalJSON() ([]byte, error) {
@@ -30315,6 +31620,8 @@ type MessagePhoto struct {
 	meta
 	// The photo
 	Photo *Photo `json:"photo"`
+	// The video representing the live photo; may be null if the photo is static
+	Video *Video `json:"video"`
 	// Photo caption
 	Caption *FormattedText `json:"caption"`
 	// True, if the caption must be shown above the photo; otherwise, the caption must be shown below the photo
@@ -30789,8 +32096,14 @@ func (*MessageGame) MessageContentType() string {
 // A message with a poll
 type MessagePoll struct {
 	meta
-	// The poll description
+	// Information about the poll
 	Poll *Poll `json:"poll"`
+	// Description of the poll
+	Description *FormattedText `json:"description"`
+	// Media attached to the poll. Currently, can be only of the types messageAnimation, messageAudio, messageDocument, messageLocation, messagePhoto, messageVenue, or messageVideo without caption
+	Media MessageContent `json:"media"`
+	// True, if an option can be added to the poll using addPollOption
+	CanAddOption bool `json:"can_add_option"`
 }
 
 func (entity *MessagePoll) MarshalJSON() ([]byte, error) {
@@ -30811,6 +32124,29 @@ func (*MessagePoll) GetType() string {
 
 func (*MessagePoll) MessageContentType() string {
 	return TypeMessagePoll
+}
+
+func (messagePoll *MessagePoll) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Poll         *Poll           `json:"poll"`
+		Description  *FormattedText  `json:"description"`
+		Media        json.RawMessage `json:"media"`
+		CanAddOption bool            `json:"can_add_option"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	messagePoll.Poll = tmp.Poll
+	messagePoll.Description = tmp.Description
+	messagePoll.CanAddOption = tmp.CanAddOption
+
+	fieldMedia, _ := UnmarshalMessageContent(tmp.Media)
+	messagePoll.Media = fieldMedia
+
+	return nil
 }
 
 // A stake dice message. The dice value is randomly generated by the server
@@ -31012,6 +32348,8 @@ func (messageInvoice *MessageInvoice) UnmarshalJSON(data []byte) error {
 // A message with information about an ended call
 type MessageCall struct {
 	meta
+	// Persistent unique call identifier; 0 for calls from other devices, which can't be passed as inputCallFromMessage
+	UniqueId JsonInt64 `json:"unique_id"`
 	// True, if the call was a video call
 	IsVideo bool `json:"is_video"`
 	// Reason why the call was discarded
@@ -31042,6 +32380,7 @@ func (*MessageCall) MessageContentType() string {
 
 func (messageCall *MessageCall) UnmarshalJSON(data []byte) error {
 	var tmp struct {
+		UniqueId      JsonInt64       `json:"unique_id"`
 		IsVideo       bool            `json:"is_video"`
 		DiscardReason json.RawMessage `json:"discard_reason"`
 		Duration      int32           `json:"duration"`
@@ -31052,6 +32391,7 @@ func (messageCall *MessageCall) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
+	messageCall.UniqueId = tmp.UniqueId
 	messageCall.IsVideo = tmp.IsVideo
 	messageCall.Duration = tmp.Duration
 
@@ -31064,6 +32404,8 @@ func (messageCall *MessageCall) UnmarshalJSON(data []byte) error {
 // A message with information about a group call not bound to a chat. If the message is incoming, the call isn't active, isn't missed, and has no duration, and getOption("can_accept_calls") is true, then incoming call screen must be shown to the user. Use getGroupCallParticipants to show current group call participants on the screen. Use joinGroupCall to accept the call or declineGroupCallInvitation to decline it. If the call become active or missed, then the call screen must be hidden
 type MessageGroupCall struct {
 	meta
+	// Persistent unique group call identifier
+	UniqueId JsonInt64 `json:"unique_id"`
 	// True, if the call is active, i.e. the called user joined the call
 	IsActive bool `json:"is_active"`
 	// True, if the called user missed or declined the call
@@ -31098,6 +32440,7 @@ func (*MessageGroupCall) MessageContentType() string {
 
 func (messageGroupCall *MessageGroupCall) UnmarshalJSON(data []byte) error {
 	var tmp struct {
+		UniqueId            JsonInt64         `json:"unique_id"`
 		IsActive            bool              `json:"is_active"`
 		WasMissed           bool              `json:"was_missed"`
 		IsVideo             bool              `json:"is_video"`
@@ -31110,6 +32453,7 @@ func (messageGroupCall *MessageGroupCall) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
+	messageGroupCall.UniqueId = tmp.UniqueId
 	messageGroupCall.IsActive = tmp.IsActive
 	messageGroupCall.WasMissed = tmp.WasMissed
 	messageGroupCall.IsVideo = tmp.IsVideo
@@ -31231,6 +32575,68 @@ func (*MessageInviteVideoChatParticipants) GetType() string {
 
 func (*MessageInviteVideoChatParticipants) MessageContentType() string {
 	return TypeMessageInviteVideoChatParticipants
+}
+
+// A message with information about an added poll option
+type MessagePollOptionAdded struct {
+	meta
+	// Identifier of the message with the poll; can be an identifier of a deleted message or 0
+	PollMessageId int64 `json:"poll_message_id"`
+	// Identifier of the added option in the poll
+	OptionId string `json:"option_id"`
+	// Text of the option; 1-100 characters; may contain only custom emoji entities
+	Text *FormattedText `json:"text"`
+}
+
+func (entity *MessagePollOptionAdded) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessagePollOptionAdded
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessagePollOptionAdded) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessagePollOptionAdded) GetType() string {
+	return TypeMessagePollOptionAdded
+}
+
+func (*MessagePollOptionAdded) MessageContentType() string {
+	return TypeMessagePollOptionAdded
+}
+
+// A message with information about a deleted poll option
+type MessagePollOptionDeleted struct {
+	meta
+	// Identifier of the message with the poll; can be an identifier of a deleted message or 0
+	PollMessageId int64 `json:"poll_message_id"`
+	// Identifier of the deleted option in the poll
+	OptionId string `json:"option_id"`
+	// Text of the option; 1-100 characters; may contain only custom emoji entities
+	Text *FormattedText `json:"text"`
+}
+
+func (entity *MessagePollOptionDeleted) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessagePollOptionDeleted
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessagePollOptionDeleted) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessagePollOptionDeleted) GetType() string {
+	return TypeMessagePollOptionDeleted
+}
+
+func (*MessagePollOptionDeleted) MessageContentType() string {
+	return TypeMessagePollOptionDeleted
 }
 
 // A newly created basic group
@@ -31366,6 +32772,118 @@ func (*MessageChatDeletePhoto) GetType() string {
 
 func (*MessageChatDeletePhoto) MessageContentType() string {
 	return TypeMessageChatDeletePhoto
+}
+
+// The owner of the chat has left
+type MessageChatOwnerLeft struct {
+	meta
+	// Identifier of the user who will become the new owner of the chat if the previous owner isn't return; 0 if none
+	NewOwnerUserId int64 `json:"new_owner_user_id"`
+}
+
+func (entity *MessageChatOwnerLeft) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessageChatOwnerLeft
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessageChatOwnerLeft) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessageChatOwnerLeft) GetType() string {
+	return TypeMessageChatOwnerLeft
+}
+
+func (*MessageChatOwnerLeft) MessageContentType() string {
+	return TypeMessageChatOwnerLeft
+}
+
+// The owner of the chat has changed
+type MessageChatOwnerChanged struct {
+	meta
+	// Identifier of the user who is the new owner of the chat
+	NewOwnerUserId int64 `json:"new_owner_user_id"`
+}
+
+func (entity *MessageChatOwnerChanged) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessageChatOwnerChanged
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessageChatOwnerChanged) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessageChatOwnerChanged) GetType() string {
+	return TypeMessageChatOwnerChanged
+}
+
+func (*MessageChatOwnerChanged) MessageContentType() string {
+	return TypeMessageChatOwnerChanged
+}
+
+// Chat has_protected_content setting was changed or request to change it was rejected
+type MessageChatHasProtectedContentToggled struct {
+	meta
+	// Identifier of the message with the request to change the setting; can be an identifier of a deleted message or 0
+	RequestMessageId int64 `json:"request_message_id"`
+	// Previous value of the setting
+	OldHasProtectedContent bool `json:"old_has_protected_content"`
+	// New value of the setting
+	NewHasProtectedContent bool `json:"new_has_protected_content"`
+}
+
+func (entity *MessageChatHasProtectedContentToggled) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessageChatHasProtectedContentToggled
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessageChatHasProtectedContentToggled) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessageChatHasProtectedContentToggled) GetType() string {
+	return TypeMessageChatHasProtectedContentToggled
+}
+
+func (*MessageChatHasProtectedContentToggled) MessageContentType() string {
+	return TypeMessageChatHasProtectedContentToggled
+}
+
+// Chat has_protected_content setting was requested to be disabled
+type MessageChatHasProtectedContentDisableRequested struct {
+	meta
+	// True, if the request has expired
+	IsExpired bool `json:"is_expired"`
+}
+
+func (entity *MessageChatHasProtectedContentDisableRequested) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessageChatHasProtectedContentDisableRequested
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessageChatHasProtectedContentDisableRequested) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessageChatHasProtectedContentDisableRequested) GetType() string {
+	return TypeMessageChatHasProtectedContentDisableRequested
+}
+
+func (*MessageChatHasProtectedContentDisableRequested) MessageContentType() string {
+	return TypeMessageChatHasProtectedContentDisableRequested
 }
 
 // New chat members were added
@@ -31938,6 +33456,33 @@ func (*MessageGameScore) MessageContentType() string {
 	return TypeMessageGameScore
 }
 
+// A bot managed by another bot was created by the user
+type MessageManagedBotCreated struct {
+	meta
+	// User identifier of the created bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+func (entity *MessageManagedBotCreated) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub MessageManagedBotCreated
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*MessageManagedBotCreated) GetClass() string {
+	return ClassMessageContent
+}
+
+func (*MessageManagedBotCreated) GetType() string {
+	return TypeMessageManagedBotCreated
+}
+
+func (*MessageManagedBotCreated) MessageContentType() string {
+	return TypeMessageManagedBotCreated
+}
+
 // A payment has been sent to a bot or a business account
 type MessagePaymentSuccessful struct {
 	meta
@@ -32091,9 +33636,9 @@ func (messagePaymentRefunded *MessagePaymentRefunded) UnmarshalJSON(data []byte)
 // Telegram Premium was gifted to a user
 type MessageGiftedPremium struct {
 	meta
-	// The identifier of a user that gifted Telegram Premium; 0 if the gift was anonymous or is outgoing
+	// The identifier of a user who gifted Telegram Premium; 0 if the gift was anonymous or is outgoing
 	GifterUserId int64 `json:"gifter_user_id"`
-	// The identifier of a user that received Telegram Premium; 0 if the gift is incoming
+	// The identifier of a user who received Telegram Premium; 0 if the gift is incoming
 	ReceiverUserId int64 `json:"receiver_user_id"`
 	// Message added to the gifted Telegram Premium by the sender
 	Text *FormattedText `json:"text"`
@@ -32136,7 +33681,7 @@ func (*MessageGiftedPremium) MessageContentType() string {
 // A Telegram Premium gift code was created for the user
 type MessagePremiumGiftCode struct {
 	meta
-	// Identifier of a chat or a user that created the gift code; may be null if unknown
+	// Identifier of a chat or a user who created the gift code; may be null if unknown
 	CreatorId MessageSender `json:"creator_id"`
 	// Message added to the gift
 	Text *FormattedText `json:"text"`
@@ -32424,9 +33969,9 @@ func (messageGiveawayWinners *MessageGiveawayWinners) UnmarshalJSON(data []byte)
 // Telegram Stars were gifted to a user
 type MessageGiftedStars struct {
 	meta
-	// The identifier of a user that gifted Telegram Stars; 0 if the gift was anonymous or is outgoing
+	// The identifier of a user who gifted Telegram Stars; 0 if the gift was anonymous or is outgoing
 	GifterUserId int64 `json:"gifter_user_id"`
-	// The identifier of a user that received Telegram Stars; 0 if the gift is incoming
+	// The identifier of a user who received Telegram Stars; 0 if the gift is incoming
 	ReceiverUserId int64 `json:"receiver_user_id"`
 	// Currency for the paid amount
 	Currency string `json:"currency"`
@@ -32467,9 +34012,9 @@ func (*MessageGiftedStars) MessageContentType() string {
 // Toncoins were gifted to a user
 type MessageGiftedTon struct {
 	meta
-	// The identifier of a user that gifted Toncoins; 0 if the gift was anonymous or is outgoing
+	// The identifier of a user who gifted Toncoins; 0 if the gift was anonymous or is outgoing
 	GifterUserId int64 `json:"gifter_user_id"`
-	// The identifier of a user that received Toncoins; 0 if the gift is incoming
+	// The identifier of a user who received Toncoins; 0 if the gift is incoming
 	ReceiverUserId int64 `json:"receiver_user_id"`
 	// The received Toncoin amount, in the smallest units of the cryptocurrency
 	TonAmount int64 `json:"ton_amount"`
@@ -32683,6 +34228,8 @@ type MessageUpgradedGift struct {
 	NextResaleDate int32 `json:"next_resale_date"`
 	// Point in time (Unix timestamp) when the gift can be transferred to the TON blockchain as an NFT; can be in the past; 0 if NFT export isn't possible; only for the receiver of the gift
 	ExportDate int32 `json:"export_date"`
+	// Point in time (Unix timestamp) when the gift can be used to craft another gift can be in the past; only for the receiver of the gift
+	CraftDate int32 `json:"craft_date"`
 }
 
 func (entity *MessageUpgradedGift) MarshalJSON() ([]byte, error) {
@@ -32720,6 +34267,7 @@ func (messageUpgradedGift *MessageUpgradedGift) UnmarshalJSON(data []byte) error
 		NextTransferDate             int32           `json:"next_transfer_date"`
 		NextResaleDate               int32           `json:"next_resale_date"`
 		ExportDate                   int32           `json:"export_date"`
+		CraftDate                    int32           `json:"craft_date"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -32737,6 +34285,7 @@ func (messageUpgradedGift *MessageUpgradedGift) UnmarshalJSON(data []byte) error
 	messageUpgradedGift.NextTransferDate = tmp.NextTransferDate
 	messageUpgradedGift.NextResaleDate = tmp.NextResaleDate
 	messageUpgradedGift.ExportDate = tmp.ExportDate
+	messageUpgradedGift.CraftDate = tmp.CraftDate
 
 	fieldSenderId, _ := UnmarshalMessageSender(tmp.SenderId)
 	messageUpgradedGift.SenderId = fieldSenderId
@@ -33610,6 +35159,160 @@ func (*MessageUnsupported) MessageContentType() string {
 	return TypeMessageUnsupported
 }
 
+// Don't show the date or time
+type DateTimePartPrecisionNone struct {
+	meta
+}
+
+func (entity *DateTimePartPrecisionNone) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DateTimePartPrecisionNone
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DateTimePartPrecisionNone) GetClass() string {
+	return ClassDateTimePartPrecision
+}
+
+func (*DateTimePartPrecisionNone) GetType() string {
+	return TypeDateTimePartPrecisionNone
+}
+
+func (*DateTimePartPrecisionNone) DateTimePartPrecisionType() string {
+	return TypeDateTimePartPrecisionNone
+}
+
+// Show the date or time in a short way (17.03.22 or 22:45)
+type DateTimePartPrecisionShort struct {
+	meta
+}
+
+func (entity *DateTimePartPrecisionShort) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DateTimePartPrecisionShort
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DateTimePartPrecisionShort) GetClass() string {
+	return ClassDateTimePartPrecision
+}
+
+func (*DateTimePartPrecisionShort) GetType() string {
+	return TypeDateTimePartPrecisionShort
+}
+
+func (*DateTimePartPrecisionShort) DateTimePartPrecisionType() string {
+	return TypeDateTimePartPrecisionShort
+}
+
+// Show the date or time in a long way (March 17, 2022 or 22:45:00)
+type DateTimePartPrecisionLong struct {
+	meta
+}
+
+func (entity *DateTimePartPrecisionLong) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DateTimePartPrecisionLong
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DateTimePartPrecisionLong) GetClass() string {
+	return ClassDateTimePartPrecision
+}
+
+func (*DateTimePartPrecisionLong) GetType() string {
+	return TypeDateTimePartPrecisionLong
+}
+
+func (*DateTimePartPrecisionLong) DateTimePartPrecisionType() string {
+	return TypeDateTimePartPrecisionLong
+}
+
+// The time must be shown relative to the current time ([in ] X seconds, minutes, hours, days, months, years [ago])
+type DateTimeFormattingTypeRelative struct {
+	meta
+}
+
+func (entity *DateTimeFormattingTypeRelative) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DateTimeFormattingTypeRelative
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DateTimeFormattingTypeRelative) GetClass() string {
+	return ClassDateTimeFormattingType
+}
+
+func (*DateTimeFormattingTypeRelative) GetType() string {
+	return TypeDateTimeFormattingTypeRelative
+}
+
+func (*DateTimeFormattingTypeRelative) DateTimeFormattingTypeType() string {
+	return TypeDateTimeFormattingTypeRelative
+}
+
+// The date and time must be shown as absolute timestamps
+type DateTimeFormattingTypeAbsolute struct {
+	meta
+	// The precision with which hours, minutes and seconds are shown
+	TimePrecision DateTimePartPrecision `json:"time_precision"`
+	// The precision with which the date is shown
+	DatePrecision DateTimePartPrecision `json:"date_precision"`
+	// True, if the day of week must be shown
+	ShowDayOfWeek bool `json:"show_day_of_week"`
+}
+
+func (entity *DateTimeFormattingTypeAbsolute) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DateTimeFormattingTypeAbsolute
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DateTimeFormattingTypeAbsolute) GetClass() string {
+	return ClassDateTimeFormattingType
+}
+
+func (*DateTimeFormattingTypeAbsolute) GetType() string {
+	return TypeDateTimeFormattingTypeAbsolute
+}
+
+func (*DateTimeFormattingTypeAbsolute) DateTimeFormattingTypeType() string {
+	return TypeDateTimeFormattingTypeAbsolute
+}
+
+func (dateTimeFormattingTypeAbsolute *DateTimeFormattingTypeAbsolute) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		TimePrecision json.RawMessage `json:"time_precision"`
+		DatePrecision json.RawMessage `json:"date_precision"`
+		ShowDayOfWeek bool            `json:"show_day_of_week"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	dateTimeFormattingTypeAbsolute.ShowDayOfWeek = tmp.ShowDayOfWeek
+
+	fieldTimePrecision, _ := UnmarshalDateTimePartPrecision(tmp.TimePrecision)
+	dateTimeFormattingTypeAbsolute.TimePrecision = fieldTimePrecision
+
+	fieldDatePrecision, _ := UnmarshalDateTimePartPrecision(tmp.DatePrecision)
+	dateTimeFormattingTypeAbsolute.DatePrecision = fieldDatePrecision
+
+	return nil
+}
+
 // A mention of a user, a supergroup, or a channel by their username
 type TextEntityTypeMention struct {
 	meta
@@ -34170,6 +35873,131 @@ func (*TextEntityTypeMediaTimestamp) TextEntityTypeType() string {
 	return TypeTextEntityTypeMediaTimestamp
 }
 
+// A date and time
+type TextEntityTypeDateTime struct {
+	meta
+	// Point in time (Unix timestamp) representing the date and time
+	UnixTime int32 `json:"unix_time"`
+	// Date and time formatting type; may be null if none and the original text must not be changed
+	FormattingType DateTimeFormattingType `json:"formatting_type"`
+}
+
+func (entity *TextEntityTypeDateTime) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub TextEntityTypeDateTime
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*TextEntityTypeDateTime) GetClass() string {
+	return ClassTextEntityType
+}
+
+func (*TextEntityTypeDateTime) GetType() string {
+	return TypeTextEntityTypeDateTime
+}
+
+func (*TextEntityTypeDateTime) TextEntityTypeType() string {
+	return TypeTextEntityTypeDateTime
+}
+
+func (textEntityTypeDateTime *TextEntityTypeDateTime) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		UnixTime       int32           `json:"unix_time"`
+		FormattingType json.RawMessage `json:"formatting_type"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	textEntityTypeDateTime.UnixTime = tmp.UnixTime
+
+	fieldFormattingType, _ := UnmarshalDateTimeFormattingType(tmp.FormattingType)
+	textEntityTypeDateTime.FormattingType = fieldFormattingType
+
+	return nil
+}
+
+// Addition of some text
+type DiffEntityTypeInsert struct {
+	meta
+}
+
+func (entity *DiffEntityTypeInsert) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DiffEntityTypeInsert
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DiffEntityTypeInsert) GetClass() string {
+	return ClassDiffEntityType
+}
+
+func (*DiffEntityTypeInsert) GetType() string {
+	return TypeDiffEntityTypeInsert
+}
+
+func (*DiffEntityTypeInsert) DiffEntityTypeType() string {
+	return TypeDiffEntityTypeInsert
+}
+
+// Change of some text
+type DiffEntityTypeReplace struct {
+	meta
+	// The old text
+	OldText string `json:"old_text"`
+}
+
+func (entity *DiffEntityTypeReplace) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DiffEntityTypeReplace
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DiffEntityTypeReplace) GetClass() string {
+	return ClassDiffEntityType
+}
+
+func (*DiffEntityTypeReplace) GetType() string {
+	return TypeDiffEntityTypeReplace
+}
+
+func (*DiffEntityTypeReplace) DiffEntityTypeType() string {
+	return TypeDiffEntityTypeReplace
+}
+
+// Removal of some text
+type DiffEntityTypeDelete struct {
+	meta
+}
+
+func (entity *DiffEntityTypeDelete) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub DiffEntityTypeDelete
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*DiffEntityTypeDelete) GetClass() string {
+	return ClassDiffEntityType
+}
+
+func (*DiffEntityTypeDelete) GetType() string {
+	return TypeDiffEntityTypeDelete
+}
+
+func (*DiffEntityTypeDelete) DiffEntityTypeType() string {
+	return TypeDiffEntityTypeDelete
+}
+
 // A thumbnail to be sent along with a file; must be in JPEG or WEBP format for stickers, and less than 200 KB in size
 type InputThumbnail struct {
 	meta
@@ -34221,6 +36049,8 @@ func (inputThumbnail *InputThumbnail) UnmarshalJSON(data []byte) error {
 // The media is a photo. The photo must be at most 10 MB in size. The photo's width and height must not exceed 10000 in total. Width and height ratio must be at most 20
 type InputPaidMediaTypePhoto struct {
 	meta
+	// Video of the live photo; pass null if the photo isn't a live photo
+	Video InputFile `json:"video"`
 }
 
 func (entity *InputPaidMediaTypePhoto) MarshalJSON() ([]byte, error) {
@@ -34241,6 +36071,22 @@ func (*InputPaidMediaTypePhoto) GetType() string {
 
 func (*InputPaidMediaTypePhoto) InputPaidMediaTypeType() string {
 	return TypeInputPaidMediaTypePhoto
+}
+
+func (inputPaidMediaTypePhoto *InputPaidMediaTypePhoto) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Video json.RawMessage `json:"video"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	fieldVideo, _ := UnmarshalInputFile(tmp.Video)
+	inputPaidMediaTypePhoto.Video = fieldVideo
+
+	return nil
 }
 
 // The media is a video
@@ -34606,7 +36452,7 @@ func (*MessageCopyOptions) GetType() string {
 // A text message
 type InputMessageText struct {
 	meta
-	// Formatted text to be sent; 0-getOption("message_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, BlockQuote, ExpandableBlockQuote, Code, Pre, PreCode, TextUrl and MentionName entities are allowed to be specified manually
+	// Formatted text to be sent; 0-getOption("message_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, BlockQuote, ExpandableBlockQuote, Code, Pre, PreCode, TextUrl, MentionName, and DateTime entities are allowed to be specified manually
 	Text *FormattedText `json:"text"`
 	// Options to be used for generation of a link preview; may be null if none; pass null to use default link preview options
 	LinkPreviewOptions *LinkPreviewOptions `json:"link_preview_options"`
@@ -34872,6 +36718,8 @@ type InputMessagePhoto struct {
 	Photo InputFile `json:"photo"`
 	// Photo thumbnail to be sent; pass null to skip thumbnail uploading. The thumbnail is sent to the other party only in secret chats
 	Thumbnail *InputThumbnail `json:"thumbnail"`
+	// Video of the live photo; not supported in secret chats; pass null if the photo isn't a live photo
+	Video InputFile `json:"video"`
 	// File identifiers of the stickers added to the photo, if applicable
 	AddedStickerFileIds []int32 `json:"added_sticker_file_ids"`
 	// Photo width
@@ -34912,6 +36760,7 @@ func (inputMessagePhoto *InputMessagePhoto) UnmarshalJSON(data []byte) error {
 	var tmp struct {
 		Photo                 json.RawMessage `json:"photo"`
 		Thumbnail             *InputThumbnail `json:"thumbnail"`
+		Video                 json.RawMessage `json:"video"`
 		AddedStickerFileIds   []int32         `json:"added_sticker_file_ids"`
 		Width                 int32           `json:"width"`
 		Height                int32           `json:"height"`
@@ -34936,6 +36785,9 @@ func (inputMessagePhoto *InputMessagePhoto) UnmarshalJSON(data []byte) error {
 
 	fieldPhoto, _ := UnmarshalInputFile(tmp.Photo)
 	inputMessagePhoto.Photo = fieldPhoto
+
+	fieldVideo, _ := UnmarshalInputFile(tmp.Video)
+	inputMessagePhoto.Video = fieldVideo
 
 	fieldSelfDestructType, _ := UnmarshalMessageSelfDestructType(tmp.SelfDestructType)
 	inputMessagePhoto.SelfDestructType = fieldSelfDestructType
@@ -35424,15 +37276,25 @@ type InputMessagePoll struct {
 	meta
 	// Poll question; 1-255 characters (up to 300 characters for bots). Only custom emoji entities are allowed to be added and only by Premium users
 	Question *FormattedText `json:"question"`
-	// List of poll answer options, 2-getOption("poll_answer_count_max") strings 1-100 characters each. Only custom emoji entities are allowed to be added and only by Premium users
-	Options []*FormattedText `json:"options"`
+	// List of poll answer options; 2-getOption("poll_answer_count_max") options
+	Options []*InputPollOption `json:"options"`
+	// Poll description; pass null to use an empty description; 0-getOption("message_caption_length_max") characters
+	Description *FormattedText `json:"description"`
 	// True, if the poll voters are anonymous. Non-anonymous polls can't be sent or forwarded to channels
 	IsAnonymous bool `json:"is_anonymous"`
+	// True, if multiple answer options can be chosen simultaneously
+	AllowsMultipleAnswers bool `json:"allows_multiple_answers"`
+	// True, if the poll can be answered multiple times
+	AllowsRevoting bool `json:"allows_revoting"`
+	// True, if poll options must be shown in a fixed random order
+	ShuffleOptions bool `json:"shuffle_options"`
+	// True, if the poll results will appear only after the poll closes
+	HideResultsUntilCloses bool `json:"hide_results_until_closes"`
 	// Type of the poll
-	Type PollType `json:"type"`
-	// Amount of time the poll will be active after creation, in seconds; for bots only
+	Type InputPollType `json:"type"`
+	// Amount of time the poll will be active after creation, in seconds; 0-getOption("poll_open_period_max"); pass 0 if not specified
 	OpenPeriod int32 `json:"open_period"`
-	// Point in time (Unix timestamp) when the poll will automatically be closed; for bots only
+	// Point in time (Unix timestamp) when the poll will automatically be closed; must be 0-getOption("poll_open_period_max") seconds in the future; pass 0 if not specified
 	CloseDate int32 `json:"close_date"`
 	// True, if the poll needs to be sent already closed; for bots only
 	IsClosed bool `json:"is_closed"`
@@ -35460,13 +37322,18 @@ func (*InputMessagePoll) InputMessageContentType() string {
 
 func (inputMessagePoll *InputMessagePoll) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		Question    *FormattedText   `json:"question"`
-		Options     []*FormattedText `json:"options"`
-		IsAnonymous bool             `json:"is_anonymous"`
-		Type        json.RawMessage  `json:"type"`
-		OpenPeriod  int32            `json:"open_period"`
-		CloseDate   int32            `json:"close_date"`
-		IsClosed    bool             `json:"is_closed"`
+		Question               *FormattedText     `json:"question"`
+		Options                []*InputPollOption `json:"options"`
+		Description            *FormattedText     `json:"description"`
+		IsAnonymous            bool               `json:"is_anonymous"`
+		AllowsMultipleAnswers  bool               `json:"allows_multiple_answers"`
+		AllowsRevoting         bool               `json:"allows_revoting"`
+		ShuffleOptions         bool               `json:"shuffle_options"`
+		HideResultsUntilCloses bool               `json:"hide_results_until_closes"`
+		Type                   json.RawMessage    `json:"type"`
+		OpenPeriod             int32              `json:"open_period"`
+		CloseDate              int32              `json:"close_date"`
+		IsClosed               bool               `json:"is_closed"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -35476,12 +37343,17 @@ func (inputMessagePoll *InputMessagePoll) UnmarshalJSON(data []byte) error {
 
 	inputMessagePoll.Question = tmp.Question
 	inputMessagePoll.Options = tmp.Options
+	inputMessagePoll.Description = tmp.Description
 	inputMessagePoll.IsAnonymous = tmp.IsAnonymous
+	inputMessagePoll.AllowsMultipleAnswers = tmp.AllowsMultipleAnswers
+	inputMessagePoll.AllowsRevoting = tmp.AllowsRevoting
+	inputMessagePoll.ShuffleOptions = tmp.ShuffleOptions
+	inputMessagePoll.HideResultsUntilCloses = tmp.HideResultsUntilCloses
 	inputMessagePoll.OpenPeriod = tmp.OpenPeriod
 	inputMessagePoll.CloseDate = tmp.CloseDate
 	inputMessagePoll.IsClosed = tmp.IsClosed
 
-	fieldType, _ := UnmarshalPollType(tmp.Type)
+	fieldType, _ := UnmarshalInputPollType(tmp.Type)
 	inputMessagePoll.Type = fieldType
 
 	return nil
@@ -35682,6 +37554,10 @@ type MessageProperties struct {
 	CanReportSupergroupSpam bool `json:"can_report_supergroup_spam"`
 	// True, if fact check for the message can be changed through setMessageFactCheck
 	CanSetFactCheck bool `json:"can_set_fact_check"`
+	// True, if content of the message can't be saved locally, because it is protected by the current user; if true, then can_be_saved is false
+	HasProtectedContentByCurrentUser bool `json:"has_protected_content_by_current_user"`
+	// True, if content of the message can't be saved locally, because it is protected by the other user; if true, then can_be_saved is false
+	HasProtectedContentByOtherUser bool `json:"has_protected_content_by_other_user"`
 	// True, if message statistics must be available from context menu of the message
 	NeedShowStatistics bool `json:"need_show_statistics"`
 }
@@ -35700,6 +37576,35 @@ func (*MessageProperties) GetClass() string {
 
 func (*MessageProperties) GetType() string {
 	return TypeMessageProperties
+}
+
+// Contains properties of a poll option and describes actions that can be done with the option right now
+type PollOptionProperties struct {
+	meta
+	// True, if the option can be deleted using deletePollOption
+	CanBeDeleted bool `json:"can_be_deleted"`
+	// True, if the poll option can be replied in the same chat and forum topic using inputMessageReplyToMessage
+	CanBeReplied bool `json:"can_be_replied"`
+	// True, if the poll option can be replied in another chat or forum topic using inputMessageReplyToExternalMessage
+	CanBeRepliedInAnotherChat bool `json:"can_be_replied_in_another_chat"`
+	// True, if a link can be generated for the poll option using getMessageLink
+	CanGetLink bool `json:"can_get_link"`
+}
+
+func (entity *PollOptionProperties) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PollOptionProperties
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PollOptionProperties) GetClass() string {
+	return ClassPollOptionProperties
+}
+
+func (*PollOptionProperties) GetType() string {
+	return TypePollOptionProperties
 }
 
 // Returns all found messages, no filter is applied
@@ -35825,6 +37730,31 @@ func (*SearchMessagesFilterPhoto) GetType() string {
 
 func (*SearchMessagesFilterPhoto) SearchMessagesFilterType() string {
 	return TypeSearchMessagesFilterPhoto
+}
+
+// Returns only poll messages
+type SearchMessagesFilterPoll struct {
+	meta
+}
+
+func (entity *SearchMessagesFilterPoll) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SearchMessagesFilterPoll
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SearchMessagesFilterPoll) GetClass() string {
+	return ClassSearchMessagesFilter
+}
+
+func (*SearchMessagesFilterPoll) GetType() string {
+	return TypeSearchMessagesFilterPoll
+}
+
+func (*SearchMessagesFilterPoll) SearchMessagesFilterType() string {
+	return TypeSearchMessagesFilterPoll
 }
 
 // Returns only video messages
@@ -36027,7 +37957,7 @@ func (*SearchMessagesFilterMention) SearchMessagesFilterType() string {
 	return TypeSearchMessagesFilterMention
 }
 
-// Returns only messages with unread mentions of the current user, or messages that are replies to their messages. When using this filter the results can't be additionally filtered by a query, a message thread or by the sending user
+// Returns only messages with unread mentions of the current user, or messages that are replies to their messages. When using this filter the results can't be additionally filtered by a query or by the sending user
 type SearchMessagesFilterUnreadMention struct {
 	meta
 }
@@ -36052,7 +37982,7 @@ func (*SearchMessagesFilterUnreadMention) SearchMessagesFilterType() string {
 	return TypeSearchMessagesFilterUnreadMention
 }
 
-// Returns only messages with unread reactions for the current user. When using this filter the results can't be additionally filtered by a query, a message thread or by the sending user
+// Returns only messages with unread reactions for the current user. When using this filter the results can't be additionally filtered by a query or by the sending user
 type SearchMessagesFilterUnreadReaction struct {
 	meta
 }
@@ -36075,6 +38005,31 @@ func (*SearchMessagesFilterUnreadReaction) GetType() string {
 
 func (*SearchMessagesFilterUnreadReaction) SearchMessagesFilterType() string {
 	return TypeSearchMessagesFilterUnreadReaction
+}
+
+// Returns only messages with unread poll votes for the current user. When using this filter the results can't be additionally filtered by a query or by the sending user
+type SearchMessagesFilterUnreadPollVote struct {
+	meta
+}
+
+func (entity *SearchMessagesFilterUnreadPollVote) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SearchMessagesFilterUnreadPollVote
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SearchMessagesFilterUnreadPollVote) GetClass() string {
+	return ClassSearchMessagesFilter
+}
+
+func (*SearchMessagesFilterUnreadPollVote) GetType() string {
+	return TypeSearchMessagesFilterUnreadPollVote
+}
+
+func (*SearchMessagesFilterUnreadPollVote) SearchMessagesFilterType() string {
+	return TypeSearchMessagesFilterUnreadPollVote
 }
 
 // Returns only failed to send messages. This filter can be used only if the message database is used
@@ -38004,6 +39959,106 @@ func (*StoryVideo) GetType() string {
 }
 
 // A photo story
+type StoryContentTypePhoto struct {
+	meta
+}
+
+func (entity *StoryContentTypePhoto) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub StoryContentTypePhoto
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*StoryContentTypePhoto) GetClass() string {
+	return ClassStoryContentType
+}
+
+func (*StoryContentTypePhoto) GetType() string {
+	return TypeStoryContentTypePhoto
+}
+
+func (*StoryContentTypePhoto) StoryContentTypeType() string {
+	return TypeStoryContentTypePhoto
+}
+
+// A video story
+type StoryContentTypeVideo struct {
+	meta
+}
+
+func (entity *StoryContentTypeVideo) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub StoryContentTypeVideo
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*StoryContentTypeVideo) GetClass() string {
+	return ClassStoryContentType
+}
+
+func (*StoryContentTypeVideo) GetType() string {
+	return TypeStoryContentTypeVideo
+}
+
+func (*StoryContentTypeVideo) StoryContentTypeType() string {
+	return TypeStoryContentTypeVideo
+}
+
+// A live story
+type StoryContentTypeLive struct {
+	meta
+}
+
+func (entity *StoryContentTypeLive) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub StoryContentTypeLive
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*StoryContentTypeLive) GetClass() string {
+	return ClassStoryContentType
+}
+
+func (*StoryContentTypeLive) GetType() string {
+	return TypeStoryContentTypeLive
+}
+
+func (*StoryContentTypeLive) StoryContentTypeType() string {
+	return TypeStoryContentTypeLive
+}
+
+// A story of unknown content type
+type StoryContentTypeUnsupported struct {
+	meta
+}
+
+func (entity *StoryContentTypeUnsupported) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub StoryContentTypeUnsupported
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*StoryContentTypeUnsupported) GetClass() string {
+	return ClassStoryContentType
+}
+
+func (*StoryContentTypeUnsupported) GetType() string {
+	return TypeStoryContentTypeUnsupported
+}
+
+func (*StoryContentTypeUnsupported) StoryContentTypeType() string {
+	return TypeStoryContentTypeUnsupported
+}
+
+// A photo story
 type StoryContentPhoto struct {
 	meta
 	// The photo
@@ -38429,7 +40484,7 @@ type Story struct {
 	CanBeEdited bool `json:"can_be_edited"`
 	// True, if the story can be forwarded as a message or reposted as a story. Otherwise, screenshotting and saving of the story content must be also forbidden
 	CanBeForwarded bool `json:"can_be_forwarded"`
-	// True, if the story can be replied in the chat with the user that posted the story
+	// True, if the story can be replied in the chat with the user who posted the story
 	CanBeReplied bool `json:"can_be_replied"`
 	// True, if the story privacy settings can be changed
 	CanSetPrivacySettings bool `json:"can_set_privacy_settings"`
@@ -39396,7 +41451,7 @@ func (*ChatBoostSourceGiftCode) ChatBoostSourceType() string {
 // The chat created a giveaway
 type ChatBoostSourceGiveaway struct {
 	meta
-	// Identifier of a user that won in the giveaway; 0 if none
+	// Identifier of a user who won in the giveaway; 0 if none
 	UserId int64 `json:"user_id"`
 	// The created Telegram Premium gift code if it was used by the user or can be claimed by the current user; an empty string otherwise; for Telegram Premium giveways only
 	GiftCode string `json:"gift_code"`
@@ -40088,6 +42143,62 @@ func (*GroupCallId) GetType() string {
 	return TypeGroupCallId
 }
 
+// A just ended call
+type InputCallDiscarded struct {
+	meta
+	// Identifier of the call
+	CallId int32 `json:"call_id"`
+}
+
+func (entity *InputCallDiscarded) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InputCallDiscarded
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InputCallDiscarded) GetClass() string {
+	return ClassInputCall
+}
+
+func (*InputCallDiscarded) GetType() string {
+	return TypeInputCallDiscarded
+}
+
+func (*InputCallDiscarded) InputCallType() string {
+	return TypeInputCallDiscarded
+}
+
+// A call from a message of the type messageCall with non-zero messageCall.unique_id
+type InputCallFromMessage struct {
+	meta
+	// Chat identifier of the message
+	ChatId int64 `json:"chat_id"`
+	// Message identifier
+	MessageId int64 `json:"message_id"`
+}
+
+func (entity *InputCallFromMessage) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InputCallFromMessage
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InputCallFromMessage) GetClass() string {
+	return ClassInputCall
+}
+
+func (*InputCallFromMessage) GetType() string {
+	return TypeInputCallFromMessage
+}
+
+func (*InputCallFromMessage) InputCallType() string {
+	return TypeInputCallFromMessage
+}
+
 // The call is pending, waiting to be accepted by a user
 type CallStatePending struct {
 	meta
@@ -40519,6 +42630,8 @@ type GroupCall struct {
 	meta
 	// Group call identifier
 	Id int32 `json:"id"`
+	// Persistent unique group call identifier
+	UniqueId JsonInt64 `json:"unique_id"`
 	// Group call title; for video chats only
 	Title string `json:"title"`
 	// Invite link for the group call; for group calls that aren't bound to a chat. For video chats call getVideoChatInviteLink to get the link. For live stories in chats with username call getInternalLink with internalLinkTypeLiveStory
@@ -40600,6 +42713,7 @@ func (*GroupCall) GetType() string {
 func (groupCall *GroupCall) UnmarshalJSON(data []byte) error {
 	var tmp struct {
 		Id                           int32                     `json:"id"`
+		UniqueId                     JsonInt64                 `json:"unique_id"`
 		Title                        string                    `json:"title"`
 		InviteLink                   string                    `json:"invite_link"`
 		PaidMessageStarCount         int64                     `json:"paid_message_star_count"`
@@ -40638,6 +42752,7 @@ func (groupCall *GroupCall) UnmarshalJSON(data []byte) error {
 	}
 
 	groupCall.Id = tmp.Id
+	groupCall.UniqueId = tmp.UniqueId
 	groupCall.Title = tmp.Title
 	groupCall.InviteLink = tmp.InviteLink
 	groupCall.PaidMessageStarCount = tmp.PaidMessageStarCount
@@ -41442,6 +43557,8 @@ type Call struct {
 	meta
 	// Call identifier, not persistent
 	Id int32 `json:"id"`
+	// Persistent unique call identifier; 0 if isn't assigned yet by the server
+	UniqueId JsonInt64 `json:"unique_id"`
 	// User identifier of the other call participant
 	UserId int64 `json:"user_id"`
 	// True, if the call is outgoing
@@ -41471,6 +43588,7 @@ func (*Call) GetType() string {
 func (call *Call) UnmarshalJSON(data []byte) error {
 	var tmp struct {
 		Id         int32           `json:"id"`
+		UniqueId   JsonInt64       `json:"unique_id"`
 		UserId     int64           `json:"user_id"`
 		IsOutgoing bool            `json:"is_outgoing"`
 		IsVideo    bool            `json:"is_video"`
@@ -41483,6 +43601,7 @@ func (call *Call) UnmarshalJSON(data []byte) error {
 	}
 
 	call.Id = tmp.Id
+	call.UniqueId = tmp.UniqueId
 	call.UserId = tmp.UserId
 	call.IsOutgoing = tmp.IsOutgoing
 	call.IsVideo = tmp.IsVideo
@@ -41981,7 +44100,7 @@ type ImportedContact struct {
 	FirstName string `json:"first_name"`
 	// Last name of the user; 0-64 characters
 	LastName string `json:"last_name"`
-	// Note to add about the user; 0-getOption("user_note_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed; pass null to keep the current user's note
+	// Note to add about the user; 0-getOption("user_note_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed; pass null to keep the current user's note
 	Note *FormattedText `json:"note"`
 }
 
@@ -42112,7 +44231,7 @@ type BusinessConnection struct {
 	meta
 	// Unique identifier of the connection
 	Id string `json:"id"`
-	// Identifier of the business user that created the connection
+	// Identifier of the business user who created the connection
 	UserId int64 `json:"user_id"`
 	// Chat identifier of the private chat with the user
 	UserChatId int64 `json:"user_chat_id"`
@@ -44605,6 +46724,37 @@ func (chatEventMemberRestricted *ChatEventMemberRestricted) UnmarshalJSON(data [
 	return nil
 }
 
+// A chat member tag has been changed
+type ChatEventMemberTagChanged struct {
+	meta
+	// Affected chat member user identifier
+	UserId int64 `json:"user_id"`
+	// Previous tag of the chat member
+	OldTag string `json:"old_tag"`
+	// New tag of the chat member
+	NewTag string `json:"new_tag"`
+}
+
+func (entity *ChatEventMemberTagChanged) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub ChatEventMemberTagChanged
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*ChatEventMemberTagChanged) GetClass() string {
+	return ClassChatEventAction
+}
+
+func (*ChatEventMemberTagChanged) GetType() string {
+	return TypeChatEventMemberTagChanged
+}
+
+func (*ChatEventMemberTagChanged) ChatEventActionType() string {
+	return TypeChatEventMemberTagChanged
+}
+
 // A chat member extended their subscription to the chat
 type ChatEventMemberSubscriptionExtended struct {
 	meta
@@ -45918,6 +48068,8 @@ type ChatEventLogFilters struct {
 	MemberPromotions bool `json:"member_promotions"`
 	// True, if member restricted/unrestricted/banned/unbanned events need to be returned
 	MemberRestrictions bool `json:"member_restrictions"`
+	// True, if member tag and custom title change events need to be returned
+	MemberTagChanges bool `json:"member_tag_changes"`
 	// True, if changes in chat information need to be returned
 	InfoChanges bool `json:"info_changes"`
 	// True, if changes in chat settings need to be returned
@@ -46649,6 +48801,31 @@ func (*PremiumLimitTypeSimilarChatCount) PremiumLimitTypeType() string {
 	return TypePremiumLimitTypeSimilarChatCount
 }
 
+// The maximum number of owned bots
+type PremiumLimitTypeOwnedBotCount struct {
+	meta
+}
+
+func (entity *PremiumLimitTypeOwnedBotCount) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PremiumLimitTypeOwnedBotCount
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PremiumLimitTypeOwnedBotCount) GetClass() string {
+	return ClassPremiumLimitType
+}
+
+func (*PremiumLimitTypeOwnedBotCount) GetType() string {
+	return TypePremiumLimitTypeOwnedBotCount
+}
+
+func (*PremiumLimitTypeOwnedBotCount) PremiumLimitTypeType() string {
+	return TypePremiumLimitTypeOwnedBotCount
+}
+
 // Increased limits
 type PremiumFeatureIncreasedLimits struct {
 	meta
@@ -47297,6 +49474,56 @@ func (*PremiumFeaturePaidMessages) GetType() string {
 
 func (*PremiumFeaturePaidMessages) PremiumFeatureType() string {
 	return TypePremiumFeaturePaidMessages
+}
+
+// The ability to enable content protection in private chats
+type PremiumFeatureProtectPrivateChatContent struct {
+	meta
+}
+
+func (entity *PremiumFeatureProtectPrivateChatContent) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PremiumFeatureProtectPrivateChatContent
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PremiumFeatureProtectPrivateChatContent) GetClass() string {
+	return ClassPremiumFeature
+}
+
+func (*PremiumFeatureProtectPrivateChatContent) GetType() string {
+	return TypePremiumFeatureProtectPrivateChatContent
+}
+
+func (*PremiumFeatureProtectPrivateChatContent) PremiumFeatureType() string {
+	return TypePremiumFeatureProtectPrivateChatContent
+}
+
+// The ability to compose text with AI
+type PremiumFeatureTextComposition struct {
+	meta
+}
+
+func (entity *PremiumFeatureTextComposition) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PremiumFeatureTextComposition
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PremiumFeatureTextComposition) GetClass() string {
+	return ClassPremiumFeature
+}
+
+func (*PremiumFeatureTextComposition) GetType() string {
+	return TypePremiumFeatureTextComposition
+}
+
+func (*PremiumFeatureTextComposition) PremiumFeatureType() string {
+	return TypePremiumFeatureTextComposition
 }
 
 // The ability to set location
@@ -48058,7 +50285,7 @@ func (premiumSourceStoryFeature *PremiumSourceStoryFeature) UnmarshalJSON(data [
 	return nil
 }
 
-// A user opened an internal link of the type internalLinkTypePremiumFeatures
+// A user opened an internal link of the type internalLinkTypePremiumFeaturesPage
 type PremiumSourceLink struct {
 	meta
 	// The referrer from the link
@@ -48265,7 +50492,7 @@ type StorePaymentPurposePremiumGift struct {
 	Amount int64 `json:"amount"`
 	// Identifiers of the user which will receive Telegram Premium
 	UserId int64 `json:"user_id"`
-	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed
+	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed
 	Text *FormattedText `json:"text"`
 }
 
@@ -48300,7 +50527,7 @@ type StorePaymentPurposePremiumGiftCodes struct {
 	Amount int64 `json:"amount"`
 	// Identifiers of the users which can activate the gift codes
 	UserIds []int64 `json:"user_ids"`
-	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed
+	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed
 	Text *FormattedText `json:"text"`
 }
 
@@ -48525,7 +50752,7 @@ type TelegramPaymentPurposePremiumGift struct {
 	UserId int64 `json:"user_id"`
 	// Number of months the Telegram Premium subscription will be active for the user
 	MonthCount int32 `json:"month_count"`
-	// Text to show to the user receiving Telegram Premium; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed
+	// Text to show to the user receiving Telegram Premium; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed
 	Text *FormattedText `json:"text"`
 }
 
@@ -48562,7 +50789,7 @@ type TelegramPaymentPurposePremiumGiftCodes struct {
 	UserIds []int64 `json:"user_ids"`
 	// Number of months the Telegram Premium subscription will be active for the users
 	MonthCount int32 `json:"month_count"`
-	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, and CustomEmoji entities are allowed
+	// Text to show along with the gift codes; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed
 	Text *FormattedText `json:"text"`
 }
 
@@ -49812,7 +52039,7 @@ func (*CanPostStoryResultActiveStoryLimitExceeded) CanPostStoryResultType() stri
 // The weekly limit for the number of posted stories exceeded. The user needs to buy Telegram Premium or wait specified time
 type CanPostStoryResultWeeklyLimitExceeded struct {
 	meta
-	// Time left before the user can post the next story
+	// Time left before the user can post the next story, in seconds
 	RetryAfter int32 `json:"retry_after"`
 }
 
@@ -49839,7 +52066,7 @@ func (*CanPostStoryResultWeeklyLimitExceeded) CanPostStoryResultType() string {
 // The monthly limit for the number of posted stories exceeded. The user needs to buy Telegram Premium or wait specified time
 type CanPostStoryResultMonthlyLimitExceeded struct {
 	meta
-	// Time left before the user can post the next story
+	// Time left before the user can post the next story, in seconds
 	RetryAfter int32 `json:"retry_after"`
 }
 
@@ -51679,6 +53906,33 @@ func (*PushMessageContentChecklistTasksDone) PushMessageContentType() string {
 	return TypePushMessageContentChecklistTasksDone
 }
 
+// An option was added to a poll
+type PushMessageContentPollOptionAdded struct {
+	meta
+	// Text of the option
+	Text string `json:"text"`
+}
+
+func (entity *PushMessageContentPollOptionAdded) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub PushMessageContentPollOptionAdded
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*PushMessageContentPollOptionAdded) GetClass() string {
+	return ClassPushMessageContent
+}
+
+func (*PushMessageContentPollOptionAdded) GetType() string {
+	return TypePushMessageContentPollOptionAdded
+}
+
+func (*PushMessageContentPollOptionAdded) PushMessageContentType() string {
+	return TypePushMessageContentPollOptionAdded
+}
+
 // A forwarded messages
 type PushMessageContentMessageForwards struct {
 	meta
@@ -52144,6 +54398,54 @@ func (notificationGroup *NotificationGroup) UnmarshalJSON(data []byte) error {
 
 	fieldType, _ := UnmarshalNotificationGroupType(tmp.Type)
 	notificationGroup.Type = fieldType
+
+	return nil
+}
+
+// Describes a proxy server
+type Proxy struct {
+	meta
+	// Proxy server domain or IP address
+	Server string `json:"server"`
+	// Proxy server port
+	Port int32 `json:"port"`
+	// Type of the proxy
+	Type ProxyType `json:"type"`
+}
+
+func (entity *Proxy) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub Proxy
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*Proxy) GetClass() string {
+	return ClassProxy
+}
+
+func (*Proxy) GetType() string {
+	return TypeProxy
+}
+
+func (proxy *Proxy) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Server string          `json:"server"`
+		Port   int32           `json:"port"`
+		Type   json.RawMessage `json:"type"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	proxy.Server = tmp.Server
+	proxy.Port = tmp.Port
+
+	fieldType, _ := UnmarshalProxyType(tmp.Type)
+	proxy.Type = fieldType
 
 	return nil
 }
@@ -54538,29 +56840,557 @@ func (*ReportStoryResultTextRequired) ReportStoryResultType() string {
 	return TypeReportStoryResultTextRequired
 }
 
-// The link is a link to the Devices section of the application. Use getActiveSessions to get the list of active sessions and show them to the user
-type InternalLinkTypeActiveSessions struct {
+// The appearance section
+type SettingsSectionAppearance struct {
 	meta
+	// Subsection of the section; may be one of "", "themes", "themes/edit", "themes/create", "wallpapers", "wallpapers/edit", "wallpapers/set", "wallpapers/choose-photo", "your-color/profile", "your-color/profile/add-icons", "your-color/profile/use-gift", "your-color/profile/reset", "your-color/name", "your-color/name/add-icons", "your-color/name/use-gift", "night-mode", "auto-night-mode", "text-size", "text-size/use-system", "message-corners", "animations", "stickers-and-emoji", "stickers-and-emoji/edit", "stickers-and-emoji/trending", "stickers-and-emoji/archived", "stickers-and-emoji/archived/edit", "stickers-and-emoji/emoji", "stickers-and-emoji/emoji/edit", "stickers-and-emoji/emoji/archived", "stickers-and-emoji/emoji/archived/edit", "stickers-and-emoji/emoji/suggest", "stickers-and-emoji/emoji/quick-reaction", "stickers-and-emoji/emoji/quick-reaction/choose", "stickers-and-emoji/suggest-by-emoji", "stickers-and-emoji/large-emoji", "stickers-and-emoji/dynamic-order", "stickers-and-emoji/emoji/show-more", "app-icon", "tap-for-next-media"
+	Subsection string `json:"subsection"`
 }
 
-func (entity *InternalLinkTypeActiveSessions) MarshalJSON() ([]byte, error) {
+func (entity *SettingsSectionAppearance) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypeActiveSessions
+	type stub SettingsSectionAppearance
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypeActiveSessions) GetClass() string {
-	return ClassInternalLinkType
+func (*SettingsSectionAppearance) GetClass() string {
+	return ClassSettingsSection
 }
 
-func (*InternalLinkTypeActiveSessions) GetType() string {
-	return TypeInternalLinkTypeActiveSessions
+func (*SettingsSectionAppearance) GetType() string {
+	return TypeSettingsSectionAppearance
 }
 
-func (*InternalLinkTypeActiveSessions) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeActiveSessions
+func (*SettingsSectionAppearance) SettingsSectionType() string {
+	return TypeSettingsSectionAppearance
+}
+
+// The "Ask a question" section
+type SettingsSectionAskQuestion struct {
+	meta
+}
+
+func (entity *SettingsSectionAskQuestion) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionAskQuestion
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionAskQuestion) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionAskQuestion) GetType() string {
+	return TypeSettingsSectionAskQuestion
+}
+
+func (*SettingsSectionAskQuestion) SettingsSectionType() string {
+	return TypeSettingsSectionAskQuestion
+}
+
+// The "Telegram Business" section
+type SettingsSectionBusiness struct {
+	meta
+	// Subsection of the section; may be one of "", "do-not-hide-ads"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionBusiness) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionBusiness
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionBusiness) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionBusiness) GetType() string {
+	return TypeSettingsSectionBusiness
+}
+
+func (*SettingsSectionBusiness) SettingsSectionType() string {
+	return TypeSettingsSectionBusiness
+}
+
+// The chat folder settings section
+type SettingsSectionChatFolders struct {
+	meta
+	// Subsection of the section; may be one of "", "edit", "create", "add-recommended", "show-tags", "tab-view"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionChatFolders) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionChatFolders
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionChatFolders) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionChatFolders) GetType() string {
+	return TypeSettingsSectionChatFolders
+}
+
+func (*SettingsSectionChatFolders) SettingsSectionType() string {
+	return TypeSettingsSectionChatFolders
+}
+
+// The data and storage settings section
+type SettingsSectionDataAndStorage struct {
+	meta
+	// Subsection of the section; may be one of "", "storage", "storage/edit", "storage/auto-remove", "storage/clear-cache", "storage/max-cache", "usage", "usage/mobile", "usage/wifi", "usage/reset", "usage/roaming", "auto-download/mobile", "auto-download/mobile/enable", "auto-download/mobile/usage", "auto-download/mobile/photos", "auto-download/mobile/stories", "auto-download/mobile/videos", "auto-download/mobile/files", "auto-download/wifi", "auto-download/wifi/enable", "auto-download/wifi/usage", "auto-download/wifi/photos", "auto-download/wifi/stories", "auto-download/wifi/videos", "auto-download/wifi/files", "auto-download/roaming", "auto-download/roaming/enable", "auto-download/roaming/usage", "auto-download/roaming/photos", "auto-download/roaming/stories", "auto-download/roaming/videos", "auto-download/roaming/files", "auto-download/reset", "save-to-photos/chats", "save-to-photos/chats/max-video-size", "save-to-photos/chats/add-exception", "save-to-photos/chats/delete-all", "save-to-photos/groups", "save-to-photos/groups/max-video-size", "save-to-photos/groups/add-exception", "save-to-photos/groups/delete-all", "save-to-photos/channels", "save-to-photos/channels/max-video-size", "save-to-photos/channels/add-exception", "save-to-photos/channels/delete-all", "less-data-calls", "open-links", "share-sheet", "share-sheet/suggested-chats", "share-sheet/suggest-by", "share-sheet/reset", "saved-edited-photos", "pause-music", "raise-to-listen", "raise-to-speak", "show-18-content", "proxy", "proxy/edit", "proxy/use-proxy", "proxy/add-proxy", "proxy/share-list", "proxy/use-for-calls"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionDataAndStorage) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionDataAndStorage
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionDataAndStorage) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionDataAndStorage) GetType() string {
+	return TypeSettingsSectionDataAndStorage
+}
+
+func (*SettingsSectionDataAndStorage) SettingsSectionType() string {
+	return TypeSettingsSectionDataAndStorage
+}
+
+// The Devices section
+type SettingsSectionDevices struct {
+	meta
+	// Subsection of the section; may be one of "", "edit", "link-desktop", "terminate-sessions", "auto-terminate"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionDevices) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionDevices
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionDevices) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionDevices) GetType() string {
+	return TypeSettingsSectionDevices
+}
+
+func (*SettingsSectionDevices) SettingsSectionType() string {
+	return TypeSettingsSectionDevices
+}
+
+// The profile edit section
+type SettingsSectionEditProfile struct {
+	meta
+	// Subsection of the section; may be one of "", "set-photo", "first-name", "last-name", "emoji-status", "bio", "birthday", "change-number", "username", "your-color", "channel", "add-account", "log-out", "profile-color/profile", "profile-color/profile/add-icons", "profile-color/profile/use-gift", "profile-color/name", "profile-color/name/add-icons", "profile-color/name/use-gift", "profile-photo/use-emoji"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionEditProfile) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionEditProfile
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionEditProfile) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionEditProfile) GetType() string {
+	return TypeSettingsSectionEditProfile
+}
+
+func (*SettingsSectionEditProfile) SettingsSectionType() string {
+	return TypeSettingsSectionEditProfile
+}
+
+// The FAQ section
+type SettingsSectionFaq struct {
+	meta
+}
+
+func (entity *SettingsSectionFaq) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionFaq
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionFaq) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionFaq) GetType() string {
+	return TypeSettingsSectionFaq
+}
+
+func (*SettingsSectionFaq) SettingsSectionType() string {
+	return TypeSettingsSectionFaq
+}
+
+// The "Telegram Features" section
+type SettingsSectionFeatures struct {
+	meta
+}
+
+func (entity *SettingsSectionFeatures) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionFeatures
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionFeatures) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionFeatures) GetType() string {
+	return TypeSettingsSectionFeatures
+}
+
+func (*SettingsSectionFeatures) SettingsSectionType() string {
+	return TypeSettingsSectionFeatures
+}
+
+// The in-app browser settings section
+type SettingsSectionInAppBrowser struct {
+	meta
+	// Subsection of the section; may be one of "", "enable-browser", "clear-cookies", "clear-cache", "history", "clear-history", "never-open", "clear-list", "search"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionInAppBrowser) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionInAppBrowser
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionInAppBrowser) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionInAppBrowser) GetType() string {
+	return TypeSettingsSectionInAppBrowser
+}
+
+func (*SettingsSectionInAppBrowser) SettingsSectionType() string {
+	return TypeSettingsSectionInAppBrowser
+}
+
+// The application language section
+type SettingsSectionLanguage struct {
+	meta
+	// Subsection of the section; may be one of "", "show-button" for Show Translate Button toggle, "translate-chats" for Translate Entire Chats toggle, "do-not-translate" - for Do Not Translate language list
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionLanguage) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionLanguage
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionLanguage) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionLanguage) GetType() string {
+	return TypeSettingsSectionLanguage
+}
+
+func (*SettingsSectionLanguage) SettingsSectionType() string {
+	return TypeSettingsSectionLanguage
+}
+
+// The Telegram Star balance and transaction section
+type SettingsSectionMyStars struct {
+	meta
+	// Subsection of the section; may be one of "", "top-up", "stats", "gift", "earn"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionMyStars) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionMyStars
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionMyStars) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionMyStars) GetType() string {
+	return TypeSettingsSectionMyStars
+}
+
+func (*SettingsSectionMyStars) SettingsSectionType() string {
+	return TypeSettingsSectionMyStars
+}
+
+// The Toncoin balance and transaction section
+type SettingsSectionMyToncoins struct {
+	meta
+}
+
+func (entity *SettingsSectionMyToncoins) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionMyToncoins
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionMyToncoins) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionMyToncoins) GetType() string {
+	return TypeSettingsSectionMyToncoins
+}
+
+func (*SettingsSectionMyToncoins) SettingsSectionType() string {
+	return TypeSettingsSectionMyToncoins
+}
+
+// The notification settings section
+type SettingsSectionNotifications struct {
+	meta
+	// Subsection of the section; may be one of "", "accounts", "private-chats", "private-chats/edit", "private-chats/show", "private-chats/preview", "private-chats/sound", "private-chats/add-exception", "private-chats/delete-exceptions", "private-chats/light-color", "private-chats/vibrate", "private-chats/priority", "groups", "groups/edit", "groups/show", "groups/preview", "groups/sound", "groups/add-exception", "groups/delete-exceptions", "groups/light-color", "groups/vibrate", "groups/priority", "channels", "channels/edit", "channels/show", "channels/preview", "channels/sound", "channels/add-exception", "channels/delete-exceptions", "channels/light-color", "channels/vibrate", "channels/priority", "stories", "stories/new", "stories/important", "stories/show-sender", "stories/sound", "stories/add-exception", "stories/delete-exceptions", "stories/light-color", "stories/vibrate", "stories/priority", "reactions", "reactions/messages", "reactions/stories", "reactions/show-sender", "reactions/sound", "reactions/light-color", "reactions/vibrate", "reactions/priority", "in-app-sounds", "in-app-vibrate", "in-app-preview", "in-chat-sounds", "in-app-popup", "lock-screen-names", "include-channels", "include-muted-chats", "count-unread-messages", "new-contacts", "pinned-messages", "reset", "web"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionNotifications) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionNotifications
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionNotifications) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionNotifications) GetType() string {
+	return TypeSettingsSectionNotifications
+}
+
+func (*SettingsSectionNotifications) SettingsSectionType() string {
+	return TypeSettingsSectionNotifications
+}
+
+// The power saving settings section
+type SettingsSectionPowerSaving struct {
+	meta
+	// Subsection of the section; may be one of "", "videos", "gifs", "stickers", "emoji", "effects", "preload", "background", "call-animations", "particles", "transitions"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionPowerSaving) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionPowerSaving
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionPowerSaving) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionPowerSaving) GetType() string {
+	return TypeSettingsSectionPowerSaving
+}
+
+func (*SettingsSectionPowerSaving) SettingsSectionType() string {
+	return TypeSettingsSectionPowerSaving
+}
+
+// The "Telegram Premium" section
+type SettingsSectionPremium struct {
+	meta
+}
+
+func (entity *SettingsSectionPremium) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionPremium
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionPremium) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionPremium) GetType() string {
+	return TypeSettingsSectionPremium
+}
+
+func (*SettingsSectionPremium) SettingsSectionType() string {
+	return TypeSettingsSectionPremium
+}
+
+// The privacy and security section
+type SettingsSectionPrivacyAndSecurity struct {
+	meta
+	// Subsection of the section; may be one of "", "blocked", "blocked/edit", "blocked/block-user", "blocked/block-user/chats", "blocked/block-user/contacts", "active-websites", "active-websites/edit", "active-websites/disconnect-all", "passcode", "passcode/disable", "passcode/change", "passcode/auto-lock", "passcode/face-id", "passcode/fingerprint", "2sv", "2sv/change", "2sv/disable", "2sv/change-email", "passkey", "passkey/create", "auto-delete", "auto-delete/set-custom", "login-email", "phone-number", "phone-number/never", "phone-number/always", "last-seen", "last-seen/never", "last-seen/always", "last-seen/hide-read-time", "profile-photos", "profile-photos/never", "profile-photos/always", "profile-photos/set-public", "profile-photos/update-public", "profile-photos/remove-public", "bio", "bio/never", "bio/always", "gifts", "gifts/show-icon", "gifts/never", "gifts/always", "gifts/accepted-types", "birthday", "birthday/add", "birthday/never", "birthday/always", "saved-music", "saved-music/never", "saved-music/always", "forwards", "forwards/never", "forwards/always", "calls", "calls/never", "calls/always", "calls/p2p", "calls/p2p/never", "calls/p2p/always", "calls/ios-integration", "voice", "voice/never", "voice/always", "messages", "messages/set-price", "messages/exceptions", "invites", "invites/never", "invites/always", "self-destruct", "data-settings", "data-settings/sync-contacts", "data-settings/delete-synced", "data-settings/suggest-contacts", "data-settings/delete-cloud-drafts", "data-settings/clear-payment-info", "data-settings/link-previews", "data-settings/bot-settings", "data-settings/map-provider", "archive-and-mute"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionPrivacyAndSecurity) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionPrivacyAndSecurity
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionPrivacyAndSecurity) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionPrivacyAndSecurity) GetType() string {
+	return TypeSettingsSectionPrivacyAndSecurity
+}
+
+func (*SettingsSectionPrivacyAndSecurity) SettingsSectionType() string {
+	return TypeSettingsSectionPrivacyAndSecurity
+}
+
+// The "Privacy Policy" section
+type SettingsSectionPrivacyPolicy struct {
+	meta
+}
+
+func (entity *SettingsSectionPrivacyPolicy) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionPrivacyPolicy
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionPrivacyPolicy) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionPrivacyPolicy) GetType() string {
+	return TypeSettingsSectionPrivacyPolicy
+}
+
+func (*SettingsSectionPrivacyPolicy) SettingsSectionType() string {
+	return TypeSettingsSectionPrivacyPolicy
+}
+
+// The current user's QR code section
+type SettingsSectionQrCode struct {
+	meta
+	// Subsection of the section; may be one of "", "share", "scan"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionQrCode) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionQrCode
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionQrCode) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionQrCode) GetType() string {
+	return TypeSettingsSectionQrCode
+}
+
+func (*SettingsSectionQrCode) SettingsSectionType() string {
+	return TypeSettingsSectionQrCode
+}
+
+// Search in Settings
+type SettingsSectionSearch struct {
+	meta
+}
+
+func (entity *SettingsSectionSearch) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionSearch
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionSearch) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionSearch) GetType() string {
+	return TypeSettingsSectionSearch
+}
+
+func (*SettingsSectionSearch) SettingsSectionType() string {
+	return TypeSettingsSectionSearch
+}
+
+// The "Send a gift" section
+type SettingsSectionSendGift struct {
+	meta
+	// Subsection of the section; may be one of "", "self"
+	Subsection string `json:"subsection"`
+}
+
+func (entity *SettingsSectionSendGift) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub SettingsSectionSendGift
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*SettingsSectionSendGift) GetClass() string {
+	return ClassSettingsSection
+}
+
+func (*SettingsSectionSendGift) GetType() string {
+	return TypeSettingsSectionSendGift
+}
+
+func (*SettingsSectionSendGift) SettingsSectionType() string {
+	return TypeSettingsSectionSendGift
 }
 
 // The link is a link to an attachment menu bot to be opened in the specified or a chosen chat. Process given target_chat to open the chat. Then, call searchPublicChat with the given bot username, check that the user is a bot and can be added to attachment menu. Then, use getAttachmentMenuBot to receive information about the bot. If the bot isn't added to attachment menu, then show a disclaimer about Mini Apps being third-party applications, ask the user to accept their Terms of service and confirm adding the bot to side and attachment menu. If the user accept the terms and confirms adding, then use toggleBotIsAddedToAttachmentMenu to add the bot. If the attachment menu bot can't be used in the opened chat, show an error to the user. If the bot is added to attachment menu and can be used in the chat, then use openWebApp with the given URL
@@ -54787,58 +57617,31 @@ func (*InternalLinkTypeBusinessChat) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeBusinessChat
 }
 
-// The link is a link to the Telegram Star purchase section of the application
-type InternalLinkTypeBuyStars struct {
+// The link is a link to the Call tab or page
+type InternalLinkTypeCallsPage struct {
 	meta
-	// The number of Telegram Stars that must be owned by the user
-	StarCount int64 `json:"star_count"`
-	// Purpose of Telegram Star purchase. Arbitrary string specified by the server, for example, "subs" if the Telegram Stars are required to extend channel subscriptions
-	Purpose string `json:"purpose"`
+	// Section of the page; may be one of "", "all", "missed", "edit", "show-tab", "start-call"
+	Section string `json:"section"`
 }
 
-func (entity *InternalLinkTypeBuyStars) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypeCallsPage) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypeBuyStars
+	type stub InternalLinkTypeCallsPage
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypeBuyStars) GetClass() string {
+func (*InternalLinkTypeCallsPage) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypeBuyStars) GetType() string {
-	return TypeInternalLinkTypeBuyStars
+func (*InternalLinkTypeCallsPage) GetType() string {
+	return TypeInternalLinkTypeCallsPage
 }
 
-func (*InternalLinkTypeBuyStars) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeBuyStars
-}
-
-// The link is a link to the change phone number section of the application
-type InternalLinkTypeChangePhoneNumber struct {
-	meta
-}
-
-func (entity *InternalLinkTypeChangePhoneNumber) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeChangePhoneNumber
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeChangePhoneNumber) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeChangePhoneNumber) GetType() string {
-	return TypeInternalLinkTypeChangePhoneNumber
-}
-
-func (*InternalLinkTypeChangePhoneNumber) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeChangePhoneNumber
+func (*InternalLinkTypeCallsPage) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeCallsPage
 }
 
 // The link is an affiliate program link. Call searchChatAffiliateProgram with the given username and referrer to process the link
@@ -54924,31 +57727,6 @@ func (*InternalLinkTypeChatFolderInvite) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeChatFolderInvite
 }
 
-// The link is a link to the folder section of the application settings
-type InternalLinkTypeChatFolderSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypeChatFolderSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeChatFolderSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeChatFolderSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeChatFolderSettings) GetType() string {
-	return TypeInternalLinkTypeChatFolderSettings
-}
-
-func (*InternalLinkTypeChatFolderSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeChatFolderSettings
-}
-
 // The link is a chat invite link. Call checkChatInviteLink with the given invite link to process the link. If the link is valid and the user wants to join the chat, then call joinChatByInviteLink
 type InternalLinkTypeChatInvite struct {
 	meta
@@ -54976,29 +57754,56 @@ func (*InternalLinkTypeChatInvite) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeChatInvite
 }
 
-// The link is a link to the default message auto-delete timer settings section of the application settings
-type InternalLinkTypeDefaultMessageAutoDeleteTimerSettings struct {
+// The link is a link that allows to select some chats
+type InternalLinkTypeChatSelection struct {
 	meta
 }
 
-func (entity *InternalLinkTypeDefaultMessageAutoDeleteTimerSettings) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypeChatSelection) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypeDefaultMessageAutoDeleteTimerSettings
+	type stub InternalLinkTypeChatSelection
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypeDefaultMessageAutoDeleteTimerSettings) GetClass() string {
+func (*InternalLinkTypeChatSelection) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypeDefaultMessageAutoDeleteTimerSettings) GetType() string {
-	return TypeInternalLinkTypeDefaultMessageAutoDeleteTimerSettings
+func (*InternalLinkTypeChatSelection) GetType() string {
+	return TypeInternalLinkTypeChatSelection
 }
 
-func (*InternalLinkTypeDefaultMessageAutoDeleteTimerSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeDefaultMessageAutoDeleteTimerSettings
+func (*InternalLinkTypeChatSelection) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeChatSelection
+}
+
+// The link is a link to the Contacts tab or page
+type InternalLinkTypeContactsPage struct {
+	meta
+	// Section of the page; may be one of "", "search", "sort", "new", "invite", "manage"
+	Section string `json:"section"`
+}
+
+func (entity *InternalLinkTypeContactsPage) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeContactsPage
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeContactsPage) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeContactsPage) GetType() string {
+	return TypeInternalLinkTypeContactsPage
+}
+
+func (*InternalLinkTypeContactsPage) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeContactsPage
 }
 
 // The link is a link to a channel direct messages chat by username of the channel. Call searchPublicChat with the given chat username to process the link. If the chat is found and is channel, open the direct messages chat of the channel
@@ -55026,31 +57831,6 @@ func (*InternalLinkTypeDirectMessagesChat) GetType() string {
 
 func (*InternalLinkTypeDirectMessagesChat) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeDirectMessagesChat
-}
-
-// The link is a link to the edit profile section of the application settings
-type InternalLinkTypeEditProfileSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypeEditProfileSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeEditProfileSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeEditProfileSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeEditProfileSettings) GetType() string {
-	return TypeInternalLinkTypeEditProfileSettings
-}
-
-func (*InternalLinkTypeEditProfileSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeEditProfileSettings
 }
 
 // The link is a link to a game. Call searchPublicChat with the given bot username, check that the user is a bot, ask the current user to select a chat to send the game, and then call sendMessage with inputMessageGame
@@ -55248,31 +58028,6 @@ func (*InternalLinkTypeLanguagePack) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeLanguagePack
 }
 
-// The link is a link to the language section of the application settings
-type InternalLinkTypeLanguageSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypeLanguageSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeLanguageSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeLanguageSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeLanguageSettings) GetType() string {
-	return TypeInternalLinkTypeLanguageSettings
-}
-
-func (*InternalLinkTypeLanguageSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeLanguageSettings
-}
-
 // The link is a link to a live story. Call searchPublicChat with the given chat username, then getChatActiveStories to get active stories in the chat, then find a live story among active stories of the chat, and then joinLiveStory to join the live story
 type InternalLinkTypeLiveStory struct {
 	meta
@@ -55298,31 +58053,6 @@ func (*InternalLinkTypeLiveStory) GetType() string {
 
 func (*InternalLinkTypeLiveStory) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeLiveStory
-}
-
-// The link is a link to the login email set up section of the application settings, forcing set up of the login email
-type InternalLinkTypeLoginEmailSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypeLoginEmailSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeLoginEmailSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeLoginEmailSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeLoginEmailSettings) GetType() string {
-	return TypeInternalLinkTypeLoginEmailSettings
-}
-
-func (*InternalLinkTypeLoginEmailSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeLoginEmailSettings
 }
 
 // The link is a link to the main Web App of a bot. Call searchPublicChat with the given bot username, check that the user is a bot and has the main Web App. If the bot can be added to attachment menu, then use getAttachmentMenuBot to receive information about the bot, then if the bot isn't added to side menu, show a disclaimer about Mini Apps being third-party applications, ask the user to accept their Terms of service and confirm adding the bot to side and attachment menu, then if the user accepts the terms and confirms adding, use toggleBotIsAddedToAttachmentMenu to add the bot. Then, use getMainWebApp with the given start parameter and mode and open the returned URL as a Web App
@@ -55433,54 +58163,176 @@ func (*InternalLinkTypeMessageDraft) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeMessageDraft
 }
 
-// The link is a link to the screen with information about Telegram Star balance and transactions of the current user
-type InternalLinkTypeMyStars struct {
+// The link is a link to the My Profile application page
+type InternalLinkTypeMyProfilePage struct {
 	meta
+	// Section of the page; may be one of "", "posts", "posts/all-stories", "posts/add-album", "gifts", "archived-posts"
+	Section string `json:"section"`
 }
 
-func (entity *InternalLinkTypeMyStars) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypeMyProfilePage) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypeMyStars
+	type stub InternalLinkTypeMyProfilePage
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypeMyStars) GetClass() string {
+func (*InternalLinkTypeMyProfilePage) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypeMyStars) GetType() string {
-	return TypeInternalLinkTypeMyStars
+func (*InternalLinkTypeMyProfilePage) GetType() string {
+	return TypeInternalLinkTypeMyProfilePage
 }
 
-func (*InternalLinkTypeMyStars) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeMyStars
+func (*InternalLinkTypeMyProfilePage) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeMyProfilePage
 }
 
-// The link is a link to the screen with information about Toncoin balance and transactions of the current user
-type InternalLinkTypeMyToncoins struct {
+// The link is a link to the screen for creating a new channel chat
+type InternalLinkTypeNewChannelChat struct {
 	meta
 }
 
-func (entity *InternalLinkTypeMyToncoins) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypeNewChannelChat) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypeMyToncoins
+	type stub InternalLinkTypeNewChannelChat
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypeMyToncoins) GetClass() string {
+func (*InternalLinkTypeNewChannelChat) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypeMyToncoins) GetType() string {
-	return TypeInternalLinkTypeMyToncoins
+func (*InternalLinkTypeNewChannelChat) GetType() string {
+	return TypeInternalLinkTypeNewChannelChat
 }
 
-func (*InternalLinkTypeMyToncoins) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeMyToncoins
+func (*InternalLinkTypeNewChannelChat) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeNewChannelChat
+}
+
+// The link is a link to the screen for creating a new group chat
+type InternalLinkTypeNewGroupChat struct {
+	meta
+}
+
+func (entity *InternalLinkTypeNewGroupChat) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeNewGroupChat
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeNewGroupChat) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeNewGroupChat) GetType() string {
+	return TypeInternalLinkTypeNewGroupChat
+}
+
+func (*InternalLinkTypeNewGroupChat) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeNewGroupChat
+}
+
+// The link is a link to the screen for creating a new private chat with a contact
+type InternalLinkTypeNewPrivateChat struct {
+	meta
+}
+
+func (entity *InternalLinkTypeNewPrivateChat) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeNewPrivateChat
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeNewPrivateChat) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeNewPrivateChat) GetType() string {
+	return TypeInternalLinkTypeNewPrivateChat
+}
+
+func (*InternalLinkTypeNewPrivateChat) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeNewPrivateChat
+}
+
+// The link is a link to open the story posting interface
+type InternalLinkTypeNewStory struct {
+	meta
+	// The type of the content of the story to post; may be null if unspecified
+	ContentType StoryContentType `json:"content_type"`
+}
+
+func (entity *InternalLinkTypeNewStory) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeNewStory
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeNewStory) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeNewStory) GetType() string {
+	return TypeInternalLinkTypeNewStory
+}
+
+func (*InternalLinkTypeNewStory) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeNewStory
+}
+
+func (internalLinkTypeNewStory *InternalLinkTypeNewStory) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		ContentType json.RawMessage `json:"content_type"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	fieldContentType, _ := UnmarshalStoryContentType(tmp.ContentType)
+	internalLinkTypeNewStory.ContentType = fieldContentType
+
+	return nil
+}
+
+// The link is an OAuth link. Call getOauthLinkInfo with the given URL to process the link if the link was received from outside of the application; otherwise, ignore it. After getOauthLinkInfo, show the user confirmation dialog and process it with checkOauthRequestMatchCode, acceptOauthRequest or declineOauthRequest
+type InternalLinkTypeOauth struct {
+	meta
+	// URL to be passed to getOauthLinkInfo
+	Url string `json:"url"`
+}
+
+func (entity *InternalLinkTypeOauth) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeOauth
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeOauth) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeOauth) GetType() string {
+	return TypeInternalLinkTypeOauth
+}
+
+func (*InternalLinkTypeOauth) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeOauth
 }
 
 // The link contains a request of Telegram passport data. Call getPassportAuthorizationForm with the given parameters to process the link if the link was received from outside of the application; otherwise, ignore it
@@ -55518,31 +58370,6 @@ func (*InternalLinkTypePassportDataRequest) InternalLinkTypeType() string {
 	return TypeInternalLinkTypePassportDataRequest
 }
 
-// The link is a link to the password section of the application settings
-type InternalLinkTypePasswordSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypePasswordSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypePasswordSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypePasswordSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypePasswordSettings) GetType() string {
-	return TypeInternalLinkTypePasswordSettings
-}
-
-func (*InternalLinkTypePasswordSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypePasswordSettings
-}
-
 // The link can be used to confirm ownership of a phone number to prevent account deletion. Call sendPhoneNumberCode with the given phone number and with phoneNumberCodeTypeConfirmOwnership with the given hash to process the link. If succeeded, call checkPhoneNumberCode to check entered by the user code, or resendPhoneNumberCode to resend it
 type InternalLinkTypePhoneNumberConfirmation struct {
 	meta
@@ -55572,83 +58399,31 @@ func (*InternalLinkTypePhoneNumberConfirmation) InternalLinkTypeType() string {
 	return TypeInternalLinkTypePhoneNumberConfirmation
 }
 
-// The link is a link to the phone number privacy settings section of the application settings
-type InternalLinkTypePhoneNumberPrivacySettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypePhoneNumberPrivacySettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypePhoneNumberPrivacySettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypePhoneNumberPrivacySettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypePhoneNumberPrivacySettings) GetType() string {
-	return TypeInternalLinkTypePhoneNumberPrivacySettings
-}
-
-func (*InternalLinkTypePhoneNumberPrivacySettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypePhoneNumberPrivacySettings
-}
-
 // The link is a link to the Premium features screen of the application from which the user can subscribe to Telegram Premium. Call getPremiumFeatures with the given referrer to process the link
-type InternalLinkTypePremiumFeatures struct {
+type InternalLinkTypePremiumFeaturesPage struct {
 	meta
 	// Referrer specified in the link
 	Referrer string `json:"referrer"`
 }
 
-func (entity *InternalLinkTypePremiumFeatures) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypePremiumFeaturesPage) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypePremiumFeatures
+	type stub InternalLinkTypePremiumFeaturesPage
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypePremiumFeatures) GetClass() string {
+func (*InternalLinkTypePremiumFeaturesPage) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypePremiumFeatures) GetType() string {
-	return TypeInternalLinkTypePremiumFeatures
+func (*InternalLinkTypePremiumFeaturesPage) GetType() string {
+	return TypeInternalLinkTypePremiumFeaturesPage
 }
 
-func (*InternalLinkTypePremiumFeatures) InternalLinkTypeType() string {
-	return TypeInternalLinkTypePremiumFeatures
-}
-
-// The link is a link to the screen for gifting Telegram Premium subscriptions to friends via inputInvoiceTelegram with telegramPaymentPurposePremiumGift payments or in-store purchases
-type InternalLinkTypePremiumGift struct {
-	meta
-	// Referrer specified in the link
-	Referrer string `json:"referrer"`
-}
-
-func (entity *InternalLinkTypePremiumGift) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypePremiumGift
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypePremiumGift) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypePremiumGift) GetType() string {
-	return TypeInternalLinkTypePremiumGift
-}
-
-func (*InternalLinkTypePremiumGift) InternalLinkTypeType() string {
-	return TypeInternalLinkTypePremiumGift
+func (*InternalLinkTypePremiumFeaturesPage) InternalLinkTypeType() string {
+	return TypeInternalLinkTypePremiumFeaturesPage
 }
 
 // The link is a link with a Telegram Premium gift code. Call checkPremiumGiftCode with the given code to process the link. If the code is valid and the user wants to apply it, then call applyPremiumGiftCode
@@ -55678,40 +58453,38 @@ func (*InternalLinkTypePremiumGiftCode) InternalLinkTypeType() string {
 	return TypeInternalLinkTypePremiumGiftCode
 }
 
-// The link is a link to the privacy and security section of the application settings
-type InternalLinkTypePrivacyAndSecuritySettings struct {
+// The link is a link to the screen for gifting Telegram Premium subscriptions to friends via inputInvoiceTelegram with telegramPaymentPurposePremiumGift payments or in-store purchases
+type InternalLinkTypePremiumGiftPurchase struct {
 	meta
+	// Referrer specified in the link
+	Referrer string `json:"referrer"`
 }
 
-func (entity *InternalLinkTypePrivacyAndSecuritySettings) MarshalJSON() ([]byte, error) {
+func (entity *InternalLinkTypePremiumGiftPurchase) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub InternalLinkTypePrivacyAndSecuritySettings
+	type stub InternalLinkTypePremiumGiftPurchase
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*InternalLinkTypePrivacyAndSecuritySettings) GetClass() string {
+func (*InternalLinkTypePremiumGiftPurchase) GetClass() string {
 	return ClassInternalLinkType
 }
 
-func (*InternalLinkTypePrivacyAndSecuritySettings) GetType() string {
-	return TypeInternalLinkTypePrivacyAndSecuritySettings
+func (*InternalLinkTypePremiumGiftPurchase) GetType() string {
+	return TypeInternalLinkTypePremiumGiftPurchase
 }
 
-func (*InternalLinkTypePrivacyAndSecuritySettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypePrivacyAndSecuritySettings
+func (*InternalLinkTypePremiumGiftPurchase) InternalLinkTypeType() string {
+	return TypeInternalLinkTypePremiumGiftPurchase
 }
 
 // The link is a link to a proxy. Call addProxy with the given parameters to process the link and add the proxy
 type InternalLinkTypeProxy struct {
 	meta
-	// Proxy server domain or IP address
-	Server string `json:"server"`
-	// Proxy server port
-	Port int32 `json:"port"`
-	// Type of the proxy
-	Type ProxyType `json:"type"`
+	// The proxy; may be null if the proxy is unsupported, in which case an alert can be shown to the user
+	Proxy *Proxy `json:"proxy"`
 }
 
 func (entity *InternalLinkTypeProxy) MarshalJSON() ([]byte, error) {
@@ -55732,27 +58505,6 @@ func (*InternalLinkTypeProxy) GetType() string {
 
 func (*InternalLinkTypeProxy) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeProxy
-}
-
-func (internalLinkTypeProxy *InternalLinkTypeProxy) UnmarshalJSON(data []byte) error {
-	var tmp struct {
-		Server string          `json:"server"`
-		Port   int32           `json:"port"`
-		Type   json.RawMessage `json:"type"`
-	}
-
-	err := json.Unmarshal(data, &tmp)
-	if err != nil {
-		return err
-	}
-
-	internalLinkTypeProxy.Server = tmp.Server
-	internalLinkTypeProxy.Port = tmp.Port
-
-	fieldType, _ := UnmarshalProxyType(tmp.Type)
-	internalLinkTypeProxy.Type = fieldType
-
-	return nil
 }
 
 // The link is a link to a chat by its username. Call searchPublicChat with the given chat username to process the link. If the chat is found, open its profile information screen or the chat itself. If draft text isn't empty and the chat is a private chat with a regular user, then put the draft text in the input field
@@ -55811,6 +58563,37 @@ func (*InternalLinkTypeQrCodeAuthentication) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeQrCodeAuthentication
 }
 
+// The link is a link to a dialog for creating of a managed bot. Call searchPublicChat with the given manager bot username. If the chat is found, the chat is a chat with a bot and the bot has can_manage_bots == true, then show bot creation confirmation dialog with the given suggested_bot_username and suggested_bot_name. If user agrees, call createBot with via_link == true to create the bot
+type InternalLinkTypeRequestManagedBot struct {
+	meta
+	// Username of the bot which will manage the new bot
+	ManagerBotUsername string `json:"manager_bot_username"`
+	// Suggested username for the bot
+	SuggestedBotUsername string `json:"suggested_bot_username"`
+	// Suggested name for the bot; may be empty if not specified
+	SuggestedBotName string `json:"suggested_bot_name"`
+}
+
+func (entity *InternalLinkTypeRequestManagedBot) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeRequestManagedBot
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeRequestManagedBot) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeRequestManagedBot) GetType() string {
+	return TypeInternalLinkTypeRequestManagedBot
+}
+
+func (*InternalLinkTypeRequestManagedBot) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeRequestManagedBot
+}
+
 // The link forces restore of App Store purchases when opened. For official iOS application only
 type InternalLinkTypeRestorePurchases struct {
 	meta
@@ -55836,9 +58619,61 @@ func (*InternalLinkTypeRestorePurchases) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeRestorePurchases
 }
 
+// The link is a link to the Saved Messages chat. Call createPrivateChat with getOption("my_id") and open the chat
+type InternalLinkTypeSavedMessages struct {
+	meta
+}
+
+func (entity *InternalLinkTypeSavedMessages) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeSavedMessages
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeSavedMessages) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeSavedMessages) GetType() string {
+	return TypeInternalLinkTypeSavedMessages
+}
+
+func (*InternalLinkTypeSavedMessages) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeSavedMessages
+}
+
+// The link is a link to the global chat and messages search field
+type InternalLinkTypeSearch struct {
+	meta
+}
+
+func (entity *InternalLinkTypeSearch) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeSearch
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeSearch) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeSearch) GetType() string {
+	return TypeInternalLinkTypeSearch
+}
+
+func (*InternalLinkTypeSearch) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeSearch
+}
+
 // The link is a link to application settings
 type InternalLinkTypeSettings struct {
 	meta
+	// Section of the application settings to open; may be null if none
+	Section SettingsSection `json:"section"`
 }
 
 func (entity *InternalLinkTypeSettings) MarshalJSON() ([]byte, error) {
@@ -55859,6 +58694,51 @@ func (*InternalLinkTypeSettings) GetType() string {
 
 func (*InternalLinkTypeSettings) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeSettings
+}
+
+func (internalLinkTypeSettings *InternalLinkTypeSettings) UnmarshalJSON(data []byte) error {
+	var tmp struct {
+		Section json.RawMessage `json:"section"`
+	}
+
+	err := json.Unmarshal(data, &tmp)
+	if err != nil {
+		return err
+	}
+
+	fieldSection, _ := UnmarshalSettingsSection(tmp.Section)
+	internalLinkTypeSettings.Section = fieldSection
+
+	return nil
+}
+
+// The link is a link to the Telegram Star purchase section of the application
+type InternalLinkTypeStarPurchase struct {
+	meta
+	// The number of Telegram Stars that must be owned by the user
+	StarCount int64 `json:"star_count"`
+	// Purpose of Telegram Star purchase. Arbitrary string specified by the server, for example, "subs" if the Telegram Stars are required to extend channel subscriptions
+	Purpose string `json:"purpose"`
+}
+
+func (entity *InternalLinkTypeStarPurchase) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub InternalLinkTypeStarPurchase
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*InternalLinkTypeStarPurchase) GetClass() string {
+	return ClassInternalLinkType
+}
+
+func (*InternalLinkTypeStarPurchase) GetType() string {
+	return TypeInternalLinkTypeStarPurchase
+}
+
+func (*InternalLinkTypeStarPurchase) InternalLinkTypeType() string {
+	return TypeInternalLinkTypeStarPurchase
 }
 
 // The link is a link to a sticker set. Call searchStickerSet with the given sticker set name to process the link and show the sticker set. If the sticker set is found and the user wants to add it, then call changeStickerSet
@@ -55975,31 +58855,6 @@ func (*InternalLinkTypeTheme) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeTheme
 }
 
-// The link is a link to the theme section of the application settings
-type InternalLinkTypeThemeSettings struct {
-	meta
-}
-
-func (entity *InternalLinkTypeThemeSettings) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeThemeSettings
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeThemeSettings) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeThemeSettings) GetType() string {
-	return TypeInternalLinkTypeThemeSettings
-}
-
-func (*InternalLinkTypeThemeSettings) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeThemeSettings
-}
-
 // The link is an unknown tg: link. Call getDeepLinkInfo to process the link
 type InternalLinkTypeUnknownDeepLink struct {
 	meta
@@ -56025,31 +58880,6 @@ func (*InternalLinkTypeUnknownDeepLink) GetType() string {
 
 func (*InternalLinkTypeUnknownDeepLink) InternalLinkTypeType() string {
 	return TypeInternalLinkTypeUnknownDeepLink
-}
-
-// The link is a link to an unsupported proxy. An alert can be shown to the user
-type InternalLinkTypeUnsupportedProxy struct {
-	meta
-}
-
-func (entity *InternalLinkTypeUnsupportedProxy) MarshalJSON() ([]byte, error) {
-	entity.meta.Type = entity.GetType()
-
-	type stub InternalLinkTypeUnsupportedProxy
-
-	return json.Marshal((*stub)(entity))
-}
-
-func (*InternalLinkTypeUnsupportedProxy) GetClass() string {
-	return ClassInternalLinkType
-}
-
-func (*InternalLinkTypeUnsupportedProxy) GetType() string {
-	return TypeInternalLinkTypeUnsupportedProxy
-}
-
-func (*InternalLinkTypeUnsupportedProxy) InternalLinkTypeType() string {
-	return TypeInternalLinkTypeUnsupportedProxy
 }
 
 // The link is a link to an upgraded gift. Call getUpgradedGift with the given name to process the link
@@ -56262,6 +59092,10 @@ type MessageLinkInfo struct {
 	Message *Message `json:"message"`
 	// Timestamp from which the video/audio/video note/voice note/story playing must start, in seconds; 0 if not specified. The media can be in the message content or in its link preview
 	MediaTimestamp int32 `json:"media_timestamp"`
+	// Identifier of the checklist task that is linked; 0 if none
+	ChecklistTaskId int32 `json:"checklist_task_id"`
+	// Identifier of the poll option that is linked; empty if none
+	PollOptionId string `json:"poll_option_id"`
 	// True, if the whole media album to which the message belongs is linked
 	ForAlbum bool `json:"for_album"`
 }
@@ -56284,12 +59118,14 @@ func (*MessageLinkInfo) GetType() string {
 
 func (messageLinkInfo *MessageLinkInfo) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		IsPublic       bool            `json:"is_public"`
-		ChatId         int64           `json:"chat_id"`
-		TopicId        json.RawMessage `json:"topic_id"`
-		Message        *Message        `json:"message"`
-		MediaTimestamp int32           `json:"media_timestamp"`
-		ForAlbum       bool            `json:"for_album"`
+		IsPublic        bool            `json:"is_public"`
+		ChatId          int64           `json:"chat_id"`
+		TopicId         json.RawMessage `json:"topic_id"`
+		Message         *Message        `json:"message"`
+		MediaTimestamp  int32           `json:"media_timestamp"`
+		ChecklistTaskId int32           `json:"checklist_task_id"`
+		PollOptionId    string          `json:"poll_option_id"`
+		ForAlbum        bool            `json:"for_album"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -56301,6 +59137,8 @@ func (messageLinkInfo *MessageLinkInfo) UnmarshalJSON(data []byte) error {
 	messageLinkInfo.ChatId = tmp.ChatId
 	messageLinkInfo.Message = tmp.Message
 	messageLinkInfo.MediaTimestamp = tmp.MediaTimestamp
+	messageLinkInfo.ChecklistTaskId = tmp.ChecklistTaskId
+	messageLinkInfo.PollOptionId = tmp.PollOptionId
 	messageLinkInfo.ForAlbum = tmp.ForAlbum
 
 	fieldTopicId, _ := UnmarshalMessageTopic(tmp.TopicId)
@@ -56509,6 +59347,31 @@ func (*FileTypeDocument) FileTypeType() string {
 	return TypeFileTypeDocument
 }
 
+// The file is a video for a live photo
+type FileTypeLivePhotoVideo struct {
+	meta
+}
+
+func (entity *FileTypeLivePhotoVideo) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub FileTypeLivePhotoVideo
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*FileTypeLivePhotoVideo) GetClass() string {
+	return ClassFileType
+}
+
+func (*FileTypeLivePhotoVideo) GetType() string {
+	return TypeFileTypeLivePhotoVideo
+}
+
+func (*FileTypeLivePhotoVideo) FileTypeType() string {
+	return TypeFileTypeLivePhotoVideo
+}
+
 // The file is a notification sound
 type FileTypeNotificationSound struct {
 	meta
@@ -56682,6 +59545,31 @@ func (*FileTypeSecure) GetType() string {
 
 func (*FileTypeSecure) FileTypeType() string {
 	return TypeFileTypeSecure
+}
+
+// The file is a seld-destructing video for a live photo in a private chat
+type FileTypeSelfDestructingLivePhotoVideo struct {
+	meta
+}
+
+func (entity *FileTypeSelfDestructingLivePhotoVideo) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub FileTypeSelfDestructingLivePhotoVideo
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*FileTypeSelfDestructingLivePhotoVideo) GetClass() string {
+	return ClassFileType
+}
+
+func (*FileTypeSelfDestructingLivePhotoVideo) GetType() string {
+	return TypeFileTypeSelfDestructingLivePhotoVideo
+}
+
+func (*FileTypeSelfDestructingLivePhotoVideo) FileTypeType() string {
+	return TypeFileTypeSelfDestructingLivePhotoVideo
 }
 
 // The file is a self-destructing photo in a private chat
@@ -58641,7 +61529,7 @@ func (*SuggestedActionCustom) SuggestedActionType() string {
 // Suggests the user to add login email address. Call isLoginEmailAddressRequired, and then setLoginEmailAddress or checkLoginEmailAddressCode to change the login email address
 type SuggestedActionSetLoginEmailAddress struct {
 	meta
-	// True, if the suggested action can be hidden using hideSuggestedAction. Otherwise, the user must not be able to use the app without setting up the email address
+	// True, if the suggested action can be hidden using hideSuggestedAction. Otherwise, the user must not be able to use the application without setting up the email address
 	CanBeHidden bool `json:"can_be_hidden"`
 }
 
@@ -58992,87 +61880,56 @@ func (*ProxyTypeMtproto) ProxyTypeType() string {
 	return TypeProxyTypeMtproto
 }
 
-// Contains information about a proxy server
-type Proxy struct {
+// Contains information about a proxy server added to the list of proxies
+type AddedProxy struct {
 	meta
 	// Unique identifier of the proxy
 	Id int32 `json:"id"`
-	// Proxy server domain or IP address
-	Server string `json:"server"`
-	// Proxy server port
-	Port int32 `json:"port"`
 	// Point in time (Unix timestamp) when the proxy was last used; 0 if never
 	LastUsedDate int32 `json:"last_used_date"`
 	// True, if the proxy is enabled now
 	IsEnabled bool `json:"is_enabled"`
-	// Type of the proxy
-	Type ProxyType `json:"type"`
+	// The proxy
+	Proxy *Proxy `json:"proxy"`
 }
 
-func (entity *Proxy) MarshalJSON() ([]byte, error) {
+func (entity *AddedProxy) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub Proxy
+	type stub AddedProxy
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*Proxy) GetClass() string {
-	return ClassProxy
+func (*AddedProxy) GetClass() string {
+	return ClassAddedProxy
 }
 
-func (*Proxy) GetType() string {
-	return TypeProxy
+func (*AddedProxy) GetType() string {
+	return TypeAddedProxy
 }
 
-func (proxy *Proxy) UnmarshalJSON(data []byte) error {
-	var tmp struct {
-		Id           int32           `json:"id"`
-		Server       string          `json:"server"`
-		Port         int32           `json:"port"`
-		LastUsedDate int32           `json:"last_used_date"`
-		IsEnabled    bool            `json:"is_enabled"`
-		Type         json.RawMessage `json:"type"`
-	}
-
-	err := json.Unmarshal(data, &tmp)
-	if err != nil {
-		return err
-	}
-
-	proxy.Id = tmp.Id
-	proxy.Server = tmp.Server
-	proxy.Port = tmp.Port
-	proxy.LastUsedDate = tmp.LastUsedDate
-	proxy.IsEnabled = tmp.IsEnabled
-
-	fieldType, _ := UnmarshalProxyType(tmp.Type)
-	proxy.Type = fieldType
-
-	return nil
-}
-
-// Represents a list of proxy servers
-type Proxies struct {
+// Represents a list of added proxy servers
+type AddedProxies struct {
 	meta
 	// List of proxy servers
-	Proxies []*Proxy `json:"proxies"`
+	Proxies []*AddedProxy `json:"proxies"`
 }
 
-func (entity *Proxies) MarshalJSON() ([]byte, error) {
+func (entity *AddedProxies) MarshalJSON() ([]byte, error) {
 	entity.meta.Type = entity.GetType()
 
-	type stub Proxies
+	type stub AddedProxies
 
 	return json.Marshal((*stub)(entity))
 }
 
-func (*Proxies) GetClass() string {
-	return ClassProxies
+func (*AddedProxies) GetClass() string {
+	return ClassAddedProxies
 }
 
-func (*Proxies) GetType() string {
-	return TypeProxies
+func (*AddedProxies) GetType() string {
+	return TypeAddedProxies
 }
 
 // A sticker to be added to a sticker set
@@ -60034,7 +62891,7 @@ func (*ChatRevenueTransactionTypeSponsoredMessageEarnings) ChatRevenueTransactio
 // Describes earnings from a published suggested post
 type ChatRevenueTransactionTypeSuggestedPostEarnings struct {
 	meta
-	// Identifier of the user that paid for the suggested post
+	// Identifier of the user who paid for the suggested post
 	UserId int64 `json:"user_id"`
 }
 
@@ -61936,13 +64793,13 @@ func (*UpdateChatPendingJoinRequests) UpdateType() string {
 	return TypeUpdateChatPendingJoinRequests
 }
 
-// The default chat reply markup was changed. Can occur because new messages with reply markup were received or because an old reply markup was hidden by the user
+// The chat reply markup was changed
 type UpdateChatReplyMarkup struct {
 	meta
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the message from which reply markup needs to be used; 0 if there is no default custom reply markup in the chat
-	ReplyMarkupMessageId int64 `json:"reply_markup_message_id"`
+	// The message from which the reply markup must be used; may be null if there is no default reply markup in the chat
+	ReplyMarkupMessage *Message `json:"reply_markup_message"`
 }
 
 func (entity *UpdateChatReplyMarkup) MarshalJSON() ([]byte, error) {
@@ -62098,6 +64955,35 @@ func (*UpdateChatUnreadReactionCount) GetType() string {
 
 func (*UpdateChatUnreadReactionCount) UpdateType() string {
 	return TypeUpdateChatUnreadReactionCount
+}
+
+// The chat unread_poll_vote_count has changed
+type UpdateChatUnreadPollVoteCount struct {
+	meta
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// The number of messages with unread poll votes left in the chat
+	UnreadPollVoteCount int32 `json:"unread_poll_vote_count"`
+}
+
+func (entity *UpdateChatUnreadPollVoteCount) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpdateChatUnreadPollVoteCount
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpdateChatUnreadPollVoteCount) GetClass() string {
+	return ClassUpdate
+}
+
+func (*UpdateChatUnreadPollVoteCount) GetType() string {
+	return TypeUpdateChatUnreadPollVoteCount
+}
+
+func (*UpdateChatUnreadPollVoteCount) UpdateType() string {
+	return TypeUpdateChatUnreadPollVoteCount
 }
 
 // A chat video chat state has changed
@@ -62698,6 +65584,8 @@ type UpdateForumTopic struct {
 	UnreadMentionCount int32 `json:"unread_mention_count"`
 	// Number of messages with unread reactions in the topic
 	UnreadReactionCount int32 `json:"unread_reaction_count"`
+	// Number of messages with unread poll votes in the topic
+	UnreadPollVoteCount int32 `json:"unread_poll_vote_count"`
 	// Notification settings for the topic
 	NotificationSettings *ChatNotificationSettings `json:"notification_settings"`
 	// A draft of a message in the topic; may be null if none
@@ -63371,6 +66259,37 @@ func (updateServiceNotification *UpdateServiceNotification) UnmarshalJSON(data [
 	updateServiceNotification.Content = fieldContent
 
 	return nil
+}
+
+// An OAuth authorization request was received
+type UpdateNewOauthRequest struct {
+	meta
+	// A domain of the URL where the user authorizes
+	Domain string `json:"domain"`
+	// Human-readable description of a country and a region from which the authorization is performed, based on the IP address
+	Location string `json:"location"`
+	// The URL to pass to getOauthLinkInfo; the link is valid for 60 seconds
+	Url string `json:"url"`
+}
+
+func (entity *UpdateNewOauthRequest) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpdateNewOauthRequest
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpdateNewOauthRequest) GetClass() string {
+	return ClassUpdate
+}
+
+func (*UpdateNewOauthRequest) GetType() string {
+	return TypeUpdateNewOauthRequest
+}
+
+func (*UpdateNewOauthRequest) UpdateType() string {
+	return TypeUpdateNewOauthRequest
 }
 
 // Information about a file was updated
@@ -64812,7 +67731,7 @@ func (*UpdateEmojiChatThemes) UpdateType() string {
 // The list of supported accent colors has changed
 type UpdateAccentColors struct {
 	meta
-	// Information about supported colors; colors with identifiers 0 (red), 1 (orange), 2 (purple/violet), 3 (green), 4 (cyan), 5 (blue), 6 (pink) must always be supported and aren't included in the list. The exact colors for the accent colors with identifiers 0-6 must be taken from the app theme
+	// Information about supported colors; colors with identifiers 0 (red), 1 (orange), 2 (purple/violet), 3 (green), 4 (cyan), 5 (blue), 6 (pink) must always be supported and aren't included in the list. The exact colors for the accent colors with identifiers 0-6 must be taken from the application theme
 	Colors []*AccentColor `json:"colors"`
 	// The list of accent color identifiers, which can be set through setAccentColor and setChatAccentColor. The colors must be shown in the specified order
 	AvailableAccentColorIds []int32 `json:"available_accent_color_ids"`
@@ -65641,6 +68560,33 @@ func (*UpdateAnimationSearchParameters) UpdateType() string {
 	return TypeUpdateAnimationSearchParameters
 }
 
+// The styles supported for text composition have changed
+type UpdateTextCompositionStyles struct {
+	meta
+	// The new list of supported styles
+	Styles []*TextCompositionStyle `json:"styles"`
+}
+
+func (entity *UpdateTextCompositionStyles) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpdateTextCompositionStyles
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpdateTextCompositionStyles) GetClass() string {
+	return ClassUpdate
+}
+
+func (*UpdateTextCompositionStyles) GetType() string {
+	return TypeUpdateTextCompositionStyles
+}
+
+func (*UpdateTextCompositionStyles) UpdateType() string {
+	return TypeUpdateTextCompositionStyles
+}
+
 // The list of suggested to the user actions has changed
 type UpdateSuggestedActions struct {
 	meta
@@ -66359,8 +69305,10 @@ type UpdatePollAnswer struct {
 	PollId JsonInt64 `json:"poll_id"`
 	// Identifier of the message sender that changed the answer to the poll
 	VoterId MessageSender `json:"voter_id"`
-	// 0-based identifiers of answer options, chosen by the user
-	OptionIds []int32 `json:"option_ids"`
+	// Unique identifiers of answer options, that were chosen by the user
+	OptionIds []string `json:"option_ids"`
+	// 0-based identifiers of answer options, that were chosen by the user
+	OptionPositions []int32 `json:"option_positions"`
 }
 
 func (entity *UpdatePollAnswer) MarshalJSON() ([]byte, error) {
@@ -66385,9 +69333,10 @@ func (*UpdatePollAnswer) UpdateType() string {
 
 func (updatePollAnswer *UpdatePollAnswer) UnmarshalJSON(data []byte) error {
 	var tmp struct {
-		PollId    JsonInt64       `json:"poll_id"`
-		VoterId   json.RawMessage `json:"voter_id"`
-		OptionIds []int32         `json:"option_ids"`
+		PollId          JsonInt64       `json:"poll_id"`
+		VoterId         json.RawMessage `json:"voter_id"`
+		OptionIds       []string        `json:"option_ids"`
+		OptionPositions []int32         `json:"option_positions"`
 	}
 
 	err := json.Unmarshal(data, &tmp)
@@ -66397,11 +69346,41 @@ func (updatePollAnswer *UpdatePollAnswer) UnmarshalJSON(data []byte) error {
 
 	updatePollAnswer.PollId = tmp.PollId
 	updatePollAnswer.OptionIds = tmp.OptionIds
+	updatePollAnswer.OptionPositions = tmp.OptionPositions
 
 	fieldVoterId, _ := UnmarshalMessageSender(tmp.VoterId)
 	updatePollAnswer.VoterId = fieldVoterId
 
 	return nil
+}
+
+// A bot that can be managed by the current bot was created or updated; for bots only
+type UpdateManagedBot struct {
+	meta
+	// Identifier of the user who created the bot
+	UserId int64 `json:"user_id"`
+	// Identifier of the created managed bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+func (entity *UpdateManagedBot) MarshalJSON() ([]byte, error) {
+	entity.meta.Type = entity.GetType()
+
+	type stub UpdateManagedBot
+
+	return json.Marshal((*stub)(entity))
+}
+
+func (*UpdateManagedBot) GetClass() string {
+	return ClassUpdate
+}
+
+func (*UpdateManagedBot) GetType() string {
+	return TypeUpdateManagedBot
+}
+
+func (*UpdateManagedBot) UpdateType() string {
+	return TypeUpdateManagedBot
 }
 
 // User rights changed in a chat; for bots only
