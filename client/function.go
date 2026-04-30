@@ -23535,7 +23535,7 @@ func (client *Client) GetUpgradedGiftWithdrawalUrl(req *GetUpgradedGiftWithdrawa
 	return UnmarshalHttpUrl(result.Data)
 }
 
-// Returns promotional anumation for upgraded gifts
+// Returns promotional animation for upgraded gifts
 func (client *Client) GetUpgradedGiftsPromotionalAnimation() (*Animation, error) {
 	result, err := client.Send(Request{
 		meta: meta{

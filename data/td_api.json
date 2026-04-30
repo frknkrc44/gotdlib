@@ -412,7 +412,7 @@
                 {
                     "name": "entities",
                     "type": "vector\u003cdiffEntity\u003e",
-                    "description": "Entities describing changes in the text. Entities doesn't mutually intersect with each other"
+                    "description": "Entities describing changes in the text. Entities don't mutually intersect with each other"
                 }
             ]
         },
@@ -625,7 +625,7 @@
         },
         {
             "name": "authorizationStateWaitRegistration",
-            "description": "The user is unregistered and need to accept terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data",
+            "description": "The user is unregistered and needs to accept terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data",
             "class": "AuthorizationState",
             "properties": [
                 {
@@ -1238,7 +1238,7 @@
                 {
                     "name": "id",
                     "type": "string",
-                    "description": "Unique identifier of the option in the poll"
+                    "description": "Unique identifier of the option in the poll; may be empty if yet unassigned"
                 },
                 {
                     "name": "text",
@@ -4557,7 +4557,7 @@
         },
         {
             "name": "upgradedGiftAttributeRarityPerMille",
-            "description": "The rarity is represented as the numeric frequence of the model",
+            "description": "The rarity is represented as the numeric frequency of the model",
             "class": "UpgradedGiftAttributeRarity",
             "properties": [
                 {
@@ -10463,7 +10463,7 @@
         },
         {
             "name": "videoMessageAdvertisement",
-            "description": "Describes an advertisent to be shown while a video from a message is watched",
+            "description": "Describes an advertisement to be shown while a video from a message is watched",
             "class": "VideoMessageAdvertisement",
             "properties": [
                 {
@@ -20217,7 +20217,7 @@
                 {
                     "name": "can_get_video_advertisements",
                     "type": "Bool",
-                    "description": "True, if advertisements for video of the message can be received though getVideoMessageAdvertisements"
+                    "description": "True, if advertisements for video of the message can be received through getVideoMessageAdvertisements"
                 },
                 {
                     "name": "can_get_viewers",
@@ -21868,7 +21868,7 @@
                 {
                     "name": "order",
                     "type": "int53",
-                    "description": "A parameter used to determine order of the stories in the story list; 0 if the stories doesn't need to be shown in the story list. Stories must be sorted by the pair (order, story_poster_chat_id) in descending order"
+                    "description": "A parameter used to determine order of the stories in the story list; 0 if the stories don't need to be shown in the story list. Stories must be sorted by the pair (order, story_poster_chat_id) in descending order"
                 },
                 {
                     "name": "can_be_archived",
@@ -31152,7 +31152,7 @@
         },
         {
             "name": "fileTypeSelfDestructingLivePhotoVideo",
-            "description": "The file is a seld-destructing video for a live photo in a private chat",
+            "description": "The file is a self-destructing video for a live photo in a private chat",
             "class": "FileType",
             "properties": []
         },
@@ -52901,7 +52901,7 @@
         },
         {
             "name": "getUpgradedGiftsPromotionalAnimation",
-            "description": "Returns promotional anumation for upgraded gifts",
+            "description": "Returns promotional animation for upgraded gifts",
             "class": "Animation",
             "properties": [],
             "is_synchronous": false,

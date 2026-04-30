@@ -4448,7 +4448,7 @@ type DiffText struct {
 	meta
 	// The text
 	Text string `json:"text"`
-	// Entities describing changes in the text. Entities doesn't mutually intersect with each other
+	// Entities describing changes in the text. Entities don't mutually intersect with each other
 	Entities []*DiffEntity `json:"entities"`
 }
 
@@ -4821,7 +4821,7 @@ func (*AuthorizationStateWaitOtherDeviceConfirmation) AuthorizationStateType() s
 	return TypeAuthorizationStateWaitOtherDeviceConfirmation
 }
 
-// The user is unregistered and need to accept terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data
+// The user is unregistered and needs to accept terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data
 type AuthorizationStateWaitRegistration struct {
 	meta
 	// Telegram terms of service
@@ -6066,7 +6066,7 @@ func (*Outline) GetType() string {
 // Describes one answer option of a poll
 type PollOption struct {
 	meta
-	// Unique identifier of the option in the poll
+	// Unique identifier of the option in the poll; may be empty if yet unassigned
 	Id string `json:"id"`
 	// Option text; 1-100 characters; may contain only custom emoji entities
 	Text *FormattedText `json:"text"`
@@ -10823,7 +10823,7 @@ func (*UpgradedGiftOriginCraft) UpgradedGiftOriginType() string {
 	return TypeUpgradedGiftOriginCraft
 }
 
-// The rarity is represented as the numeric frequence of the model
+// The rarity is represented as the numeric frequency of the model
 type UpgradedGiftAttributeRarityPerMille struct {
 	meta
 	// The number of upgraded gifts that receive this attribute for each 1000 gifts upgraded; if 0, then it can be shown as "<0.1%"
@@ -20300,7 +20300,7 @@ func (*SponsoredChats) GetType() string {
 	return TypeSponsoredChats
 }
 
-// Describes an advertisent to be shown while a video from a message is watched
+// Describes an advertisement to be shown while a video from a message is watched
 type VideoMessageAdvertisement struct {
 	meta
 	// Unique identifier of this result
@@ -37538,7 +37538,7 @@ type MessageProperties struct {
 	CanGetReadDate bool `json:"can_get_read_date"`
 	// True, if message statistics are available through getMessageStatistics and message forwards can be received using getMessagePublicForwards
 	CanGetStatistics bool `json:"can_get_statistics"`
-	// True, if advertisements for video of the message can be received though getVideoMessageAdvertisements
+	// True, if advertisements for video of the message can be received through getVideoMessageAdvertisements
 	CanGetVideoAdvertisements bool `json:"can_get_video_advertisements"`
 	// True, if chat members already viewed the message can be received through getMessageViewers
 	CanGetViewers bool `json:"can_get_viewers"`
@@ -40772,7 +40772,7 @@ type ChatActiveStories struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the story list in which the stories are shown; may be null if the stories aren't shown in a story list
 	List StoryList `json:"list"`
-	// A parameter used to determine order of the stories in the story list; 0 if the stories doesn't need to be shown in the story list. Stories must be sorted by the pair (order, story_poster_chat_id) in descending order
+	// A parameter used to determine order of the stories in the story list; 0 if the stories don't need to be shown in the story list. Stories must be sorted by the pair (order, story_poster_chat_id) in descending order
 	Order int64 `json:"order"`
 	// True, if the stories are shown in the main story list and can be archived; otherwise, the stories can be hidden from the main story list only by calling removeTopChat with topChatCategoryUsers and the chat_id. Stories of the current user can't be archived nor hidden using removeTopChat
 	CanBeArchived bool `json:"can_be_archived"`
@@ -59547,7 +59547,7 @@ func (*FileTypeSecure) FileTypeType() string {
 	return TypeFileTypeSecure
 }
 
-// The file is a seld-destructing video for a live photo in a private chat
+// The file is a self-destructing video for a live photo in a private chat
 type FileTypeSelfDestructingLivePhotoVideo struct {
 	meta
 }
