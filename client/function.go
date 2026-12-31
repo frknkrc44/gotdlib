@@ -68,7 +68,7 @@ func (client *Client) GetAuthorizationState() (AuthorizationState, error) {
 }
 
 type SetTdlibParametersRequest struct {
-	// Pass true to use Telegram test environment instead of the production environment
+	// Pass true to use the Telegram test environment instead of the production environment
 	UseTestDc bool `json:"use_test_dc"`
 	// The path to the directory for the persistent database; if empty, the current working directory will be used
 	DatabaseDirectory string `json:"database_directory"`
@@ -78,7 +78,7 @@ type SetTdlibParametersRequest struct {
 	DatabaseEncryptionKey []byte `json:"database_encryption_key"`
 	// Pass true to keep information about downloaded and uploaded files between application restarts
 	UseFileDatabase bool `json:"use_file_database"`
-	// Pass true to keep cache of users, basic groups, supergroups, channels and secret chats between restarts. Implies use_file_database
+	// Pass true to keep cache of users, basic groups, supergroups, channels, and secret chats between restarts. Implies use_file_database
 	UseChatInfoDatabase bool `json:"use_chat_info_database"`
 	// Pass true to keep cache of chats and messages between restarts. Implies use_chat_info_database
 	UseMessageDatabase bool `json:"use_message_database"`
@@ -162,6 +162,8 @@ func (client *Client) SetAuthenticationPhoneNumber(req *SetAuthenticationPhoneNu
 }
 
 type CheckAuthenticationPremiumPurchaseRequest struct {
+	// The number of days for which the Telegram Premium subscription will be granted
+	PremiumDayCount int32 `json:"premium_day_count"`
 	// ISO 4217 currency code of the payment currency
 	Currency string `json:"currency"`
 	// Paid amount, in the smallest units of the currency
@@ -175,8 +177,9 @@ func (client *Client) CheckAuthenticationPremiumPurchase(req *CheckAuthenticatio
 			Type: "checkAuthenticationPremiumPurchase",
 		},
 		Data: map[string]interface{}{
-			"currency": req.Currency,
-			"amount":   req.Amount,
+			"premium_day_count": req.PremiumDayCount,
+			"currency":          req.Currency,
+			"amount":            req.Amount,
 		},
 	})
 	if err != nil {
@@ -193,25 +196,28 @@ func (client *Client) CheckAuthenticationPremiumPurchase(req *CheckAuthenticatio
 type SetAuthenticationPremiumPurchaseTransactionRequest struct {
 	// Information about the transaction
 	Transaction StoreTransaction `json:"transaction"`
-	// Pass true if this is a restore of a Telegram Premium purchase; only for App Store
+	// Pass true if this is a restore of a Telegram Premium purchase; only for the App Store
 	IsRestore bool `json:"is_restore"`
+	// The number of days for which the Telegram Premium subscription will be granted
+	PremiumDayCount int32 `json:"premium_day_count"`
 	// ISO 4217 currency code of the payment currency
 	Currency string `json:"currency"`
 	// Paid amount, in the smallest units of the currency
 	Amount int64 `json:"amount"`
 }
 
-// Informs server about an in-store purchase of Telegram Premium before authorization. Works only when the current authorization state is authorizationStateWaitPremiumPurchase
+// Informs the server about an in-store purchase of Telegram Premium before authorization. Works only when the current authorization state is authorizationStateWaitPremiumPurchase
 func (client *Client) SetAuthenticationPremiumPurchaseTransaction(req *SetAuthenticationPremiumPurchaseTransactionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "setAuthenticationPremiumPurchaseTransaction",
 		},
 		Data: map[string]interface{}{
-			"transaction": req.Transaction,
-			"is_restore":  req.IsRestore,
-			"currency":    req.Currency,
-			"amount":      req.Amount,
+			"transaction":       req.Transaction,
+			"is_restore":        req.IsRestore,
+			"premium_day_count": req.PremiumDayCount,
+			"currency":          req.Currency,
+			"amount":            req.Amount,
 		},
 	})
 	if err != nil {
@@ -252,11 +258,11 @@ func (client *Client) SetAuthenticationEmailAddress(req *SetAuthenticationEmailA
 }
 
 type ResendAuthenticationCodeRequest struct {
-	// Reason of code resending; pass null if unknown
+	// Reason for code resending; pass null if unknown
 	Reason ResendCodeReason `json:"reason"`
 }
 
-// Resends an authentication code to the user. Works only when the current authorization state is authorizationStateWaitCode, the next_code_type of the result is not null and the server-specified timeout has passed, or when the current authorization state is authorizationStateWaitEmailCode
+// Resends an authentication code to the user. Works only when the current authorization state is authorizationStateWaitCode, authorization_state.code_info.next_type is not null, and the server-specified timeout has passed, or when the current authorization state is authorizationStateWaitEmailCode
 func (client *Client) ResendAuthenticationCode(req *ResendAuthenticationCodeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -334,7 +340,7 @@ type RequestQrCodeAuthenticationRequest struct {
 	OtherUserIds []int64 `json:"other_user_ids"`
 }
 
-// Requests QR code authentication by scanning a QR code on another logged in device. Works only when the current authorization state is authorizationStateWaitPhoneNumber, or if there is no pending authentication query and the current authorization state is authorizationStateWaitPremiumPurchase, authorizationStateWaitEmailAddress, authorizationStateWaitEmailCode, authorizationStateWaitCode, authorizationStateWaitRegistration, or authorizationStateWaitPassword
+// Requests QR code authentication by scanning a QR code on another logged-in device. Works only when the current authorization state is authorizationStateWaitPhoneNumber, or if there is no pending authentication query and the current authorization state is authorizationStateWaitPremiumPurchase, authorizationStateWaitEmailAddress, authorizationStateWaitEmailCode, authorizationStateWaitCode, authorizationStateWaitRegistration, or authorizationStateWaitPassword
 func (client *Client) RequestQrCodeAuthentication(req *RequestQrCodeAuthenticationRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -355,7 +361,7 @@ func (client *Client) RequestQrCodeAuthentication(req *RequestQrCodeAuthenticati
 	return UnmarshalOk(result.Data)
 }
 
-// Returns parameters for authentication using a passkey as JSON-serialized string
+// Returns parameters for authentication using a passkey as a JSON-serialized string
 func (client *Client) GetAuthenticationPasskeyParameters() (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -412,12 +418,41 @@ func (client *Client) CheckAuthenticationPasskey(req *CheckAuthenticationPasskey
 	return UnmarshalOk(result.Data)
 }
 
+type CheckAuthenticationWebTokenRequest struct {
+	// The token to check
+	Token string `json:"token"`
+	// Identifier of the datacenter of the user
+	DcId int32 `json:"dc_id"`
+}
+
+// Checks a web token to log in to the corresponding account; for official Telegram apps only. Works only when the current authorization state is authorizationStateWaitPhoneNumber or authorizationStateWaitOtherDeviceConfirmation
+func (client *Client) CheckAuthenticationWebToken(req *CheckAuthenticationWebTokenRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "checkAuthenticationWebToken",
+		},
+		Data: map[string]interface{}{
+			"token": req.Token,
+			"dc_id": req.DcId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type RegisterUserRequest struct {
 	// The first name of the user; 1-64 characters
 	FirstName string `json:"first_name"`
 	// The last name of the user; 0-64 characters
 	LastName string `json:"last_name"`
-	// Pass true to disable notification about the current user joining Telegram for other users that added them to contact list
+	// Pass true to disable notification about the current user joining Telegram for other users who added them to the contact list
 	DisableNotification bool `json:"disable_notification"`
 }
 
@@ -444,7 +479,7 @@ func (client *Client) RegisterUser(req *RegisterUserRequest) (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
-// Resets the login email address. May return an error with a message "TASK_ALREADY_EXISTS" if reset is still pending. Works only when the current authorization state is authorizationStateWaitEmailCode and authorization_state.can_reset_email_address == true
+// Resets the login email address. May return an error with a message "TASK_ALREADY_EXISTS" if the reset is still pending. Works only when the current authorization state is authorizationStateWaitEmailCode and authorization_state.email_address_reset_state != null
 func (client *Client) ResetAuthenticationEmailAddress() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -567,11 +602,11 @@ func (client *Client) RecoverAuthenticationPassword(req *RecoverAuthenticationPa
 }
 
 type SendAuthenticationFirebaseSmsRequest struct {
-	// Play Integrity API or SafetyNet Attestation API token for the Android application, or secret from push notification for the iOS application
+	// Play Integrity API or SafetyNet Attestation API token for the Android application, or secret from a push notification for the iOS application
 	Token string `json:"token"`
 }
 
-// Sends Firebase Authentication SMS to the phone number of the user. Works only when the current authorization state is authorizationStateWaitCode and the server returned code of the type authenticationCodeTypeFirebaseAndroid or authenticationCodeTypeFirebaseIos
+// Sends a Firebase Authentication SMS to the phone number of the user. Works only when the current authorization state is authorizationStateWaitCode and the server returned a code of the type authenticationCodeTypeFirebaseAndroid or authenticationCodeTypeFirebaseIos
 func (client *Client) SendAuthenticationFirebaseSms(req *SendAuthenticationFirebaseSmsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -597,7 +632,7 @@ type ReportAuthenticationCodeMissingRequest struct {
 	MobileNetworkCode string `json:"mobile_network_code"`
 }
 
-// Reports that authentication code wasn't delivered via SMS; for official mobile applications only. Works only when the current authorization state is authorizationStateWaitCode
+// Reports that the authentication code wasn't delivered via SMS; for official mobile applications only. Works only when the current authorization state is authorizationStateWaitCode
 func (client *Client) ReportAuthenticationCodeMissing(req *ReportAuthenticationCodeMissingRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -623,7 +658,7 @@ type CheckAuthenticationBotTokenRequest struct {
 	Token string `json:"token"`
 }
 
-// Checks the authentication token of a bot; to log in as a bot. Works only when the current authorization state is authorizationStateWaitPhoneNumber. Can be used instead of setAuthenticationPhoneNumber and checkAuthenticationCode to log in
+// Checks the authentication token of a bot to log in as a bot. Works only when the current authorization state is authorizationStateWaitPhoneNumber. Can be used instead of setAuthenticationPhoneNumber and checkAuthenticationCode to log in
 func (client *Client) CheckAuthenticationBotToken(req *CheckAuthenticationBotTokenRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -682,7 +717,7 @@ func (client *Client) Close() (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
-// Closes the TDLib instance, destroying all local data without a proper logout. The current user session will remain in the list of all active sessions. All local data will be destroyed. After the destruction completes updateAuthorizationState with authorizationStateClosed will be sent. Can be called before authorization
+// Closes the TDLib instance, destroying all local data without a proper logout. The current user session will remain in the list of all active sessions. All local data will be destroyed. After the destruction completes, updateAuthorizationState with authorizationStateClosed will be sent. Can be called before authorization
 func (client *Client) Destroy() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -706,7 +741,7 @@ type ConfirmQrCodeAuthenticationRequest struct {
 	Link string `json:"link"`
 }
 
-// Confirms QR code authentication on another device. Returns created session on success
+// Confirms QR code authentication on another device. Returns the created session on success
 func (client *Client) ConfirmQrCodeAuthentication(req *ConfirmQrCodeAuthenticationRequest) (*Session, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -727,7 +762,7 @@ func (client *Client) ConfirmQrCodeAuthentication(req *ConfirmQrCodeAuthenticati
 	return UnmarshalSession(result.Data)
 }
 
-// Returns all updates needed to restore current TDLib state, i.e. all actual updateAuthorizationState/updateUser/updateNewChat and others. This is especially useful if TDLib is run in a separate process. Can be called before initialization
+// Returns all updates needed to restore the current TDLib state, i.e., all actual updateAuthorizationState/updateUser/updateNewChat and others. This is especially useful if TDLib is run in a separate process. Can be called before initialization
 func (client *Client) GetCurrentState() (*Updates, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -751,7 +786,7 @@ type SetDatabaseEncryptionKeyRequest struct {
 	NewEncryptionKey []byte `json:"new_encryption_key"`
 }
 
-// Changes the database encryption key. Usually the encryption key is never changed and is stored in some OS keychain
+// Changes the database encryption key. Usually, the encryption key is never changed and is stored in some OS keychain
 func (client *Client) SetDatabaseEncryptionKey(req *SetDatabaseEncryptionKeyRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -798,7 +833,7 @@ type SetPasswordRequest struct {
 	NewPassword string `json:"new_password"`
 	// New password hint; may be empty
 	NewHint string `json:"new_hint"`
-	// Pass true to change also the recovery email address
+	// Pass true to also change the recovery email address
 	SetRecoveryEmailAddress bool `json:"set_recovery_email_address"`
 	// New recovery email address; may be empty
 	NewRecoveryEmailAddress string `json:"new_recovery_email_address"`
@@ -829,7 +864,7 @@ func (client *Client) SetPassword(req *SetPasswordRequest) (*PasswordState, erro
 	return UnmarshalPasswordState(result.Data)
 }
 
-// Checks whether the current user is required to set login email address
+// Checks whether the current user is required to set a login email address
 func (client *Client) IsLoginEmailAddressRequired() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -853,7 +888,7 @@ type SetLoginEmailAddressRequest struct {
 	NewLoginEmailAddress string `json:"new_login_email_address"`
 }
 
-// Changes the login email address of the user. The email address can be changed only if the current user already has login email and passwordState.login_email_address_pattern is non-empty, or the user received suggestedActionSetLoginEmailAddress and isLoginEmailAddressRequired succeeds. The change will not be applied until the new login email address is confirmed with checkLoginEmailAddressCode. To use Apple ID/Google ID instead of an email address, call checkLoginEmailAddressCode directly
+// Changes the login email address of the user. The email address can be changed only if the current user already has a login email and passwordState.login_email_address_pattern is non-empty, or the user received suggestedActionSetLoginEmailAddress and isLoginEmailAddressRequired succeeds. The change will not be applied until the new login email address is confirmed with checkLoginEmailAddressCode. To use Apple ID/Google ID instead of an email address, call checkLoginEmailAddressCode directly
 func (client *Client) SetLoginEmailAddress(req *SetLoginEmailAddressRequest) (*EmailAddressAuthenticationCodeInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1115,7 +1150,7 @@ func (client *Client) RecoverPassword(req *RecoverPasswordRequest) (*PasswordSta
 	return UnmarshalPasswordState(result.Data)
 }
 
-// Removes 2-step verification password without previous password and access to recovery email address. The password can't be reset immediately and the request needs to be repeated after the specified time
+// Removes the 2-step verification password without the previous password and access to the recovery email address. The password can't be reset immediately and the request needs to be repeated after the specified time
 func (client *Client) ResetPassword() (ResetPasswordResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1146,7 +1181,7 @@ func (client *Client) ResetPassword() (ResetPasswordResult, error) {
 	}
 }
 
-// Cancels reset of 2-step verification password. The method can be called if passwordState.pending_reset_date > 0
+// Cancels the reset of the 2-step verification password. The method can be called if passwordState.pending_reset_date > 0
 func (client *Client) CancelPasswordReset() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1172,7 +1207,7 @@ type CreateTemporaryPasswordRequest struct {
 	ValidFor int32 `json:"valid_for"`
 }
 
-// Creates a new temporary password for processing payments
+// Creates a new temporary password
 func (client *Client) CreateTemporaryPassword(req *CreateTemporaryPasswordRequest) (*TemporaryPasswordState, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1476,7 +1511,7 @@ type GetMessageLocallyRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns information about a message, if it is available without sending network request. Returns a 404 error if message isn't available locally. This is an offline method
+// Returns information about a message if it is available without sending a network request. Returns a 404 error if the message isn't available locally. This is an offline method
 func (client *Client) GetMessageLocally(req *GetMessageLocallyRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1505,7 +1540,7 @@ type GetRepliedMessageRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns information about a non-bundled message that is replied by a given message. Also, returns the pinned message for messagePinMessage, the game message for messageGameScore, the invoice message for messagePaymentSuccessful, the message with a previously set same background for messageChatSetBackground, the giveaway message for messageGiveawayCompleted, the checklist message for messageChecklistTasksDone, messageChecklistTasksAdded, the message with suggested post information for messageSuggestedPostApprovalFailed, messageSuggestedPostApproved, messageSuggestedPostDeclined, messageSuggestedPostPaid, messageSuggestedPostRefunded, the message with the regular gift that was upgraded for messageUpgradedGift with origin of the type upgradedGiftOriginUpgrade, the message with gift purchase offer for messageUpgradedGiftPurchaseOfferRejected, the message with the request to disable content protection for messageChatHasProtectedContentToggled, the message with the poll for messagePollOptionAdded and messagePollOptionDeleted, and the topic creation message for topic messages without non-bundled replied message. Returns a 404 error if the message doesn't exist
+// Returns information about a non-bundled message that is replied to by a given message. Also returns the pinned message for messagePinMessage, the game message for messageGameScore, the invoice message for messagePaymentSuccessful, the message with a previously set same background for messageChatSetBackground, the giveaway message for messageGiveawayCompleted, the checklist message for messageChecklistTasksDone and messageChecklistTasksAdded, the message with suggested post information for messageSuggestedPostApprovalFailed, messageSuggestedPostApproved, messageSuggestedPostDeclined, messageSuggestedPostPaid, and messageSuggestedPostRefunded, the message with the regular gift that was upgraded for messageUpgradedGift with origin of the type upgradedGiftOriginUpgrade, the message with the gift purchase offer for messageUpgradedGiftPurchaseOfferRejected and messageUpgradedGiftOnChainPurchaseOffer, the message with the request to disable content protection for messageChatHasProtectedContentToggled, the message with the poll for messagePollOptionAdded and messagePollOptionDeleted, and the topic creation message for topic messages without a non-bundled replied-to message. Returns a 404 error if the message doesn't exist
 func (client *Client) GetRepliedMessage(req *GetRepliedMessageRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1532,7 +1567,7 @@ type GetChatPinnedMessageRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns information about a newest pinned message in the chat. Returns a 404 error if the message doesn't exist
+// Returns information about the newest pinned message in the chat. Returns a 404 error if the message doesn't exist
 func (client *Client) GetChatPinnedMessage(req *GetChatPinnedMessageRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1592,7 +1627,7 @@ type GetMessagesRequest struct {
 	MessageIds []int64 `json:"message_ids"`
 }
 
-// Returns information about messages. If a message is not found, returns null on the corresponding position of the result
+// Returns information about messages. If a message is not found, returns null at the corresponding position of the result
 func (client *Client) GetMessages(req *GetMessagesRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1612,6 +1647,35 @@ func (client *Client) GetMessages(req *GetMessagesRequest) (*Messages, error) {
 	}
 
 	return UnmarshalMessages(result.Data)
+}
+
+type GetFullRichMessageRequest struct {
+	// Identifier of the chat the message belongs to
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+}
+
+// Returns the full version of a rich message
+func (client *Client) GetFullRichMessage(req *GetFullRichMessageRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getFullRichMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
 }
 
 type GetMessagePropertiesRequest struct {
@@ -1648,7 +1712,7 @@ type GetPollOptionPropertiesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the message
 	MessageId int64 `json:"message_id"`
-	// Unique identifier of the answer option, which properties will be returned
+	// Unique identifier of the answer option whose properties will be returned
 	PollOptionId string `json:"poll_option_id"`
 }
 
@@ -1711,7 +1775,7 @@ type GetMessageReadDateRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns read date of a recent outgoing message in a private chat. The method can be called if messageProperties.can_get_read_date == true
+// Returns the read date of a recent outgoing message in a private chat. The method can be called if messageProperties.can_get_read_date == true
 func (client *Client) GetMessageReadDate(req *GetMessageReadDateRequest) (MessageReadDate, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1758,7 +1822,7 @@ type GetMessageViewersRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns viewers of a recent outgoing message in a basic group or a supergroup chat. For video notes and voice notes only users, opened content of the message, are returned. The method can be called if messageProperties.can_get_viewers == true
+// Returns viewers of a recent outgoing message in a basic group or a supergroup chat. For video notes and voice notes, only users who opened the content of the message are returned. The method can be called if messageProperties.can_get_viewers == true
 func (client *Client) GetMessageViewers(req *GetMessageViewersRequest) (*MessageViewers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1787,7 +1851,7 @@ type GetMessageAuthorRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns information about actual author of a message sent on behalf of a channel. The method can be called if messageProperties.can_get_author == true
+// Returns information about the actual author of a message sent on behalf of a channel. The method can be called if messageProperties.can_get_author == true
 func (client *Client) GetMessageAuthor(req *GetMessageAuthorRequest) (*User, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1842,7 +1906,7 @@ type GetRemoteFileRequest struct {
 	FileType FileType `json:"file_type"`
 }
 
-// Returns information about a file by its remote identifier. This is an offline method. Can be used to register a URL as a file for further uploading, or sending as a message. Even the request succeeds, the file can be used only if it is still accessible to the user. For example, if the file is from a message, then the message must be not deleted and accessible to the user. If the file database is disabled, then the corresponding object with the file must be preloaded by the application
+// Returns information about a file by its remote identifier. This is an offline method. Can be used to register a URL as a file for further uploading or sending as a message. Even if the request succeeds, the file can be used only if it is still accessible to the user. For example, if the file is from a message, then the message must not be deleted and must be accessible to the user. If the file database is disabled, then the corresponding object with the file must be preloaded by the application
 func (client *Client) GetRemoteFile(req *GetRemoteFileRequest) (*File, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1871,7 +1935,7 @@ type LoadChatsRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Loads more chats from a chat list. The loaded chats and their positions in the chat list will be sent through updates. Chats are sorted by the pair (chat.position.order, chat.id) in descending order. Returns a 404 error if all chats have been loaded
+// Loads more chats from a chat list. The loaded chats and their positions in the chat list will be sent through updates. Chats are sorted by the pair (chatPosition.order, chat.id) in descending order. Returns a 404 error if all chats have been loaded
 func (client *Client) LoadChats(req *LoadChatsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1927,7 +1991,7 @@ type SearchPublicChatRequest struct {
 	Username string `json:"username"`
 }
 
-// Searches a public chat by its username. Currently, only private chats, supergroups and channels can be public. Returns the chat if found; otherwise, an error is returned
+// Searches for a public chat by its username. Currently, only private chats, supergroups, and channels can be public. Returns the chat if found; otherwise, an error is returned
 func (client *Client) SearchPublicChat(req *SearchPublicChatRequest) (*Chat, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -1951,16 +2015,19 @@ func (client *Client) SearchPublicChat(req *SearchPublicChatRequest) (*Chat, err
 type SearchPublicChatsRequest struct {
 	// Query to search for
 	Query string `json:"query"`
+	// Additional filter for the type of the chats to be returned; pass null to search for chats of all types
+	TypeFilter SearchChatTypeFilter `json:"type_filter"`
 }
 
-// Searches public chats by looking for specified query in their username and title. Currently, only private chats, supergroups and channels can be public. Returns a meaningful number of results. Excludes private chats with contacts and chats from the chat list from the results
+// Searches for public chats by looking for the specified query in their username and title. Currently, only private chats, supergroups, and channels can be public. Returns a meaningful number of results. Excludes private chats with contacts and chats from the chat list from the results
 func (client *Client) SearchPublicChats(req *SearchPublicChatsRequest) (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "searchPublicChats",
 		},
 		Data: map[string]interface{}{
-			"query": req.Query,
+			"query":       req.Query,
+			"type_filter": req.TypeFilter,
 		},
 	})
 	if err != nil {
@@ -1977,6 +2044,8 @@ func (client *Client) SearchPublicChats(req *SearchPublicChatsRequest) (*Chats, 
 type SearchChatsRequest struct {
 	// Query to search for. If the query is empty, returns up to 50 recently found chats
 	Query string `json:"query"`
+	// Additional filter for the type of the chats to be returned; pass null to search for chats of all types
+	TypeFilter SearchChatTypeFilter `json:"type_filter"`
 	// The maximum number of chats to be returned
 	Limit int32 `json:"limit"`
 }
@@ -1988,8 +2057,9 @@ func (client *Client) SearchChats(req *SearchChatsRequest) (*Chats, error) {
 			Type: "searchChats",
 		},
 		Data: map[string]interface{}{
-			"query": req.Query,
-			"limit": req.Limit,
+			"query":       req.Query,
+			"type_filter": req.TypeFilter,
+			"limit":       req.Limit,
 		},
 	})
 	if err != nil {
@@ -2006,19 +2076,22 @@ func (client *Client) SearchChats(req *SearchChatsRequest) (*Chats, error) {
 type SearchChatsOnServerRequest struct {
 	// Query to search for
 	Query string `json:"query"`
+	// Additional filter for the type of the chats to be returned; pass null to search for chats of all types
+	TypeFilter SearchChatTypeFilter `json:"type_filter"`
 	// The maximum number of chats to be returned
 	Limit int32 `json:"limit"`
 }
 
-// Searches for the specified query in the title and username of already known chats via request to the server. Returns chats in the order seen in the main chat list
+// Searches for the specified query in the title and username of already known chats via a request to the server. Returns chats in the order seen in the main chat list
 func (client *Client) SearchChatsOnServer(req *SearchChatsOnServerRequest) (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "searchChatsOnServer",
 		},
 		Data: map[string]interface{}{
-			"query": req.Query,
-			"limit": req.Limit,
+			"query":       req.Query,
+			"type_filter": req.TypeFilter,
+			"limit":       req.Limit,
 		},
 	})
 	if err != nil {
@@ -2084,7 +2157,7 @@ type GetChatSimilarChatCountRequest struct {
 	ReturnLocal bool `json:"return_local"`
 }
 
-// Returns approximate number of chats similar to the given chat
+// Returns the approximate number of chats similar to the given chat
 func (client *Client) GetChatSimilarChatCount(req *GetChatSimilarChatCountRequest) (*Count, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2107,13 +2180,13 @@ func (client *Client) GetChatSimilarChatCount(req *GetChatSimilarChatCountReques
 }
 
 type OpenChatSimilarChatRequest struct {
-	// Identifier of the original chat, which similar chats were requested
+	// Identifier of the original chat for which similar chats were requested
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the opened chat
 	OpenedChatId int64 `json:"opened_chat_id"`
 }
 
-// Informs TDLib that a chat was opened from the list of similar chats. The method is independent of openChat and closeChat methods
+// Informs TDLib that a chat was opened from the list of similar chats. The method is independent of the openChat and closeChat methods
 func (client *Client) OpenChatSimilarChat(req *OpenChatSimilarChatRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2168,7 +2241,7 @@ type GetBotSimilarBotCountRequest struct {
 	ReturnLocal bool `json:"return_local"`
 }
 
-// Returns approximate number of bots similar to the given bot
+// Returns the approximate number of bots similar to the given bot
 func (client *Client) GetBotSimilarBotCount(req *GetBotSimilarBotCountRequest) (*Count, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2191,7 +2264,7 @@ func (client *Client) GetBotSimilarBotCount(req *GetBotSimilarBotCountRequest) (
 }
 
 type OpenBotSimilarBotRequest struct {
-	// Identifier of the original bot, which similar bots were requested
+	// Identifier of the original bot for which similar bots were requested
 	BotUserId int64 `json:"bot_user_id"`
 	// Identifier of the opened bot
 	OpenedBotUserId int64 `json:"opened_bot_user_id"`
@@ -2280,6 +2353,8 @@ func (client *Client) RemoveTopChat(req *RemoveTopChatRequest) (*Ok, error) {
 type SearchRecentlyFoundChatsRequest struct {
 	// Query to search for
 	Query string `json:"query"`
+	// Additional filter for the type of the chats to be returned; pass null to search for chats of all types
+	TypeFilter SearchChatTypeFilter `json:"type_filter"`
 	// The maximum number of chats to be returned
 	Limit int32 `json:"limit"`
 }
@@ -2291,8 +2366,9 @@ func (client *Client) SearchRecentlyFoundChats(req *SearchRecentlyFoundChatsRequ
 			Type: "searchRecentlyFoundChats",
 		},
 		Data: map[string]interface{}{
-			"query": req.Query,
-			"limit": req.Limit,
+			"query":       req.Query,
+			"type_filter": req.TypeFilter,
+			"limit":       req.Limit,
 		},
 	})
 	if err != nil {
@@ -2404,7 +2480,7 @@ func (client *Client) GetRecentlyOpenedChats(req *GetRecentlyOpenedChatsRequest)
 }
 
 type CheckChatUsernameRequest struct {
-	// Chat identifier; must be identifier of a supergroup chat, or a channel chat, or a private chat with self, or 0 if the chat is being created
+	// Chat identifier; must be an identifier of a supergroup chat, or a channel chat, or a private chat with self, or 0 if the chat is being created
 	ChatId int64 `json:"chat_id"`
 	// Username to be checked
 	Username string `json:"username"`
@@ -2480,7 +2556,7 @@ func (client *Client) GetCreatedPublicChats(req *GetCreatedPublicChatsRequest) (
 }
 
 type CheckCreatedPublicChatsLimitRequest struct {
-	// Type of the public chats, for which to check the limit
+	// Type of the public chats for which to check the limit
 	Type PublicChatType `json:"type"`
 }
 
@@ -2505,7 +2581,7 @@ func (client *Client) CheckCreatedPublicChatsLimit(req *CheckCreatedPublicChatsL
 	return UnmarshalOk(result.Data)
 }
 
-// Returns a list of basic group and supergroup chats, which can be used as a discussion group for a channel. Returned basic group chats must be first upgraded to supergroups before they can be set as a discussion group. To set a returned supergroup as a discussion group, access to its old messages must be enabled using toggleSupergroupIsAllHistoryAvailable first
+// Returns a list of basic group and supergroup chats that can be used as a discussion group for a channel. Returned basic group chats must first be upgraded to supergroups before they can be set as a discussion group. To set a returned supergroup as a discussion group, access to its old messages must be enabled using toggleSupergroupIsAllHistoryAvailable first
 func (client *Client) GetSuitableDiscussionChats() (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2524,7 +2600,7 @@ func (client *Client) GetSuitableDiscussionChats() (*Chats, error) {
 	return UnmarshalChats(result.Data)
 }
 
-// Returns a list of recently inactive supergroups and channels. Can be used when user reaches limit on the number of joined supergroups and channels and receives the error "CHANNELS_TOO_MUCH". Also, the limit can be increased with Telegram Premium
+// Returns a list of recently inactive supergroups and channels. Can be used when the user reaches the limit on the number of joined supergroups and channels and receives the error "CHANNELS_TOO_MUCH". Also, the limit can be increased with Telegram Premium
 func (client *Client) GetInactiveSupergroupChats() (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2543,11 +2619,30 @@ func (client *Client) GetInactiveSupergroupChats() (*Chats, error) {
 	return UnmarshalChats(result.Data)
 }
 
-// Returns a list of channel chats, which can be used as a personal chat
+// Returns a list of channel chats that can be used as a personal chat
 func (client *Client) GetSuitablePersonalChats() (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getSuitablePersonalChats",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalChats(result.Data)
+}
+
+// Returns a list of supergroup and channel chats owned by the current user that can be added to a community
+func (client *Client) GetSuitableCommunityChats() (*Chats, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getSuitableCommunityChats",
 		},
 		Data: map[string]interface{}{},
 	})
@@ -2623,7 +2718,7 @@ func (client *Client) GetDirectMessagesChatTopic(req *GetDirectMessagesChatTopic
 type GetDirectMessagesChatTopicHistoryRequest struct {
 	// Chat identifier of the channel direct messages chat
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the topic which messages will be fetched
+	// Identifier of the topic whose messages will be fetched
 	TopicId int64 `json:"topic_id"`
 	// Identifier of the message starting from which messages must be fetched; use 0 to get results from the last message
 	FromMessageId int64 `json:"from_message_id"`
@@ -2633,7 +2728,7 @@ type GetDirectMessagesChatTopicHistoryRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns messages in the topic in a channel direct messages chat administered by the current user. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id)
+// Returns messages in the topic in a channel direct messages chat administered by the current user. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id)
 func (client *Client) GetDirectMessagesChatTopicHistory(req *GetDirectMessagesChatTopicHistoryRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2661,7 +2756,7 @@ func (client *Client) GetDirectMessagesChatTopicHistory(req *GetDirectMessagesCh
 type GetDirectMessagesChatTopicMessageByDateRequest struct {
 	// Chat identifier of the channel direct messages chat
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the topic which messages will be fetched
+	// Identifier of the topic whose messages will be fetched
 	TopicId int64 `json:"topic_id"`
 	// Point in time (Unix timestamp) relative to which to search for messages
 	Date int32 `json:"date"`
@@ -2693,7 +2788,7 @@ func (client *Client) GetDirectMessagesChatTopicMessageByDate(req *GetDirectMess
 type DeleteDirectMessagesChatTopicHistoryRequest struct {
 	// Chat identifier of the channel direct messages chat
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the topic which messages will be deleted
+	// Identifier of the topic whose messages will be deleted
 	TopicId int64 `json:"topic_id"`
 }
 
@@ -2722,7 +2817,7 @@ func (client *Client) DeleteDirectMessagesChatTopicHistory(req *DeleteDirectMess
 type DeleteDirectMessagesChatTopicMessagesByDateRequest struct {
 	// Chat identifier of the channel direct messages chat
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the topic which messages will be deleted
+	// Identifier of the topic whose messages will be deleted
 	TopicId int64 `json:"topic_id"`
 	// The minimum date of the messages to delete
 	MinDate int32 `json:"min_date"`
@@ -2884,7 +2979,7 @@ type ToggleDirectMessagesChatTopicCanSendUnpaidMessagesRequest struct {
 	RefundPayments bool `json:"refund_payments"`
 }
 
-// Allows to send unpaid messages to the given topic of the channel direct messages chat administered by the current user
+// Allows sending unpaid messages to the given topic of the channel direct messages chat administered by the current user
 func (client *Client) ToggleDirectMessagesChatTopicCanSendUnpaidMessages(req *ToggleDirectMessagesChatTopicCanSendUnpaidMessagesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2935,7 +3030,7 @@ func (client *Client) LoadSavedMessagesTopics(req *LoadSavedMessagesTopicsReques
 }
 
 type GetSavedMessagesTopicHistoryRequest struct {
-	// Identifier of Saved Messages topic which messages will be fetched
+	// Identifier of the Saved Messages topic whose messages will be fetched
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 	// Identifier of the message starting from which messages must be fetched; use 0 to get results from the last message
 	FromMessageId int64 `json:"from_message_id"`
@@ -2945,7 +3040,7 @@ type GetSavedMessagesTopicHistoryRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns messages in a Saved Messages topic. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id)
+// Returns messages in a Saved Messages topic. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id)
 func (client *Client) GetSavedMessagesTopicHistory(req *GetSavedMessagesTopicHistoryRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -2970,7 +3065,7 @@ func (client *Client) GetSavedMessagesTopicHistory(req *GetSavedMessagesTopicHis
 }
 
 type GetSavedMessagesTopicMessageByDateRequest struct {
-	// Identifier of Saved Messages topic which message will be returned
+	// Identifier of the Saved Messages topic whose message will be returned
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 	// Point in time (Unix timestamp) relative to which to search for messages
 	Date int32 `json:"date"`
@@ -2999,7 +3094,7 @@ func (client *Client) GetSavedMessagesTopicMessageByDate(req *GetSavedMessagesTo
 }
 
 type DeleteSavedMessagesTopicHistoryRequest struct {
-	// Identifier of Saved Messages topic which messages will be deleted
+	// Identifier of the Saved Messages topic whose messages will be deleted
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 }
 
@@ -3025,7 +3120,7 @@ func (client *Client) DeleteSavedMessagesTopicHistory(req *DeleteSavedMessagesTo
 }
 
 type DeleteSavedMessagesTopicMessagesByDateRequest struct {
-	// Identifier of Saved Messages topic which messages will be deleted
+	// Identifier of the Saved Messages topic whose messages will be deleted
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 	// The minimum date of the messages to delete
 	MinDate int32 `json:"min_date"`
@@ -3057,7 +3152,7 @@ func (client *Client) DeleteSavedMessagesTopicMessagesByDate(req *DeleteSavedMes
 }
 
 type ToggleSavedMessagesTopicIsPinnedRequest struct {
-	// Identifier of Saved Messages topic to pin or unpin
+	// Identifier of the Saved Messages topic to pin or unpin
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 	// Pass true to pin the topic; pass false to unpin it
 	IsPinned bool `json:"is_pinned"`
@@ -3098,6 +3193,562 @@ func (client *Client) SetPinnedSavedMessagesTopics(req *SetPinnedSavedMessagesTo
 		},
 		Data: map[string]interface{}{
 			"saved_messages_topic_ids": req.SavedMessagesTopicIds,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetCommunityFullInfoRequest struct {
+	// Community identifier
+	CommunityId int64 `json:"community_id"`
+}
+
+// Returns full information about a community
+func (client *Client) GetCommunityFullInfo(req *GetCommunityFullInfoRequest) (*CommunityFullInfo, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCommunityFullInfo",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityFullInfo(result.Data)
+}
+
+// Returns the list of communities joined by the current user
+func (client *Client) GetJoinedCommunities() (*Communities, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getJoinedCommunities",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunities(result.Data)
+}
+
+type CreateCommunityRequest struct {
+	// Name of the new community
+	Name string `json:"name"`
+	// Identifier of the chat in the community; only chats with owned bots and owned basic group, supergroup, and channel chats are allowed; basic group chats will be automatically upgraded to supergroup chats
+	ChatId int64 `json:"chat_id"`
+	// Pass true if the chat will be visible only to administrators of the community
+	IsChatHidden bool `json:"is_chat_hidden"`
+}
+
+// Creates a new community for the given chat. Returns the identifier of the created community
+func (client *Client) CreateCommunity(req *CreateCommunityRequest) (*CommunityId, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createCommunity",
+		},
+		Data: map[string]interface{}{
+			"name":           req.Name,
+			"chat_id":        req.ChatId,
+			"is_chat_hidden": req.IsChatHidden,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityId(result.Data)
+}
+
+type SetCommunityNameRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// New name of the community
+	Name string `json:"name"`
+}
+
+// Changes the name of the given community; requires can_change_info administrator right in the community
+func (client *Client) SetCommunityName(req *SetCommunityNameRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setCommunityName",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"name":         req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetCommunityPhotoRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// New community photo; pass null to delete the community photo
+	Photo InputChatPhoto `json:"photo"`
+}
+
+// Changes the photo of a community; requires can_change_info administrator right in the community
+func (client *Client) SetCommunityPhoto(req *SetCommunityPhotoRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setCommunityPhoto",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"photo":        req.Photo,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetCommunityPermissionsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// New permissions of the community
+	Permissions *CommunityPermissions `json:"permissions"`
+}
+
+// Changes permissions of regular members in the given community; requires can_ban_members administrator right in the community
+func (client *Client) SetCommunityPermissions(req *SetCommunityPermissionsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setCommunityPermissions",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"permissions":  req.Permissions,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetCommunityNotificationSettingsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// New notification settings for the community
+	NotificationSettings *ChatNotificationSettings `json:"notification_settings"`
+}
+
+// Changes notification settings of a community
+func (client *Client) SetCommunityNotificationSettings(req *SetCommunityNotificationSettingsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setCommunityNotificationSettings",
+		},
+		Data: map[string]interface{}{
+			"community_id":          req.CommunityId,
+			"notification_settings": req.NotificationSettings,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type AddCommunityChatRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the chat to add; only chats with owned bots and owned basic group, supergroup, and channel chats are allowed; basic group chats will be automatically upgraded to supergroup chats. A community can have up to getOption("community_chat_count_max") supergroup and channel chats and up to getOption("community_bot_count_max") chats with bots; otherwise, the method fails with the error "COMMUNITY_PEERS_TOO_MUCH"
+	ChatId int64 `json:"chat_id"`
+	// Pass true if the chat will be visible only to administrators of the community
+	IsHidden bool `json:"is_hidden"`
+}
+
+// Adds a chat to a community. If the current user isn't allowed to change the list of chats in the community, then a request to add the chat is sent to administrators of the community instead and the method fails with the error "COMMUNITY_REQUEST_CREATED"
+func (client *Client) AddCommunityChat(req *AddCommunityChatRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "addCommunityChat",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"chat_id":      req.ChatId,
+			"is_hidden":    req.IsHidden,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type RemoveCommunityChatRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the chat to remove
+	ChatId int64 `json:"chat_id"`
+}
+
+// Removes a chat from a community. Members of the chat who aren't members of other chats in the community will be removed from the community. Requires owner privileges in the supergroup or channel chat, or ownership of the bot for chats with bots, or can_edit_chat_list administrator right in the community
+func (client *Client) RemoveCommunityChat(req *RemoveCommunityChatRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "removeCommunityChat",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"chat_id":      req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetCommunityAddChatRequestsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
+	Offset string `json:"offset"`
+	// The maximum number of requests to return
+	Limit int32 `json:"limit"`
+}
+
+// Returns pending requests to add chats to a community. Administrators of the community with can_edit_chat_list administrator right receive all requests; other users receive only requests sent by them
+func (client *Client) GetCommunityAddChatRequests(req *GetCommunityAddChatRequestsRequest) (*CommunityAddChatRequests, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCommunityAddChatRequests",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"offset":       req.Offset,
+			"limit":        req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityAddChatRequests(result.Data)
+}
+
+type ProcessCommunityAddChatRequestRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the chat from the request
+	ChatId int64 `json:"chat_id"`
+	// Pass true to approve the request and add the chat to the community; pass false to decline it. If the community already has the maximum number of chats, then approval fails with the error "COMMUNITY_PEERS_TOO_MUCH"
+	Approve bool `json:"approve"`
+}
+
+// Handles a pending request to add a chat to a community; requires can_edit_chat_list administrator right in the community
+func (client *Client) ProcessCommunityAddChatRequest(req *ProcessCommunityAddChatRequestRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "processCommunityAddChatRequest",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"chat_id":      req.ChatId,
+			"approve":      req.Approve,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ProcessCommunityAddChatRequestsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Pass true to approve all requests and add the chats to the community; pass false to decline them
+	Approve bool `json:"approve"`
+}
+
+// Handles all pending requests to add chats to a community; requires can_edit_chat_list administrator right in the community
+func (client *Client) ProcessCommunityAddChatRequests(req *ProcessCommunityAddChatRequestsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "processCommunityAddChatRequests",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"approve":      req.Approve,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ToggleCommunityAreChatsCollapsedRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Pass true to collapse all chats of the community into one entry in the chat list
+	AreChatsCollapsed bool `json:"are_chats_collapsed"`
+}
+
+// Changes whether all chats of a community are collapsed into one entry in the chat list. If the chats are expanded, then the community is removed from all chat folders
+func (client *Client) ToggleCommunityAreChatsCollapsed(req *ToggleCommunityAreChatsCollapsedRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "toggleCommunityAreChatsCollapsed",
+		},
+		Data: map[string]interface{}{
+			"community_id":        req.CommunityId,
+			"are_chats_collapsed": req.AreChatsCollapsed,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ToggleCommunityMemberIsBannedRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the member to ban or unban
+	MemberId MessageSender `json:"member_id"`
+	// Pass true to ban the member; pass false to unban the member
+	IsBanned bool `json:"is_banned"`
+}
+
+// Bans or unbans a member of a community; requires can_ban_members administrator right in the community. A banned member is banned in all chats of the community. Administrators of the community can be banned only by the owner of the community and administrators who can edit administrator rights of the member. If an owner of a chat in the community is banned, then the chat is removed from the community; in this case, can_edit_chat_list administrator right is also required
+func (client *Client) ToggleCommunityMemberIsBanned(req *ToggleCommunityMemberIsBannedRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "toggleCommunityMemberIsBanned",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"member_id":    req.MemberId,
+			"is_banned":    req.IsBanned,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetCommunityMemberAdministratorRightsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+	// New administrator rights of the user; pass null or rights with all fields set to false to demote the user
+	Rights *CommunityAdministratorRights `json:"rights"`
+}
+
+// Changes administrator rights of a user in a community; requires can_promote_members administrator right in the community
+func (client *Client) SetCommunityMemberAdministratorRights(req *SetCommunityMemberAdministratorRightsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setCommunityMemberAdministratorRights",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"user_id":      req.UserId,
+			"rights":       req.Rights,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetCommunityMemberChatsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Identifier of the member
+	MemberId MessageSender `json:"member_id"`
+}
+
+// Returns chats in a community that were joined by a member of the community; requires can_ban_members administrator right in the community. Can be used to show chats that will be affected by the member ban
+func (client *Client) GetCommunityMemberChats(req *GetCommunityMemberChatsRequest) (*CommunityMemberChats, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCommunityMemberChats",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"member_id":    req.MemberId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityMemberChats(result.Data)
+}
+
+type GetCommunityAdministratorsRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+}
+
+// Returns the list of administrators of a community; requires administrator privileges in the community
+func (client *Client) GetCommunityAdministrators(req *GetCommunityAdministratorsRequest) (*CommunityAdministrators, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCommunityAdministrators",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityAdministrators(result.Data)
+}
+
+type GetCommunityBannedMembersRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// Query to search for
+	Query string `json:"query"`
+	// Number of members to skip
+	Offset int32 `json:"offset"`
+	// The maximum number of members to be returned; up to 200
+	Limit int32 `json:"limit"`
+}
+
+// Returns members banned in a community; requires can_ban_members administrator right in the community
+func (client *Client) GetCommunityBannedMembers(req *GetCommunityBannedMembersRequest) (*CommunityBannedMembers, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCommunityBannedMembers",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
+			"query":        req.Query,
+			"offset":       req.Offset,
+			"limit":        req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCommunityBannedMembers(result.Data)
+}
+
+type DeleteCommunityRequest struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+}
+
+// Deletes a community; requires owner privileges
+func (client *Client) DeleteCommunity(req *DeleteCommunityRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteCommunity",
+		},
+		Data: map[string]interface{}{
+			"community_id": req.CommunityId,
 		},
 	})
 	if err != nil {
@@ -3156,7 +3807,7 @@ type GetChatHistoryRequest struct {
 	OnlyLocal bool `json:"only_local"`
 }
 
-// Returns messages in a chat. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id). For optimal performance, the number of returned messages is chosen by TDLib. This is an offline method if only_local is true
+// Returns messages in a chat. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id). For optimal performance, the number of returned messages is chosen by TDLib. This is an offline method if only_local is true
 func (client *Client) GetChatHistory(req *GetChatHistoryRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3181,10 +3832,447 @@ func (client *Client) GetChatHistory(req *GetChatHistoryRequest) (*Messages, err
 	return UnmarshalMessages(result.Data)
 }
 
+type GetNewsfeedRequest struct {
+	// Position of the message starting from which messages must be returned; pass null to get results from the newest message. Ignored if from_read_position is true
+	FromPosition *NewsfeedPosition `json:"from_position"`
+	// Pass true to get results starting from the position of the last read message
+	FromReadPosition bool `json:"from_read_position"`
+	// Specify 0 to get results from exactly the specified position or a negative number from -99 to -1 to get additionally -offset newer messages
+	Offset int32 `json:"offset"`
+	// The maximum number of messages to be returned; must be positive and can't be greater than 100. If the offset is negative, then the limit must be greater than or equal to -offset. For optimal performance, the number of returned messages is chosen by the server and can be smaller than the specified limit
+	Limit int32 `json:"limit"`
+}
+
+// Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from the channels chosen in newsfeedSettings, including the channels hidden from chat lists. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (client *Client) GetNewsfeed(req *GetNewsfeedRequest) (*Messages, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getNewsfeed",
+		},
+		Data: map[string]interface{}{
+			"from_position":      req.FromPosition,
+			"from_read_position": req.FromReadPosition,
+			"offset":             req.Offset,
+			"limit":              req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalMessages(result.Data)
+}
+
+type ReadNewsfeedRequest struct {
+	// Position of the last read message in the newsfeed
+	Position *NewsfeedPosition `json:"position"`
+}
+
+// Marks messages in the newsfeed as read up to the specified position
+func (client *Client) ReadNewsfeed(req *ReadNewsfeedRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "readNewsfeed",
+		},
+		Data: map[string]interface{}{
+			"position": req.Position,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetRecommendedNewsfeedRequest struct {
+	// The maximum number of messages to be returned; 1-200
+	Limit int32 `json:"limit"`
+	// Pass true if the user explicitly requested to refresh the recommendations
+	Refresh bool `json:"refresh"`
+}
+
+// Returns recommended messages from channels for the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (client *Client) GetRecommendedNewsfeed(req *GetRecommendedNewsfeedRequest) (*NewsfeedRecommendations, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getRecommendedNewsfeed",
+		},
+		Data: map[string]interface{}{
+			"limit":   req.Limit,
+			"refresh": req.Refresh,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalNewsfeedRecommendations(result.Data)
+}
+
+type SearchRecommendedNewsfeedRequest struct {
+	// Query to search for; must be non-empty
+	Query string `json:"query"`
+	// The maximum number of messages to be returned; 1-200
+	Limit int32 `json:"limit"`
+}
+
+// Returns recommended messages from channels for the newsfeed that are relevant to a query. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (client *Client) SearchRecommendedNewsfeed(req *SearchRecommendedNewsfeedRequest) (*NewsfeedRecommendations, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "searchRecommendedNewsfeed",
+		},
+		Data: map[string]interface{}{
+			"query": req.Query,
+			"limit": req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalNewsfeedRecommendations(result.Data)
+}
+
+// Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories chosen by the current user
+func (client *Client) GetNewsfeedInterestCategories() (*NewsfeedInterestCategories, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getNewsfeedInterestCategories",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalNewsfeedInterestCategories(result.Data)
+}
+
+type SetNewsfeedInterestCategoriesRequest struct {
+	// Identifiers of the chosen interest categories; replaces the previously chosen categories
+	CategoryIds []int32 `json:"category_ids"`
+}
+
+// Changes the list of interest categories chosen by the current user, which are used to recommend messages for the newsfeed
+func (client *Client) SetNewsfeedInterestCategories(req *SetNewsfeedInterestCategoriesRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedInterestCategories",
+		},
+		Data: map[string]interface{}{
+			"category_ids": req.CategoryIds,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetNewsfeedSourcesRequest struct {
+	// Pass true to exclude messages from archived channels
+	ExcludeArchivedChats bool `json:"exclude_archived_chats"`
+	// Identifiers of chat folders, messages from channels of which must be returned; pass an empty list to return messages from all joined channels
+	ChatFolderIds []int32 `json:"chat_folder_ids"`
+}
+
+// Changes the channels, messages from which are returned by getNewsfeed
+func (client *Client) SetNewsfeedSources(req *SetNewsfeedSourcesRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedSources",
+		},
+		Data: map[string]interface{}{
+			"exclude_archived_chats": req.ExcludeArchivedChats,
+			"chat_folder_ids":        req.ChatFolderIds,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetNewsfeedRecommendedTabSelectedRequest struct {
+	// Pass true if the recommended newsfeed was selected; pass false if the newsfeed returned by getNewsfeed was selected
+	IsSelected bool `json:"is_selected"`
+}
+
+// Changes the newsfeed tab selected by the user. Must be called only if the user explicitly selected the tab
+func (client *Client) SetNewsfeedRecommendedTabSelected(req *SetNewsfeedRecommendedTabSelectedRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedRecommendedTabSelected",
+		},
+		Data: map[string]interface{}{
+			"is_selected": req.IsSelected,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetNewsfeedExpandedViewRequest struct {
+	// Pass true to show messages in the expanded view
+	UseExpandedView bool `json:"use_expanded_view"`
+}
+
+// Changes whether messages in the newsfeed are shown in an expanded view with larger media
+func (client *Client) SetNewsfeedExpandedView(req *SetNewsfeedExpandedViewRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedExpandedView",
+		},
+		Data: map[string]interface{}{
+			"use_expanded_view": req.UseExpandedView,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetRecommendedNewsfeedTranslationSettingsRequest struct {
+	// Language code of the language to which messages must be translated automatically; pass an empty string to disable automatic translation
+	LanguageCode string `json:"language_code"`
+	// Language codes of languages, messages in which must not be translated automatically; replaces the previous list
+	DoNotTranslateLanguageCodes []string `json:"do_not_translate_language_codes"`
+}
+
+// Changes settings of automatic translation of messages in the recommended newsfeed
+func (client *Client) SetRecommendedNewsfeedTranslationSettings(req *SetRecommendedNewsfeedTranslationSettingsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setRecommendedNewsfeedTranslationSettings",
+		},
+		Data: map[string]interface{}{
+			"language_code":                   req.LanguageCode,
+			"do_not_translate_language_codes": req.DoNotTranslateLanguageCodes,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetNewsfeedHiddenChatsRequest struct {
+	// Query to search for in titles and usernames of the chats; pass an empty string to return all hidden chats
+	Query string `json:"query"`
+	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	Offset string `json:"offset"`
+	// The maximum number of chats to be returned; up to 100
+	Limit int32 `json:"limit"`
+}
+
+// Returns the list of channel chats hidden from the recommended newsfeed in reverse chronological order of their hiding
+func (client *Client) GetNewsfeedHiddenChats(req *GetNewsfeedHiddenChatsRequest) (*NewsfeedHiddenChats, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getNewsfeedHiddenChats",
+		},
+		Data: map[string]interface{}{
+			"query":  req.Query,
+			"offset": req.Offset,
+			"limit":  req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalNewsfeedHiddenChats(result.Data)
+}
+
+type SetNewsfeedChatIsHiddenRequest struct {
+	// Chat identifier of the channel
+	ChatId int64 `json:"chat_id"`
+	// Pass true to hide the chat; pass false to unhide the chat. Messages from an unhidden chat may not appear in the recommended newsfeed immediately. There can be up to 1000 hidden chats
+	IsHidden bool `json:"is_hidden"`
+}
+
+// Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned by getNewsfeed isn't affected
+func (client *Client) SetNewsfeedChatIsHidden(req *SetNewsfeedChatIsHiddenRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedChatIsHidden",
+		},
+		Data: map[string]interface{}{
+			"chat_id":   req.ChatId,
+			"is_hidden": req.IsHidden,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type TranslateNewsfeedMessagesRequest struct {
+	// Identifiers of the messages to translate; up to 20 messages with up to 32000 characters in total. The messages can belong to different chats
+	MessageFullIds []*MessageFullId `json:"message_full_ids"`
+	// Language code of the language to which the messages are translated. See translateText.to_language_code for the list of supported values
+	ToLanguageCode string `json:"to_language_code"`
+}
+
+// Extracts texts or captions of the given messages from channel chats and translates them to the given language. Returns translated texts in the same order; an empty text is returned for unavailable messages and messages without text. Use the method to translate messages from the recommended newsfeed
+func (client *Client) TranslateNewsfeedMessages(req *TranslateNewsfeedMessagesRequest) (*FormattedTexts, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "translateNewsfeedMessages",
+		},
+		Data: map[string]interface{}{
+			"message_full_ids": req.MessageFullIds,
+			"to_language_code": req.ToLanguageCode,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalFormattedTexts(result.Data)
+}
+
+type SetNewsfeedMessageInterestRequest struct {
+	// Identifier of the channel chat that sent the message
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+	// Pass true if the message is interesting to the user; pass false if the message isn't interesting to the user
+	IsInteresting bool `json:"is_interesting"`
+}
+
+// Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
+func (client *Client) SetNewsfeedMessageInterest(req *SetNewsfeedMessageInterestRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setNewsfeedMessageInterest",
+		},
+		Data: map[string]interface{}{
+			"chat_id":        req.ChatId,
+			"message_id":     req.MessageId,
+			"is_interesting": req.IsInteresting,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SendNewsfeedEventRequest struct {
+	// Identifier of the channel chat
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message; pass 0 for newsfeedActionOpenChat if the action isn't related to a message
+	MessageId int64 `json:"message_id"`
+	// The action
+	Action NewsfeedAction `json:"action"`
+	// Duration of the action, in milliseconds; for example, the time before returning to the app after a link was opened or the duration of media viewing; 0 if unknown
+	DurationMs int32 `json:"duration_ms"`
+	// Source of the action; pass null if unknown
+	Source MessageSource `json:"source"`
+	// The newsfeed recommendation that led to the action; pass null if the action isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation `json:"recommendation"`
+}
+
+// Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server
+func (client *Client) SendNewsfeedEvent(req *SendNewsfeedEventRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendNewsfeedEvent",
+		},
+		Data: map[string]interface{}{
+			"chat_id":        req.ChatId,
+			"message_id":     req.MessageId,
+			"action":         req.Action,
+			"duration_ms":    req.DurationMs,
+			"source":         req.Source,
+			"recommendation": req.Recommendation,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type GetMessageThreadHistoryRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Message identifier, which thread history needs to be returned
+	// Identifier of the message whose thread history needs to be returned
 	MessageId int64 `json:"message_id"`
 	// Identifier of the message starting from which history must be fetched; use 0 to get results from the last message
 	FromMessageId int64 `json:"from_message_id"`
@@ -3194,7 +4282,7 @@ type GetMessageThreadHistoryRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns messages in a message thread of a message. Can be used only if messageProperties.can_get_message_thread == true. Message thread of a channel message is in the channel's linked supergroup. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id). For optimal performance, the number of returned messages is chosen by TDLib
+// Returns messages in a message thread of a message. Can be used only if messageProperties.can_get_message_thread == true. The message thread of a channel message is in the channel's linked supergroup. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id). For optimal performance, the number of returned messages is chosen by TDLib
 func (client *Client) GetMessageThreadHistory(req *GetMessageThreadHistoryRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3228,7 +4316,7 @@ type DeleteChatHistoryRequest struct {
 	Revoke bool `json:"revoke"`
 }
 
-// Deletes all messages in the chat. Use chat.can_be_deleted_only_for_self and chat.can_be_deleted_for_all_users fields to find whether and how the method can be applied to the chat
+// Deletes all messages in the chat. Use the chat.can_be_deleted_only_for_self and chat.can_be_deleted_for_all_users fields to find whether and how the method can be applied to the chat
 func (client *Client) DeleteChatHistory(req *DeleteChatHistoryRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3256,7 +4344,7 @@ type DeleteChatRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Deletes a chat along with all messages in the corresponding chat for all chat members. For group chats this will release the usernames and remove all members. Use the field chat.can_be_deleted_for_all_users to find whether the method can be applied to the chat
+// Deletes a chat along with all messages in the corresponding chat for all chat members. For group chats, this will release the usernames and remove all members. Use the field chat.can_be_deleted_for_all_users to find whether the method can be applied to the chat
 func (client *Client) DeleteChat(req *DeleteChatRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3280,7 +4368,7 @@ func (client *Client) DeleteChat(req *DeleteChatRequest) (*Ok, error) {
 type SearchChatMessagesRequest struct {
 	// Identifier of the chat in which to search messages
 	ChatId int64 `json:"chat_id"`
-	// Pass topic identifier to search messages only in specific topic; pass null to search for messages in all topics
+	// Pass a topic identifier to search messages only in a specific topic; pass null to search for messages in all topics
 	TopicId MessageTopic `json:"topic_id"`
 	// Query to search for
 	Query string `json:"query"`
@@ -3296,7 +4384,7 @@ type SearchChatMessagesRequest struct {
 	Filter SearchMessagesFilter `json:"filter"`
 }
 
-// Searches for messages with given words in the chat. Returns the results in reverse chronological order, i.e. in order of decreasing message_id. Cannot be used in secret chats with a non-empty query (searchSecretMessages must be used instead), or without an enabled message database. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit. A combination of query, sender_id, filter and topic_id search criteria is expected to be supported, only if it is required for Telegram official application implementation
+// Searches for messages with given words in the chat. Returns the results in reverse chronological order, i.e., in order of decreasing message.id. Cannot be used in secret chats with a non-empty query (searchSecretMessages must be used instead), or without an enabled message database. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit. A combination of query, sender_id, filter, and topic_id search criteria is expected to be supported only if it is required for the official Telegram application implementation
 func (client *Client) SearchChatMessages(req *SearchChatMessagesRequest) (*FoundChatMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3329,13 +4417,13 @@ type SearchMessagesRequest struct {
 	ChatList ChatList `json:"chat_list"`
 	// Query to search for
 	Query string `json:"query"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages to be returned; up to 100. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
 	// Additional filter for messages to search; pass null to search for all messages. Filters searchMessagesFilterMention, searchMessagesFilterUnreadMention, searchMessagesFilterUnreadReaction, searchMessagesFilterUnreadPollVote, searchMessagesFilterFailedToSend, and searchMessagesFilterPinned are unsupported in this function
 	Filter SearchMessagesFilter `json:"filter"`
-	// Additional filter for type of the chat of the searched messages; pass null to search for messages in all chats
+	// Additional filter for the type of the chat of the searched messages; pass null to search for messages in all chats
 	ChatTypeFilter SearchMessagesChatTypeFilter `json:"chat_type_filter"`
 	// If not 0, the minimum date of the messages to return
 	MinDate int32 `json:"min_date"`
@@ -3343,7 +4431,7 @@ type SearchMessagesRequest struct {
 	MaxDate int32 `json:"max_date"`
 }
 
-// Searches for messages in all chats except secret chats. Returns the results in reverse chronological order (i.e., in order of decreasing (date, chat_id, message_id)). For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
+// Searches for messages in all chats except secret chats. Returns the results in reverse chronological order (i.e., in order of decreasing (message.date, message.chat_id, message.id)). For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 func (client *Client) SearchMessages(req *SearchMessagesRequest) (*FoundMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3376,7 +4464,7 @@ type SearchSecretMessagesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Query to search for. If empty, searchChatMessages must be used instead
 	Query string `json:"query"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages to be returned; up to 100. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3424,7 +4512,7 @@ type SearchSavedMessagesRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for Telegram Premium users only. Returns the results in reverse chronological order, i.e. in order of decreasing message_id. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
+// Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for Telegram Premium users only. Returns the results in reverse chronological order, i.e., in order of decreasing message.id. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 func (client *Client) SearchSavedMessages(req *SearchSavedMessagesRequest) (*FoundChatMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3451,7 +4539,7 @@ func (client *Client) SearchSavedMessages(req *SearchSavedMessagesRequest) (*Fou
 }
 
 type SearchCallMessagesRequest struct {
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages to be returned; up to 100. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3459,7 +4547,7 @@ type SearchCallMessagesRequest struct {
 	OnlyMissed bool `json:"only_missed"`
 }
 
-// Searches for call and group call messages. Returns the results in reverse chronological order (i.e., in order of decreasing message_id). For optimal performance, the number of returned messages is chosen by TDLib
+// Searches for call and group call messages. Returns the results in reverse chronological order (i.e., in order of decreasing message.id). For optimal performance, the number of returned messages is chosen by TDLib
 func (client *Client) SearchCallMessages(req *SearchCallMessagesRequest) (*FoundMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3540,7 +4628,7 @@ func (client *Client) GetPublicPostSearchLimits(req *GetPublicPostSearchLimitsRe
 type SearchPublicPostsRequest struct {
 	// Query to search for
 	Query string `json:"query"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages to be returned; up to 100. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3575,7 +4663,7 @@ func (client *Client) SearchPublicPosts(req *SearchPublicPostsRequest) (*FoundPu
 type SearchPublicMessagesByTagRequest struct {
 	// Hashtag or cashtag to search for
 	Tag string `json:"tag"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages to be returned; up to 100. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3609,7 +4697,7 @@ type SearchPublicStoriesByTagRequest struct {
 	StoryPosterChatId int64 `json:"story_poster_chat_id"`
 	// Hashtag or cashtag to search for
 	Tag string `json:"tag"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of stories to be returned; up to 100. For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3642,7 +4730,7 @@ func (client *Client) SearchPublicStoriesByTag(req *SearchPublicStoriesByTagRequ
 type SearchPublicStoriesByLocationRequest struct {
 	// Address of the location
 	Address *LocationAddress `json:"address"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of stories to be returned; up to 100. For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3676,7 +4764,7 @@ type SearchPublicStoriesByVenueRequest struct {
 	VenueProvider string `json:"venue_provider"`
 	// Identifier of the venue in the provider database
 	VenueId string `json:"venue_id"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of stories to be returned; up to 100. For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -3820,7 +4908,7 @@ type SearchChatRecentLocationMessagesRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns information about the recent locations of chat members that were sent to the chat. Returns up to 1 location message per user
+// Returns information about the recent live locations of chat members that were sent to the chat. Returns at most one live location message per user
 func (client *Client) SearchChatRecentLocationMessages(req *SearchChatRecentLocationMessagesRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3849,7 +4937,7 @@ type GetChatMessageByDateRequest struct {
 	Date int32 `json:"date"`
 }
 
-// Returns the last message sent in a chat no later than the specified date. Returns a 404 error if such message doesn't exist
+// Returns the last message sent in a chat no later than the specified date. Returns a 404 error if such a message doesn't exist
 func (client *Client) GetChatMessageByDate(req *GetChatMessageByDateRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3878,13 +4966,13 @@ type GetChatSparseMessagePositionsRequest struct {
 	Filter SearchMessagesFilter `json:"filter"`
 	// The message identifier from which to return information about message positions
 	FromMessageId int64 `json:"from_message_id"`
-	// The expected number of message positions to be returned; 50-2000. A smaller number of positions can be returned, if there are not enough appropriate messages
+	// The expected number of message positions to be returned; 50-2000. A smaller number of positions can be returned if there are not enough appropriate messages
 	Limit int32 `json:"limit"`
 	// If not 0, only messages in the specified Saved Messages topic will be considered; pass 0 to consider all messages, or for chats other than Saved Messages
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 }
 
-// Returns sparse positions of messages of the specified type in the chat to be used for shared media scroll implementation. Returns the results in reverse chronological order (i.e., in order of decreasing message_id). Cannot be used in secret chats or with searchMessagesFilterFailedToSend filter without an enabled message database
+// Returns sparse positions of messages of the specified type in the chat to be used for Shared Media scroll implementation. Returns the results in reverse chronological order (i.e., in order of decreasing message_id). Cannot be used in secret chats or with the searchMessagesFilterFailedToSend filter without an enabled message database
 func (client *Client) GetChatSparseMessagePositions(req *GetChatSparseMessagePositionsRequest) (*MessagePositions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3912,7 +5000,7 @@ func (client *Client) GetChatSparseMessagePositions(req *GetChatSparseMessagePos
 type GetChatMessageCalendarRequest struct {
 	// Identifier of the chat in which to return information about messages
 	ChatId int64 `json:"chat_id"`
-	// Pass topic identifier to get the result only in specific topic; pass null to get the result in all topics; forum topics and message threads aren't supported
+	// Pass a topic identifier to get the result only in a specific topic; pass null to get the result in all topics; forum topics and message threads aren't supported
 	TopicId MessageTopic `json:"topic_id"`
 	// Filter for message content. Filters searchMessagesFilterEmpty, searchMessagesFilterMention, searchMessagesFilterUnreadMention, searchMessagesFilterUnreadReaction, and searchMessagesFilterUnreadPollVote are unsupported in this function
 	Filter SearchMessagesFilter `json:"filter"`
@@ -3920,7 +5008,7 @@ type GetChatMessageCalendarRequest struct {
 	FromMessageId int64 `json:"from_message_id"`
 }
 
-// Returns information about the next messages of the specified type in the chat split by days. Returns the results in reverse chronological order. Can return partial result for the last returned day. Behavior of this method depends on the value of the option "utc_time_offset"
+// Returns information about the next messages of the specified type in the chat split by days. Returns the results in reverse chronological order. Can return a partial result for the last returned day. The behavior of this method depends on the value of the option "utc_time_offset"
 func (client *Client) GetChatMessageCalendar(req *GetChatMessageCalendarRequest) (*MessageCalendar, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3947,7 +5035,7 @@ func (client *Client) GetChatMessageCalendar(req *GetChatMessageCalendarRequest)
 type GetChatMessageCountRequest struct {
 	// Identifier of the chat in which to count messages
 	ChatId int64 `json:"chat_id"`
-	// Pass topic identifier to get number of messages only in specific topic; pass null to get number of messages in all topics; message threads aren't supported
+	// Pass a topic identifier to get the number of messages only in a specific topic; pass null to get the number of messages in all topics; message threads aren't supported
 	TopicId MessageTopic `json:"topic_id"`
 	// Filter for message content; searchMessagesFilterEmpty is unsupported in this function
 	Filter SearchMessagesFilter `json:"filter"`
@@ -3955,7 +5043,7 @@ type GetChatMessageCountRequest struct {
 	ReturnLocal bool `json:"return_local"`
 }
 
-// Returns approximate number of messages of the specified type in the chat or its topic
+// Returns the approximate number of messages of the specified type in the chat or its topic
 func (client *Client) GetChatMessageCount(req *GetChatMessageCountRequest) (*Count, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -3979,10 +5067,45 @@ func (client *Client) GetChatMessageCount(req *GetChatMessageCountRequest) (*Cou
 	return UnmarshalCount(result.Data)
 }
 
-type GetChatMessagePositionRequest struct {
-	// Identifier of the chat in which to find message position
+type GetChatMessageCountsRequest struct {
+	// Identifier of the chat in which to count messages
 	ChatId int64 `json:"chat_id"`
-	// Pass topic identifier to get position among messages only in specific topic; pass null to get position among all chat messages; message threads aren't supported
+	// Pass a topic identifier to get the numbers of messages only in a specific topic; pass null to get the numbers of messages in all topics; message threads aren't supported
+	TopicId MessageTopic `json:"topic_id"`
+	// Filters for message content; searchMessagesFilterEmpty is unsupported in this function
+	Filters []SearchMessagesFilter `json:"filters"`
+	// Pass true to get the numbers of messages without sending network requests; -1 is returned for the numbers of messages, which are unknown locally
+	ReturnLocal bool `json:"return_local"`
+}
+
+// Returns approximate numbers of messages of the specified types in the chat or its topic
+func (client *Client) GetChatMessageCounts(req *GetChatMessageCountsRequest) (*ChatMessageCounts, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getChatMessageCounts",
+		},
+		Data: map[string]interface{}{
+			"chat_id":      req.ChatId,
+			"topic_id":     req.TopicId,
+			"filters":      req.Filters,
+			"return_local": req.ReturnLocal,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalChatMessageCounts(result.Data)
+}
+
+type GetChatMessagePositionRequest struct {
+	// Identifier of the chat in which to find the message position
+	ChatId int64 `json:"chat_id"`
+	// Pass a topic identifier to get the position among messages only in a specific topic; pass null to get the position among all chat messages; message threads aren't supported
 	TopicId MessageTopic `json:"topic_id"`
 	// Filter for message content; searchMessagesFilterEmpty, searchMessagesFilterUnreadMention, searchMessagesFilterUnreadReaction, searchMessagesFilterUnreadPollVote, and searchMessagesFilterFailedToSend are unsupported in this function
 	Filter SearchMessagesFilter `json:"filter"`
@@ -3990,7 +5113,7 @@ type GetChatMessagePositionRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Returns approximate 1-based position of a message among messages, which can be found by the specified filter in the chat and topic. Cannot be used in secret chats
+// Returns the approximate 1-based position of a message among messages that can be found by the specified filter in the chat and topic. Cannot be used in secret chats
 func (client *Client) GetChatMessagePosition(req *GetChatMessagePositionRequest) (*Count, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4019,7 +5142,7 @@ type GetChatScheduledMessagesRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns all scheduled messages in a chat. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id)
+// Returns all scheduled messages in a chat. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id)
 func (client *Client) GetChatScheduledMessages(req *GetChatScheduledMessagesRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4404,14 +5527,145 @@ func (client *Client) ReportVideoMessageAdvertisement(req *ReportVideoMessageAdv
 	}
 }
 
+type GetNewsfeedSponsoredMessagesRequest struct {
+	// Pass true to get sponsored messages for the newsfeed returned by getRecommendedNewsfeed; pass false to get them for the newsfeed returned by getNewsfeed
+	ForRecommendations bool `json:"for_recommendations"`
+}
+
+// Returns sponsored messages to be shown in the newsfeed. If all received sponsored messages were shown, then the method must be called again to receive more sponsored messages. If no sponsored messages were received, then the method must not be called again until the newsfeed is reopened. If no sponsored message was shown before the end of the newsfeed, then the first one must be shown after the last message
+func (client *Client) GetNewsfeedSponsoredMessages(req *GetNewsfeedSponsoredMessagesRequest) (*NewsfeedSponsoredMessages, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getNewsfeedSponsoredMessages",
+		},
+		Data: map[string]interface{}{
+			"for_recommendations": req.ForRecommendations,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalNewsfeedSponsoredMessages(result.Data)
+}
+
+type ViewNewsfeedSponsoredMessageRequest struct {
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+}
+
+// Informs TDLib that the user viewed a sponsored message from the newsfeed
+func (client *Client) ViewNewsfeedSponsoredMessage(req *ViewNewsfeedSponsoredMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "viewNewsfeedSponsoredMessage",
+		},
+		Data: map[string]interface{}{
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ClickNewsfeedSponsoredMessageRequest struct {
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+	// Pass true if the media was clicked in the sponsored message
+	IsMediaClick bool `json:"is_media_click"`
+	// Pass true if the user expanded the video from the sponsored message fullscreen before the click
+	FromFullscreen bool `json:"from_fullscreen"`
+}
+
+// Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message
+func (client *Client) ClickNewsfeedSponsoredMessage(req *ClickNewsfeedSponsoredMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "clickNewsfeedSponsoredMessage",
+		},
+		Data: map[string]interface{}{
+			"message_id":      req.MessageId,
+			"is_media_click":  req.IsMediaClick,
+			"from_fullscreen": req.FromFullscreen,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ReportNewsfeedSponsoredMessageRequest struct {
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+	// Option identifier chosen by the user; leave empty for the initial request
+	OptionId []byte `json:"option_id"`
+}
+
+// Reports a sponsored message from the newsfeed to Telegram moderators
+func (client *Client) ReportNewsfeedSponsoredMessage(req *ReportNewsfeedSponsoredMessageRequest) (ReportSponsoredResult, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "reportNewsfeedSponsoredMessage",
+		},
+		Data: map[string]interface{}{
+			"message_id": req.MessageId,
+			"option_id":  req.OptionId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeReportSponsoredResultOk:
+		return UnmarshalReportSponsoredResultOk(result.Data)
+
+	case TypeReportSponsoredResultFailed:
+		return UnmarshalReportSponsoredResultFailed(result.Data)
+
+	case TypeReportSponsoredResultOptionRequired:
+		return UnmarshalReportSponsoredResultOptionRequired(result.Data)
+
+	case TypeReportSponsoredResultAdsHidden:
+		return UnmarshalReportSponsoredResultAdsHidden(result.Data)
+
+	case TypeReportSponsoredResultPremiumRequired:
+		return UnmarshalReportSponsoredResultPremiumRequired(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
 type RemoveNotificationRequest struct {
-	// Identifier of notification group to which the notification belongs
+	// Identifier of the notification group to which the notification belongs
 	NotificationGroupId int32 `json:"notification_group_id"`
-	// Identifier of removed notification
+	// Identifier of the removed notification
 	NotificationId int32 `json:"notification_id"`
 }
 
-// Removes an active notification from notification list. Needs to be called only if the notification is removed by the current user
+// Removes an active notification from the notification list. Needs to be called only if the notification is removed by the current user
 func (client *Client) RemoveNotification(req *RemoveNotificationRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4511,11 +5765,11 @@ type GetMessageEmbeddingCodeRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the message
 	MessageId int64 `json:"message_id"`
-	// Pass true to return an HTML code for embedding of the whole media album
+	// Pass true to return HTML code for embedding the whole media album
 	ForAlbum bool `json:"for_album"`
 }
 
-// Returns an HTML code for embedding the message. Available only if messageProperties.can_get_embedding_code
+// Returns HTML code for embedding the message. Available only if messageProperties.can_get_embedding_code
 func (client *Client) GetMessageEmbeddingCode(req *GetMessageEmbeddingCodeRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4564,12 +5818,218 @@ func (client *Client) GetMessageLinkInfo(req *GetMessageLinkInfoRequest) (*Messa
 	return UnmarshalMessageLinkInfo(result.Data)
 }
 
+type CreateTextCompositionStyleRequest struct {
+	// Title of the style; 1-getOption("text_composition_style_title_length_max") characters
+	Title string `json:"title"`
+	// Identifier of the custom emoji corresponding to the style
+	CustomEmojiId JsonInt64 `json:"custom_emoji_id"`
+	// Prompt that will be used for text composition; 1-getOption("text_composition_style_prompt_length_max") characters
+	Prompt string `json:"prompt"`
+	// Pass true if the current user must be shown as the creator of the style
+	ShowCreator bool `json:"show_creator"`
+}
+
+// Creates a custom text composition style. May return an error with a message "TONES_SAVED_TOO_MANY" if the maximum number of added custom styles has been reached
+func (client *Client) CreateTextCompositionStyle(req *CreateTextCompositionStyleRequest) (*TextCompositionStyle, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"title":           req.Title,
+			"custom_emoji_id": req.CustomEmojiId,
+			"prompt":          req.Prompt,
+			"show_creator":    req.ShowCreator,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTextCompositionStyle(result.Data)
+}
+
+type EditTextCompositionStyleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+	// Title of the style; 1-getOption("text_composition_style_title_length_max") characters
+	Title string `json:"title"`
+	// Identifier of the custom emoji corresponding to the style
+	CustomEmojiId JsonInt64 `json:"custom_emoji_id"`
+	// Prompt that will be used for text composition; 1-getOption("text_composition_style_prompt_length_max") characters
+	Prompt string `json:"prompt"`
+	// Pass true if the current user must be shown as the creator of the style
+	ShowCreator bool `json:"show_creator"`
+}
+
+// Edits a custom text composition style that was created by the current user
+func (client *Client) EditTextCompositionStyle(req *EditTextCompositionStyleRequest) (*TextCompositionStyle, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"name":            req.Name,
+			"title":           req.Title,
+			"custom_emoji_id": req.CustomEmojiId,
+			"prompt":          req.Prompt,
+			"show_creator":    req.ShowCreator,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTextCompositionStyle(result.Data)
+}
+
+type DeleteTextCompositionStyleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+}
+
+// Deletes a custom text composition style that was created by the current user
+func (client *Client) DeleteTextCompositionStyle(req *DeleteTextCompositionStyleRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"name": req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SearchTextCompositionStyleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+}
+
+// Searches for a custom text composition style by its name
+func (client *Client) SearchTextCompositionStyle(req *SearchTextCompositionStyleRequest) (*TextCompositionStyle, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "searchTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"name": req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTextCompositionStyle(result.Data)
+}
+
+type GetTextCompositionStyleExampleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+	// 0-based unique number of the requested example; must be non-negative and less than getOption("text_composition_style_example_count")
+	ExampleNumber int32 `json:"example_number"`
+}
+
+// Returns an example of usage of a custom text composition style
+func (client *Client) GetTextCompositionStyleExample(req *GetTextCompositionStyleExampleRequest) (*TextCompositionStyleExample, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTextCompositionStyleExample",
+		},
+		Data: map[string]interface{}{
+			"name":           req.Name,
+			"example_number": req.ExampleNumber,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTextCompositionStyleExample(result.Data)
+}
+
+type AddTextCompositionStyleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+}
+
+// Adds a custom text composition style to the list of styles used by the user. May return an error with a message "TONES_SAVED_TOO_MANY" if the maximum number of added custom styles getOption("added_text_composition_style_count_max") has been reached
+func (client *Client) AddTextCompositionStyle(req *AddTextCompositionStyleRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "addTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"name": req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type RemoveTextCompositionStyleRequest struct {
+	// Name of the style
+	Name string `json:"name"`
+}
+
+// Removes a custom text composition style from the list of styles used by the user. If the style was created by the current user, then it can only be deleted
+func (client *Client) RemoveTextCompositionStyle(req *RemoveTextCompositionStyleRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "removeTextCompositionStyle",
+		},
+		Data: map[string]interface{}{
+			"name": req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type TranslateTextRequest struct {
 	// Text to translate
 	Text *FormattedText `json:"text"`
-	// Language code of the language to which the message is translated. Must be one of "af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg", "ca", "ceb", "zh-CN", "zh", "zh-Hans", "zh-TW", "zh-Hant", "co", "hr", "cs", "da", "nl", "en", "eo", "et", "fi", "fr", "fy", "gl", "ka", "de", "el", "gu", "ht", "ha", "haw", "he", "iw", "hi", "hmn", "hu", "is", "ig", "id", "in", "ga", "it", "ja", "jv", "kn", "kk", "km", "rw", "ko", "ku", "ky", "lo", "la", "lv", "lt", "lb", "mk", "mg", "ms", "ml", "mt", "mi", "mr", "mn", "my", "ne", "no", "ny", "or", "ps", "fa", "pl", "pt", "pa", "ro", "ru", "sm", "gd", "sr", "st", "sn", "sd", "si", "sk", "sl", "so", "es", "su", "sw", "sv", "tl", "tg", "ta", "tt", "te", "th", "tr", "tk", "uk", "ur", "ug", "uz", "vi", "cy", "xh", "yi", "ji", "yo", "zu"
+	// Language code of the language to which the message is translated. Must be one of "af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg", "ca", "ceb", "zh-CN", "zh", "zh-Hans", "zh-TW", "zh-Hant", "co", "hr", "cs", "da", "nl", "en", "eo", "et", "fi", "fr", "fy", "gl", "ka", "de", "el", "gu", "ht", "ha", "haw", "he", "iw", "hi", "hmn", "hu", "is", "ig", "id", "in", "ga", "it", "ja", "jv", "kn", "kk", "km", "rw", "ko", "ku", "ky", "lo", "la", "lv", "lt", "lb", "mk", "mg", "ms", "ml", "mt", "mi", "mr", "mn", "my", "ne", "no", "ny", "or", "ps", "fa", "pl", "pt", "pt-BR", "pa", "ro", "ru", "sm", "gd", "sr", "st", "sn", "sd", "si", "sk", "sl", "so", "es", "su", "sw", "sv", "tl", "tg", "ta", "tt", "te", "th", "tr", "tk", "uk", "ur", "ug", "uz", "vi", "cy", "xh", "yi", "ji", "yo", "zu"
 	ToLanguageCode string `json:"to_language_code"`
-	// Tone of the translation; must be one of "", "formal", "neutral", "casual"; defaults to "neutral"
+	// Tone of the translation; must be one of "", "formal", "neutral", or "casual"; defaults to "neutral"
 	Tone string `json:"tone"`
 }
 
@@ -4596,6 +6056,38 @@ func (client *Client) TranslateText(req *TranslateTextRequest) (*FormattedText, 
 	return UnmarshalFormattedText(result.Data)
 }
 
+type TranslateRichMessageRequest struct {
+	// Rich message to translate
+	Message *InputRichMessage `json:"message"`
+	// Language code of the language to which the message is translated. See translateText.to_language_code for the list of supported values
+	ToLanguageCode string `json:"to_language_code"`
+	// Tone of the translation; see translateText.tone for the list of supported values
+	Tone string `json:"tone"`
+}
+
+// Translates a rich message to the given language
+func (client *Client) TranslateRichMessage(req *TranslateRichMessageRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "translateRichMessage",
+		},
+		Data: map[string]interface{}{
+			"message":          req.Message,
+			"to_language_code": req.ToLanguageCode,
+			"tone":             req.Tone,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
+}
+
 type TranslateMessageTextRequest struct {
 	// Identifier of the chat to which the message belongs
 	ChatId int64 `json:"chat_id"`
@@ -4607,7 +6099,7 @@ type TranslateMessageTextRequest struct {
 	Tone string `json:"tone"`
 }
 
-// Extracts text or caption of the given message and translates it to the given language; must not be used in secret chats. If the current user is a Telegram Premium user, then text formatting is preserved
+// Extracts the text or caption of the given message and translates it to the given language; must not be used in secret chats. If the current user is a Telegram Premium user, then text formatting is preserved
 func (client *Client) TranslateMessageText(req *TranslateMessageTextRequest) (*FormattedText, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4631,6 +6123,41 @@ func (client *Client) TranslateMessageText(req *TranslateMessageTextRequest) (*F
 	return UnmarshalFormattedText(result.Data)
 }
 
+type TranslateMessageRichMessageRequest struct {
+	// Identifier of the chat to which the message belongs
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+	// Language code of the language to which the message is translated. See translateText.to_language_code for the list of supported values
+	ToLanguageCode string `json:"to_language_code"`
+	// Tone of the translation; see translateText.tone for the list of supported values
+	Tone string `json:"tone"`
+}
+
+// Extracts the rich message of the given message and translates it to the given language
+func (client *Client) TranslateMessageRichMessage(req *TranslateMessageRichMessageRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "translateMessageRichMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":          req.ChatId,
+			"message_id":       req.MessageId,
+			"to_language_code": req.ToLanguageCode,
+			"tone":             req.Tone,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
+}
+
 type SummarizeMessageRequest struct {
 	// Identifier of the chat to which the message belongs
 	ChatId int64 `json:"chat_id"`
@@ -4642,7 +6169,7 @@ type SummarizeMessageRequest struct {
 	Tone string `json:"tone"`
 }
 
-// Summarizes content of the message with non-empty summary_language_code
+// Summarizes the content of the message with a non-empty summary_language_code
 func (client *Client) SummarizeMessage(req *SummarizeMessageRequest) (*FormattedText, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4671,7 +6198,7 @@ type ComposeTextWithAiRequest struct {
 	Text *FormattedText `json:"text"`
 	// Pass a language code to which the text will be translated; pass an empty string if translation isn't needed. See translateText.to_language_code for the list of supported values
 	TranslateToLanguageCode string `json:"translate_to_language_code"`
-	// Name of the style of the resulted text; handle updateTextCompositionStyles to get the list of supported styles; pass an empty string to keep the current style of the text
+	// Name of the style of the resulting text; handle updateTextCompositionStyles to get the list of supported styles; pass an empty string to keep the current style of the text
 	StyleName string `json:"style_name"`
 	// Pass true to add emoji to the text
 	AddEmojis bool `json:"add_emojis"`
@@ -4701,6 +6228,76 @@ func (client *Client) ComposeTextWithAi(req *ComposeTextWithAiRequest) (*Formatt
 	return UnmarshalFormattedText(result.Data)
 }
 
+type ComposeRichMessageWithAiRequest struct {
+	// The original message
+	Message *InputRichMessage `json:"message"`
+	// Pass a language code to which the text will be translated; pass an empty string if translation isn't needed. See translateText.to_language_code for the list of supported values
+	TranslateToLanguageCode string `json:"translate_to_language_code"`
+	// Name of the style of the resulting text; handle updateTextCompositionStyles to get the list of supported styles; pass an empty string to keep the current style of the text or if a custom prompt is used
+	StyleName string `json:"style_name"`
+	// Custom prompt that will be used instead of style_name; 0-getOption("text_composition_style_prompt_length_max") characters
+	CustomPrompt string `json:"custom_prompt"`
+	// Pass true to add emoji to the text
+	AddEmojis bool `json:"add_emojis"`
+}
+
+// Changes a rich message using an AI model. May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further requests
+func (client *Client) ComposeRichMessageWithAi(req *ComposeRichMessageWithAiRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "composeRichMessageWithAi",
+		},
+		Data: map[string]interface{}{
+			"message":                    req.Message,
+			"translate_to_language_code": req.TranslateToLanguageCode,
+			"style_name":                 req.StyleName,
+			"custom_prompt":              req.CustomPrompt,
+			"add_emojis":                 req.AddEmojis,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
+}
+
+type CreateRichMessageWithAiRequest struct {
+	// Prompt that will be used to create the message; 1-getOption("text_composition_style_prompt_length_max") characters
+	Prompt string `json:"prompt"`
+	// Pass a language code in which the text will be created
+	LanguageCode string `json:"language_code"`
+	// Pass true to add emoji to the text
+	AddEmojis bool `json:"add_emojis"`
+}
+
+// Creates a new rich message using an AI model. May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further requests
+func (client *Client) CreateRichMessageWithAi(req *CreateRichMessageWithAiRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createRichMessageWithAi",
+		},
+		Data: map[string]interface{}{
+			"prompt":        req.Prompt,
+			"language_code": req.LanguageCode,
+			"add_emojis":    req.AddEmojis,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
+}
+
 type FixTextWithAiRequest struct {
 	// The original text
 	Text *FormattedText `json:"text"`
@@ -4725,6 +6322,84 @@ func (client *Client) FixTextWithAi(req *FixTextWithAiRequest) (*FixedText, erro
 	}
 
 	return UnmarshalFixedText(result.Data)
+}
+
+type FixRichMessageWithAiRequest struct {
+	// The original message
+	Message *InputRichMessage `json:"message"`
+}
+
+// Fixes a rich message using an AI model. May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further requests
+func (client *Client) FixRichMessageWithAi(req *FixRichMessageWithAiRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "fixRichMessageWithAi",
+		},
+		Data: map[string]interface{}{
+			"message": req.Message,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
+}
+
+type FixRecognizedTextWithAiRequest struct {
+	// The recognized text
+	Text *FormattedText `json:"text"`
+}
+
+// Fixes text received as a result of speech recognition using an AI model by correcting recognition errors and adding punctuation; must not be used in secret chats. May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further requests
+func (client *Client) FixRecognizedTextWithAi(req *FixRecognizedTextWithAiRequest) (*FormattedText, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "fixRecognizedTextWithAi",
+		},
+		Data: map[string]interface{}{
+			"text": req.Text,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalFormattedText(result.Data)
+}
+
+type FixRecognizedRichMessageWithAiRequest struct {
+	// The message with the recognized text
+	Message *InputRichMessage `json:"message"`
+}
+
+// Fixes a rich message with text received as a result of speech recognition using an AI model by correcting recognition errors and adding punctuation. May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further requests
+func (client *Client) FixRecognizedRichMessageWithAi(req *FixRecognizedRichMessageWithAiRequest) (*RichMessage, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "fixRecognizedRichMessageWithAi",
+		},
+		Data: map[string]interface{}{
+			"message": req.Message,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalRichMessage(result.Data)
 }
 
 type RecognizeSpeechRequest struct {
@@ -4788,12 +6463,93 @@ func (client *Client) RateSpeechRecognition(req *RateSpeechRecognitionRequest) (
 	return UnmarshalOk(result.Data)
 }
 
+type RecognizeSpeechInFileRequest struct {
+	// The audio file
+	AudioFile InputFile `json:"audio_file"`
+	// Unique identifier of the speech recognition, which will be used in updateSpeechRecognitionInFile to send partially recognized text; pass 0 if partial results aren't needed
+	RecognitionId JsonInt64 `json:"recognition_id"`
+}
+
+// Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
+func (client *Client) RecognizeSpeechInFile(req *RecognizeSpeechInFileRequest) (*Text, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "recognizeSpeechInFile",
+		},
+		Data: map[string]interface{}{
+			"audio_file":     req.AudioFile,
+			"recognition_id": req.RecognitionId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalText(result.Data)
+}
+
+type GetSpeechRecognitionLanguagesRequest struct {
+	// Identifier of the chat; pass 0 if none
+	ChatId int64 `json:"chat_id"`
+}
+
+// Returns the 1-3 most probable languages of speech in voice notes
+func (client *Client) GetSpeechRecognitionLanguages(req *GetSpeechRecognitionLanguagesRequest) (*SpeechRecognitionLanguages, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getSpeechRecognitionLanguages",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalSpeechRecognitionLanguages(result.Data)
+}
+
+type GetSpeechRecognitionModelsRequest struct {
+	// Version of the speech recognition library built into the application; must be positive
+	Version int32 `json:"version"`
+}
+
+// Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection and for splitting of recognized text into paragraphs. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
+func (client *Client) GetSpeechRecognitionModels(req *GetSpeechRecognitionModelsRequest) (*SpeechRecognitionModels, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getSpeechRecognitionModels",
+		},
+		Data: map[string]interface{}{
+			"version": req.Version,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalSpeechRecognitionModels(result.Data)
+}
+
 type GetChatAvailableMessageSendersRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns the list of message sender identifiers, which can be used to send messages in a chat
+// Returns the list of message sender identifiers that can be used to send messages in a chat
 func (client *Client) GetChatAvailableMessageSenders(req *GetChatAvailableMessageSendersRequest) (*ChatMessageSenders, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4848,7 +6604,7 @@ type SendMessageRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Topic in which the message will be sent; pass null if none
 	TopicId MessageTopic `json:"topic_id"`
-	// Information about the message or story to be replied; pass null if none
+	// Information about the message or story to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Options to be used to send the message; pass null to use default options
 	Options *MessageSendOptions `json:"options"`
@@ -4889,7 +6645,7 @@ type SendMessageAlbumRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Topic in which the messages will be sent; pass null if none
 	TopicId MessageTopic `json:"topic_id"`
-	// Information about the message or story to be replied; pass null if none
+	// Information about the message or story to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Options to be used to send the messages; pass null to use default options
 	Options *MessageSendOptions `json:"options"`
@@ -4897,7 +6653,7 @@ type SendMessageAlbumRequest struct {
 	InputMessageContents []InputMessageContent `json:"input_message_contents"`
 }
 
-// Sends 2-10 messages grouped together into an album. Currently, only audio, document, photo and video messages can be grouped into an album. Documents and audio files can be only grouped in an album with messages of the same type. Returns sent messages
+// Sends 2-10 messages grouped together into an album. Currently, only audio, document, photo, and video messages can be grouped into an album. Documents and audio files can only be grouped in an album with messages of the same type. Returns the sent messages
 func (client *Client) SendMessageAlbum(req *SendMessageAlbumRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -4959,7 +6715,7 @@ type SendInlineQueryResultMessageRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Topic in which the message will be sent; pass null if none
 	TopicId MessageTopic `json:"topic_id"`
-	// Information about the message or story to be replied; pass null if none
+	// Information about the message or story to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Options to be used to send the message; pass null to use default options
 	Options *MessageSendOptions `json:"options"`
@@ -4967,7 +6723,7 @@ type SendInlineQueryResultMessageRequest struct {
 	QueryId JsonInt64 `json:"query_id"`
 	// Identifier of the inline query result
 	ResultId string `json:"result_id"`
-	// Pass true to hide the bot, via which the message is sent. Can be used only for bots getOption("animation_search_bot_username"), getOption("photo_search_bot_username"), and getOption("venue_search_bot_username")
+	// Pass true to hide the bot via which the message is sent. Can be used only for bots getOption("animation_search_bot_username") and getOption("photo_search_bot_username")
 	HideViaBot bool `json:"hide_via_bot"`
 }
 
@@ -5009,7 +6765,7 @@ type ForwardMessagesRequest struct {
 	MessageIds []int64 `json:"message_ids"`
 	// Options to be used to send the messages; pass null to use default options
 	Options *MessageSendOptions `json:"options"`
-	// Pass true to copy content of the messages without reference to the original sender. Always true if the messages are forwarded to a secret chat or are local. Use messageProperties.can_be_copied and messageProperties.can_be_copied_to_secret_chat to check whether the message is suitable
+	// Pass true to copy the content of the messages without reference to the original sender. Always true if the messages are forwarded to a secret chat or are local. Use messageProperties.can_be_copied and messageProperties.can_be_copied_to_secret_chat to check whether the message is suitable
 	SendCopy bool `json:"send_copy"`
 	// Pass true to remove media captions of message copies. Ignored if send_copy is false
 	RemoveCaption bool `json:"remove_caption"`
@@ -5047,11 +6803,11 @@ type SendQuickReplyShortcutMessagesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Unique identifier of the quick reply shortcut
 	ShortcutId int32 `json:"shortcut_id"`
-	// Non-persistent identifier, which will be returned back in messageSendingStatePending object and can be used to match sent messages and corresponding updateNewMessage updates
+	// Non-persistent identifier, which will be returned in the messageSendingStatePending object and can be used to match sent messages and corresponding updateNewMessage updates
 	SendingId int32 `json:"sending_id"`
 }
 
-// Sends messages from a quick reply shortcut. Requires Telegram Business subscription. Can't be used to send paid messages
+// Sends messages from a quick reply shortcut. Requires a Telegram Business subscription. Can't be used to send paid messages
 func (client *Client) SendQuickReplyShortcutMessages(req *SendQuickReplyShortcutMessagesRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5075,17 +6831,17 @@ func (client *Client) SendQuickReplyShortcutMessages(req *SendQuickReplyShortcut
 }
 
 type ResendMessagesRequest struct {
-	// Identifier of the chat to send messages
+	// Identifier of the chat to which to send messages
 	ChatId int64 `json:"chat_id"`
 	// Identifiers of the messages to resend. Message identifiers must be in a strictly increasing order
 	MessageIds []int64 `json:"message_ids"`
-	// New manually chosen quote from the message to be replied; pass null if none. Ignored if more than one message is re-sent, or if messageSendingStateFailed.need_another_reply_quote == false
+	// New manually chosen quote from the message to be replied to; pass null if none. Ignored if more than one message is re-sent, or if messageSendingStateFailed.need_another_reply_quote == false
 	Quote *InputTextQuote `json:"quote"`
 	// The number of Telegram Stars the user agreed to pay to send the messages. Ignored if messageSendingStateFailed.required_paid_message_star_count == 0
 	PaidMessageStarCount int64 `json:"paid_message_star_count"`
 }
 
-// Resends messages which failed to send. Can be called only for messages for which messageSendingStateFailed.can_retry is true and after specified in messageSendingStateFailed.retry_after time passed. If a message is re-sent, the corresponding failed to send message is deleted. Returns the sent messages in the same order as the message identifiers passed in message_ids. If a message can't be re-sent, null will be returned instead of the message
+// Resends messages that failed to send. Can be called only for messages for which messageSendingStateFailed.can_retry is true and after the time specified in messageSendingStateFailed.retry_after has passed. If a message is re-sent, the corresponding message that failed to send is deleted. Returns the sent messages in the same order as the message identifiers passed in message_ids. If a message can't be re-sent, null will be returned instead of the message
 func (client *Client) ResendMessages(req *ResendMessagesRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5109,12 +6865,68 @@ func (client *Client) ResendMessages(req *ResendMessagesRequest) (*Messages, err
 	return UnmarshalMessages(result.Data)
 }
 
+type SendEphemeralMessageRequest struct {
+	// Target chat
+	ChatId int64 `json:"chat_id"`
+	// Topic in which the message will be sent; pass null if none
+	TopicId MessageTopic `json:"topic_id"`
+	// Identifier of the user who will receive the message
+	ReceiverUserId int64 `json:"receiver_user_id"`
+	// Identifier of the callback query that triggered the message; for bots only
+	CallbackQueryId JsonInt64 `json:"callback_query_id"`
+	// Pass true if the ephemeral message must replace the message from which the callback query originated; for bots only
+	ReplaceCallbackQueryMessage bool `json:"replace_callback_query_message"`
+	// Information about the message to be replied to; pass null if none. The message can be an incoming ephemeral message
+	ReplyTo InputMessageReplyTo `json:"reply_to"`
+	// Pass true if the content of the message must be protected from forwarding and saving; for bots only
+	ProtectContent bool `json:"protect_content"`
+	// Non-persistent identifier, which will be returned in the messageSendingStatePending object and can be used to match sent messages and corresponding updateNewMessage updates
+	SendingId int32 `json:"sending_id"`
+	// Pass true to get a fake message instead of actually sending it
+	OnlyPreview bool `json:"only_preview"`
+	// Markup for replying to the message; pass null if none; for bots only
+	ReplyMarkup ReplyMarkup `json:"reply_markup"`
+	// The content of the message to be sent. Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo, inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact
+	InputMessageContent InputMessageContent `json:"input_message_content"`
+}
+
+// Sends an ephemeral message that will be received only by one bot in a chat. Currently, only ephemeral bot commands and replies to bot ephemeral messages can be sent using the method. The message is persistent across application restarts only if the message database is used. Returns the sent message
+func (client *Client) SendEphemeralMessage(req *SendEphemeralMessageRequest) (*Message, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendEphemeralMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":                        req.ChatId,
+			"topic_id":                       req.TopicId,
+			"receiver_user_id":               req.ReceiverUserId,
+			"callback_query_id":              req.CallbackQueryId,
+			"replace_callback_query_message": req.ReplaceCallbackQueryMessage,
+			"reply_to":                       req.ReplyTo,
+			"protect_content":                req.ProtectContent,
+			"sending_id":                     req.SendingId,
+			"only_preview":                   req.OnlyPreview,
+			"reply_markup":                   req.ReplyMarkup,
+			"input_message_content":          req.InputMessageContent,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalMessage(result.Data)
+}
+
 type AddLocalMessageRequest struct {
 	// Target chat; channel direct messages chats aren't supported
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the sender of the message
 	SenderId MessageSender `json:"sender_id"`
-	// Information about the message or story to be replied; pass null if none
+	// Information about the message or story to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Pass true to disable notification for the message
 	DisableNotification bool `json:"disable_notification"`
@@ -5152,7 +6964,7 @@ type DeleteMessagesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifiers of the messages to be deleted. Use messageProperties.can_be_deleted_only_for_self and messageProperties.can_be_deleted_for_all_users to get suitable messages
 	MessageIds []int64 `json:"message_ids"`
-	// Pass true to delete messages for all chat members. Always true for supergroups, channels and secret chats
+	// Pass true to delete messages for all chat members. Always true for supergroups, channels, and secret chats
 	Revoke bool `json:"revoke"`
 }
 
@@ -5166,6 +6978,38 @@ func (client *Client) DeleteMessages(req *DeleteMessagesRequest) (*Ok, error) {
 			"chat_id":     req.ChatId,
 			"message_ids": req.MessageIds,
 			"revoke":      req.Revoke,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteEphemeralMessageRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the user who received the message
+	ReceiverUserId int64 `json:"receiver_user_id"`
+	// Identifier of the message to be deleted
+	EphemeralMessageId int32 `json:"ephemeral_message_id"`
+}
+
+// Deletes an ephemeral message; for bots only
+func (client *Client) DeleteEphemeralMessage(req *DeleteEphemeralMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteEphemeralMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":              req.ChatId,
+			"receiver_user_id":     req.ReceiverUserId,
+			"ephemeral_message_id": req.EphemeralMessageId,
 		},
 	})
 	if err != nil {
@@ -5250,11 +7094,11 @@ type EditMessageTextRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New text content of the message. Must be of type inputMessageText
+	// New text content of the message. Must be of the type inputMessageText or inputMessageRichMessage
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Edits the text of a message (or a text of a game message). Returns the edited message after the edit is completed on the server side
+// Edits the text of a message (or the text of a game message). Returns the edited message after the edit is completed on the server side
 func (client *Client) EditMessageText(req *EditMessageTextRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5285,14 +7129,8 @@ type EditMessageLiveLocationRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New location content of the message; pass null to stop sharing the live location
-	Location *Location `json:"location"`
-	// New time relative to the message send date, for which the location can be updated, in seconds. If 0x7FFFFFFF specified, then the location can be updated forever. Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days. Pass 0 to keep the current live_period
-	LivePeriod int32 `json:"live_period"`
-	// The new direction in which the location moves, in degrees; 1-360. Pass 0 if unknown
-	Heading int32 `json:"heading"`
-	// The new maximum distance for proximity alerts, in meters (0-100000). Pass 0 if the notification is disabled
-	ProximityAlertRadius int32 `json:"proximity_alert_radius"`
+	// New live location of the message; pass null to stop sharing the live location. If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days
+	Location *LiveLocation `json:"location"`
 }
 
 // Edits the message content of a live location. Messages can be edited for a limited period of time specified in the live location. Returns the edited message after the edit is completed on the server side
@@ -5302,13 +7140,10 @@ func (client *Client) EditMessageLiveLocation(req *EditMessageLiveLocationReques
 			Type: "editMessageLiveLocation",
 		},
 		Data: map[string]interface{}{
-			"chat_id":                req.ChatId,
-			"message_id":             req.MessageId,
-			"reply_markup":           req.ReplyMarkup,
-			"location":               req.Location,
-			"live_period":            req.LivePeriod,
-			"heading":                req.Heading,
-			"proximity_alert_radius": req.ProximityAlertRadius,
+			"chat_id":      req.ChatId,
+			"message_id":   req.MessageId,
+			"reply_markup": req.ReplyMarkup,
+			"location":     req.Location,
 		},
 	})
 	if err != nil {
@@ -5364,11 +7199,11 @@ type EditMessageMediaRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto or inputMessageVideo
+	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, or inputMessageVideo
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Edits the media content of a message, including message caption. If only the caption needs to be edited, use editMessageCaption instead. The type of message content in an album can't be changed with exception of replacing a photo with a video or vice versa. Returns the edited message after the edit is completed on the server side
+// Edits the media content of a message, including the message caption. If only the caption needs to be edited, use editMessageCaption instead. The type of message content in an album can't be changed with the exception of replacing a photo with a video or vice versa. Returns the edited message after the edit is completed on the server side
 func (client *Client) EditMessageMedia(req *EditMessageMediaRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5399,7 +7234,7 @@ type EditMessageCaptionRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New message content caption; 0-getOption("message_caption_length_max") characters; pass null to remove caption
+	// New message content caption; 0-getOption("message_caption_length_max") characters; pass null to remove the caption
 	Caption *FormattedText `json:"caption"`
 	// Pass true to show the caption above the media; otherwise, the caption will be shown below the media. May be true only for animation, photo, and video messages
 	ShowCaptionAboveMedia bool `json:"show_caption_above_media"`
@@ -5462,16 +7297,57 @@ func (client *Client) EditMessageReplyMarkup(req *EditMessageReplyMarkupRequest)
 	return UnmarshalMessage(result.Data)
 }
 
+type EditMessageWidgetDataRequest struct {
+	// The chat the message belongs to
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the widget message
+	MessageId int64 `json:"message_id"`
+	// Pass true to edit public data of the widget
+	EditPublicData bool `json:"edit_public_data"`
+	// New public data of the widget; ignored if edit_public_data is false
+	PublicData string `json:"public_data"`
+	// Pass true to edit data of the widget that is specific to the chat
+	EditChatData bool `json:"edit_chat_data"`
+	// New data of the widget that is specific to the chat; ignored if edit_chat_data is false
+	ChatData string `json:"chat_data"`
+}
+
+// Edits data of a widget sent by the bot; for bots only
+func (client *Client) EditMessageWidgetData(req *EditMessageWidgetDataRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editMessageWidgetData",
+		},
+		Data: map[string]interface{}{
+			"chat_id":          req.ChatId,
+			"message_id":       req.MessageId,
+			"edit_public_data": req.EditPublicData,
+			"public_data":      req.PublicData,
+			"edit_chat_data":   req.EditChatData,
+			"chat_data":        req.ChatData,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type EditInlineMessageTextRequest struct {
 	// Inline message identifier
 	InlineMessageId string `json:"inline_message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New text content of the message. Must be of type inputMessageText
+	// New text content of the message. Must be of the type inputMessageText or inputMessageRichMessage; file upload isn't supported
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Edits the text of an inline text or game message sent via a bot; for bots only
+// Edits the text of an inline text or game message sent via the bot; for bots only
 func (client *Client) EditInlineMessageText(req *EditInlineMessageTextRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5499,14 +7375,8 @@ type EditInlineMessageLiveLocationRequest struct {
 	InlineMessageId string `json:"inline_message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New location content of the message; pass null to stop sharing the live location
-	Location *Location `json:"location"`
-	// New time relative to the message send date, for which the location can be updated, in seconds. If 0x7FFFFFFF specified, then the location can be updated forever. Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days. Pass 0 to keep the current live_period
-	LivePeriod int32 `json:"live_period"`
-	// The new direction in which the location moves, in degrees; 1-360. Pass 0 if unknown
-	Heading int32 `json:"heading"`
-	// The new maximum distance for proximity alerts, in meters (0-100000). Pass 0 if the notification is disabled
-	ProximityAlertRadius int32 `json:"proximity_alert_radius"`
+	// New live location of the message; pass null to stop sharing the live location. If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days
+	Location *LiveLocation `json:"location"`
 }
 
 // Edits the content of a live location in an inline message sent via a bot; for bots only
@@ -5516,12 +7386,9 @@ func (client *Client) EditInlineMessageLiveLocation(req *EditInlineMessageLiveLo
 			Type: "editInlineMessageLiveLocation",
 		},
 		Data: map[string]interface{}{
-			"inline_message_id":      req.InlineMessageId,
-			"reply_markup":           req.ReplyMarkup,
-			"location":               req.Location,
-			"live_period":            req.LivePeriod,
-			"heading":                req.Heading,
-			"proximity_alert_radius": req.ProximityAlertRadius,
+			"inline_message_id": req.InlineMessageId,
+			"reply_markup":      req.ReplyMarkup,
+			"location":          req.Location,
 		},
 	})
 	if err != nil {
@@ -5540,11 +7407,11 @@ type EditInlineMessageMediaRequest struct {
 	InlineMessageId string `json:"inline_message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto or inputMessageVideo
+	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, or inputMessageVideo
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in an inline message sent via a bot; for bots only
+// Edits the media content of a message with a text, an animation, an audio, a document, a photo, or a video in an inline message sent via a bot; for bots only
 func (client *Client) EditInlineMessageMedia(req *EditInlineMessageMediaRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5572,7 +7439,7 @@ type EditInlineMessageCaptionRequest struct {
 	InlineMessageId string `json:"inline_message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New message content caption; pass null to remove caption; 0-getOption("message_caption_length_max") characters
+	// New message content caption; pass null to remove the caption; 0-getOption("message_caption_length_max") characters
 	Caption *FormattedText `json:"caption"`
 	// Pass true to show the caption above the media; otherwise, the caption will be shown below the media. May be true only for animation, photo, and video messages
 	ShowCaptionAboveMedia bool `json:"show_caption_above_media"`
@@ -5631,6 +7498,251 @@ func (client *Client) EditInlineMessageReplyMarkup(req *EditInlineMessageReplyMa
 	return UnmarshalOk(result.Data)
 }
 
+type EditInlineMessageWidgetDataRequest struct {
+	// Inline message identifier
+	InlineMessageId string `json:"inline_message_id"`
+	// Pass true to edit public data of the widget
+	EditPublicData bool `json:"edit_public_data"`
+	// New public data of the widget; ignored if edit_public_data is false
+	PublicData string `json:"public_data"`
+	// Pass true to edit data of the widget that is specific to the chat
+	EditChatData bool `json:"edit_chat_data"`
+	// New data of the widget that is specific to the chat; ignored if edit_chat_data is false
+	ChatData string `json:"chat_data"`
+}
+
+// Edits data of a widget in an inline message sent via the bot; for bots only
+func (client *Client) EditInlineMessageWidgetData(req *EditInlineMessageWidgetDataRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editInlineMessageWidgetData",
+		},
+		Data: map[string]interface{}{
+			"inline_message_id": req.InlineMessageId,
+			"edit_public_data":  req.EditPublicData,
+			"public_data":       req.PublicData,
+			"edit_chat_data":    req.EditChatData,
+			"chat_data":         req.ChatData,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditWidgetDataRequest struct {
+	// Identifier of the shared widget
+	WidgetId JsonInt64 `json:"widget_id"`
+	// New public data of the widget
+	PublicData string `json:"public_data"`
+	// Time during which the public data can be cached, in seconds; 5-3600. Pass 0 to keep the current value, which is 30 by default
+	CacheTime int32 `json:"cache_time"`
+}
+
+// Edits public data of a shared widget created by the bot; for bots only
+func (client *Client) EditWidgetData(req *EditWidgetDataRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editWidgetData",
+		},
+		Data: map[string]interface{}{
+			"widget_id":   req.WidgetId,
+			"public_data": req.PublicData,
+			"cache_time":  req.CacheTime,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditBotProfileWidgetDataRequest struct {
+	// New public data of the widget
+	PublicData string `json:"public_data"`
+	// Time during which the public data can be cached, in seconds; 5-3600. Pass 0 to keep the current value, which is 30 by default
+	CacheTime int32 `json:"cache_time"`
+}
+
+// Edits public data of the profile widget of the bot; for bots only
+func (client *Client) EditBotProfileWidgetData(req *EditBotProfileWidgetDataRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editBotProfileWidgetData",
+		},
+		Data: map[string]interface{}{
+			"public_data": req.PublicData,
+			"cache_time":  req.CacheTime,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditBotProfileWidgetChatDataRequest struct {
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+	// New data of the widget that is specific to the user
+	ChatData string `json:"chat_data"`
+}
+
+// Edits data of the profile widget of the bot that is specific to a user; for bots only
+func (client *Client) EditBotProfileWidgetChatData(req *EditBotProfileWidgetChatDataRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editBotProfileWidgetChatData",
+		},
+		Data: map[string]interface{}{
+			"user_id":   req.UserId,
+			"chat_data": req.ChatData,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditEphemeralMessageRequest struct {
+	// The chat the message belongs to
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the user who received the message
+	ReceiverUserId int64 `json:"receiver_user_id"`
+	// Identifier of the ephemeral message
+	EphemeralMessageId int32 `json:"ephemeral_message_id"`
+	// The new message reply markup; pass null if none
+	ReplyMarkup ReplyMarkup `json:"reply_markup"`
+	// New content of the message; pass null to edit only reply markup. Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo, inputMessageVideoNote, or inputMessageVoiceNote
+	InputMessageContent InputMessageContent `json:"input_message_content"`
+}
+
+// Edits the text, media, or reply markup of an ephemeral message sent by the bot; for bots only
+func (client *Client) EditEphemeralMessage(req *EditEphemeralMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editEphemeralMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":               req.ChatId,
+			"receiver_user_id":      req.ReceiverUserId,
+			"ephemeral_message_id":  req.EphemeralMessageId,
+			"reply_markup":          req.ReplyMarkup,
+			"input_message_content": req.InputMessageContent,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditEphemeralMessageCaptionRequest struct {
+	// The chat the message belongs to
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the user who received the message
+	ReceiverUserId int64 `json:"receiver_user_id"`
+	// Identifier of the ephemeral message
+	EphemeralMessageId int32 `json:"ephemeral_message_id"`
+	// The new message reply markup; pass null if none
+	ReplyMarkup ReplyMarkup `json:"reply_markup"`
+	// New message content caption; pass null to remove the caption; 0-getOption("message_caption_length_max") characters
+	Caption *FormattedText `json:"caption"`
+	// Pass true to show the caption above the media; otherwise, the caption will be shown below the media. May be true only for animation, photo, and video messages
+	ShowCaptionAboveMedia bool `json:"show_caption_above_media"`
+}
+
+// Edits the caption and reply markup of an ephemeral message sent by the bot; for bots only
+func (client *Client) EditEphemeralMessageCaption(req *EditEphemeralMessageCaptionRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editEphemeralMessageCaption",
+		},
+		Data: map[string]interface{}{
+			"chat_id":                  req.ChatId,
+			"receiver_user_id":         req.ReceiverUserId,
+			"ephemeral_message_id":     req.EphemeralMessageId,
+			"reply_markup":             req.ReplyMarkup,
+			"caption":                  req.Caption,
+			"show_caption_above_media": req.ShowCaptionAboveMedia,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ReplyToCallbackQueryWithEphemeralMessageRequest struct {
+	// Identifier of the callback query
+	CallbackQueryId JsonInt64 `json:"callback_query_id"`
+	// Pass true if the ephemeral message must replace the message from which the callback query originated
+	ReplaceCallbackQueryMessage bool `json:"replace_callback_query_message"`
+	// Pass true if the content of the message must be protected from forwarding and saving
+	ProtectContent bool `json:"protect_content"`
+	// The new message reply markup; pass null if none
+	ReplyMarkup ReplyMarkup `json:"reply_markup"`
+	// New content of the message. Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo, inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact
+	InputMessageContent InputMessageContent `json:"input_message_content"`
+}
+
+// Replies to a callback query with an ephemeral message; for bots only. Returns the sent message
+func (client *Client) ReplyToCallbackQueryWithEphemeralMessage(req *ReplyToCallbackQueryWithEphemeralMessageRequest) (*Message, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "replyToCallbackQueryWithEphemeralMessage",
+		},
+		Data: map[string]interface{}{
+			"callback_query_id":              req.CallbackQueryId,
+			"replace_callback_query_message": req.ReplaceCallbackQueryMessage,
+			"protect_content":                req.ProtectContent,
+			"reply_markup":                   req.ReplyMarkup,
+			"input_message_content":          req.InputMessageContent,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalMessage(result.Data)
+}
+
 type EditMessageSchedulingStateRequest struct {
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5640,7 +7752,7 @@ type EditMessageSchedulingStateRequest struct {
 	SchedulingState MessageSchedulingState `json:"scheduling_state"`
 }
 
-// Edits the time when a scheduled message will be sent. Scheduling state of all messages in the same album or forwarded together with the message will be also changed
+// Edits the time when a scheduled message will be sent. The scheduling state of all messages in the same album or forwarded together with the message will also be changed
 func (client *Client) EditMessageSchedulingState(req *EditMessageSchedulingStateRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5663,6 +7775,35 @@ func (client *Client) EditMessageSchedulingState(req *EditMessageSchedulingState
 	return UnmarshalOk(result.Data)
 }
 
+type DeleteMessageEphemeralContentRequest struct {
+	// The chat the message belongs to
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+}
+
+// Removes the ephemeral content of a message and reverts the message state to the original
+func (client *Client) DeleteMessageEphemeralContent(req *DeleteMessageEphemeralContentRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteMessageEphemeralContent",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type SetMessageFactCheckRequest struct {
 	// The channel chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5672,7 +7813,7 @@ type SetMessageFactCheckRequest struct {
 	Text *FormattedText `json:"text"`
 }
 
-// Changes the fact-check of a message. Can be only used if messageProperties.can_set_fact_check == true
+// Changes the fact-check of a message. Can only be used if messageProperties.can_set_fact_check == true
 func (client *Client) SetMessageFactCheck(req *SetMessageFactCheckRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5696,11 +7837,11 @@ func (client *Client) SetMessageFactCheck(req *SetMessageFactCheckRequest) (*Ok,
 }
 
 type SendBusinessMessageRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request
+	// Unique identifier of the business connection on behalf of which to send the request
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Target chat
 	ChatId int64 `json:"chat_id"`
-	// Information about the message to be replied; pass null if none
+	// Information about the message to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Pass true to disable notification for the message
 	DisableNotification bool `json:"disable_notification"`
@@ -5743,11 +7884,11 @@ func (client *Client) SendBusinessMessage(req *SendBusinessMessageRequest) (*Bus
 }
 
 type SendBusinessMessageAlbumRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request
+	// Unique identifier of the business connection on behalf of which to send the request
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Target chat
 	ChatId int64 `json:"chat_id"`
-	// Information about the message to be replied; pass null if none
+	// Information about the message to be replied to; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Pass true to disable notification for the message
 	DisableNotification bool `json:"disable_notification"`
@@ -5759,7 +7900,7 @@ type SendBusinessMessageAlbumRequest struct {
 	InputMessageContents []InputMessageContent `json:"input_message_contents"`
 }
 
-// Sends 2-10 messages grouped together into an album on behalf of a business account; for bots only. Currently, only audio, document, photo and video messages can be grouped into an album. Documents and audio files can be only grouped in an album with messages of the same type. Returns sent messages
+// Sends 2-10 messages grouped together into an album on behalf of a business account; for bots only. Currently, only audio, document, photo, and video messages can be grouped into an album. Documents and audio files can only be grouped in an album with messages of the same type. Returns the sent messages
 func (client *Client) SendBusinessMessageAlbum(req *SendBusinessMessageAlbumRequest) (*BusinessMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5787,7 +7928,7 @@ func (client *Client) SendBusinessMessageAlbum(req *SendBusinessMessageAlbumRequ
 }
 
 type EditBusinessMessageTextRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5795,7 +7936,7 @@ type EditBusinessMessageTextRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New text content of the message. Must be of type inputMessageText
+	// New text content of the message. Must be of the type inputMessageText or inputMessageRichMessage
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
@@ -5825,7 +7966,7 @@ func (client *Client) EditBusinessMessageText(req *EditBusinessMessageTextReques
 }
 
 type EditBusinessMessageLiveLocationRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5833,14 +7974,8 @@ type EditBusinessMessageLiveLocationRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New location content of the message; pass null to stop sharing the live location
-	Location *Location `json:"location"`
-	// New time relative to the message send date, for which the location can be updated, in seconds. If 0x7FFFFFFF specified, then the location can be updated forever. Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days. Pass 0 to keep the current live_period
-	LivePeriod int32 `json:"live_period"`
-	// The new direction in which the location moves, in degrees; 1-360. Pass 0 if unknown
-	Heading int32 `json:"heading"`
-	// The new maximum distance for proximity alerts, in meters (0-100000). Pass 0 if the notification is disabled
-	ProximityAlertRadius int32 `json:"proximity_alert_radius"`
+	// New live location of the message; pass null to stop sharing the live location. If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a day, and the live location expiration date must remain in the next 90 days
+	Location *LiveLocation `json:"location"`
 }
 
 // Edits the content of a live location in a message sent on behalf of a business account; for bots only
@@ -5855,9 +7990,6 @@ func (client *Client) EditBusinessMessageLiveLocation(req *EditBusinessMessageLi
 			"message_id":             req.MessageId,
 			"reply_markup":           req.ReplyMarkup,
 			"location":               req.Location,
-			"live_period":            req.LivePeriod,
-			"heading":                req.Heading,
-			"proximity_alert_radius": req.ProximityAlertRadius,
 		},
 	})
 	if err != nil {
@@ -5872,7 +8004,7 @@ func (client *Client) EditBusinessMessageLiveLocation(req *EditBusinessMessageLi
 }
 
 type EditBusinessMessageChecklistRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5910,7 +8042,7 @@ func (client *Client) EditBusinessMessageChecklist(req *EditBusinessMessageCheck
 }
 
 type EditBusinessMessageMediaRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5918,11 +8050,11 @@ type EditBusinessMessageMediaRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none; for bots only
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto or inputMessageVideo
+	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, or inputMessageVideo
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in a message sent on behalf of a business account; for bots only
+// Edits the media content of a message with a text, an animation, an audio, a document, a photo, or a video in a message sent on behalf of a business account; for bots only
 func (client *Client) EditBusinessMessageMedia(req *EditBusinessMessageMediaRequest) (*BusinessMessage, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -5948,7 +8080,7 @@ func (client *Client) EditBusinessMessageMedia(req *EditBusinessMessageMediaRequ
 }
 
 type EditBusinessMessageCaptionRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -5956,7 +8088,7 @@ type EditBusinessMessageCaptionRequest struct {
 	MessageId int64 `json:"message_id"`
 	// The new message reply markup; pass null if none
 	ReplyMarkup ReplyMarkup `json:"reply_markup"`
-	// New message content caption; pass null to remove caption; 0-getOption("message_caption_length_max") characters
+	// New message content caption; pass null to remove the caption; 0-getOption("message_caption_length_max") characters
 	Caption *FormattedText `json:"caption"`
 	// Pass true to show the caption above the media; otherwise, the caption will be shown below the media. May be true only for animation, photo, and video messages
 	ShowCaptionAboveMedia bool `json:"show_caption_above_media"`
@@ -5989,7 +8121,7 @@ func (client *Client) EditBusinessMessageCaption(req *EditBusinessMessageCaption
 }
 
 type EditBusinessMessageReplyMarkupRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -6024,7 +8156,7 @@ func (client *Client) EditBusinessMessageReplyMarkup(req *EditBusinessMessageRep
 }
 
 type StopBusinessPollRequest struct {
-	// Unique identifier of business connection on behalf of which the message with the poll was sent
+	// Unique identifier of the business connection on behalf of which the message with the poll was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -6059,13 +8191,13 @@ func (client *Client) StopBusinessPoll(req *StopBusinessPollRequest) (*BusinessM
 }
 
 type SetBusinessMessageIsPinnedRequest struct {
-	// Unique identifier of business connection on behalf of which the message was sent
+	// Unique identifier of the business connection on behalf of which the message was sent
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the message
 	MessageId int64 `json:"message_id"`
-	// Pass true to pin the message, pass false to unpin it
+	// Pass true to pin the message; pass false to unpin it
 	IsPinned bool `json:"is_pinned"`
 }
 
@@ -6094,7 +8226,7 @@ func (client *Client) SetBusinessMessageIsPinned(req *SetBusinessMessageIsPinned
 }
 
 type ReadBusinessMessageRequest struct {
-	// Unique identifier of business connection through which the message was received
+	// Unique identifier of the business connection through which the message was received
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The chat the message belongs to
 	ChatId int64 `json:"chat_id"`
@@ -6126,9 +8258,9 @@ func (client *Client) ReadBusinessMessage(req *ReadBusinessMessageRequest) (*Ok,
 }
 
 type DeleteBusinessMessagesRequest struct {
-	// Unique identifier of business connection through which the messages were received
+	// Unique identifier of the business connection through which the messages were received
 	BusinessConnectionId string `json:"business_connection_id"`
-	// Identifier of the messages
+	// Identifiers of the messages
 	MessageIds []int64 `json:"message_ids"`
 }
 
@@ -6161,7 +8293,7 @@ type EditBusinessStoryRequest struct {
 	StoryId int32 `json:"story_id"`
 	// New content of the story
 	Content InputStoryContent `json:"content"`
-	// New clickable rectangle areas to be shown on the story media
+	// New clickable rectangular areas to be shown on the story media
 	Areas *InputStoryAreas `json:"areas"`
 	// New story caption
 	Caption *FormattedText `json:"caption"`
@@ -6196,7 +8328,7 @@ func (client *Client) EditBusinessStory(req *EditBusinessStoryRequest) (*Story, 
 }
 
 type DeleteBusinessStoryRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Identifier of the story to delete
 	StoryId int32 `json:"story_id"`
@@ -6225,7 +8357,7 @@ func (client *Client) DeleteBusinessStory(req *DeleteBusinessStoryRequest) (*Ok,
 }
 
 type SetBusinessAccountNameRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The new value of the first name for the business account; 1-64 characters
 	FirstName string `json:"first_name"`
@@ -6257,7 +8389,7 @@ func (client *Client) SetBusinessAccountName(req *SetBusinessAccountNameRequest)
 }
 
 type SetBusinessAccountBioRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The new value of the bio; 0-getOption("bio_length_max") characters without line feeds
 	Bio string `json:"bio"`
@@ -6286,7 +8418,7 @@ func (client *Client) SetBusinessAccountBio(req *SetBusinessAccountBioRequest) (
 }
 
 type SetBusinessAccountProfilePhotoRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Profile photo to set; pass null to remove the photo
 	Photo InputChatPhoto `json:"photo"`
@@ -6318,7 +8450,7 @@ func (client *Client) SetBusinessAccountProfilePhoto(req *SetBusinessAccountProf
 }
 
 type SetBusinessAccountUsernameRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The new value of the username
 	Username string `json:"username"`
@@ -6347,7 +8479,7 @@ func (client *Client) SetBusinessAccountUsername(req *SetBusinessAccountUsername
 }
 
 type SetBusinessAccountGiftSettingsRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The new settings
 	Settings *GiftSettings `json:"settings"`
@@ -6376,7 +8508,7 @@ func (client *Client) SetBusinessAccountGiftSettings(req *SetBusinessAccountGift
 }
 
 type GetBusinessAccountStarAmountRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 }
 
@@ -6402,7 +8534,7 @@ func (client *Client) GetBusinessAccountStarAmount(req *GetBusinessAccountStarAm
 }
 
 type TransferBusinessAccountStarsRequest struct {
-	// Unique identifier of business connection
+	// Unique identifier of the business connection
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Number of Telegram Stars to transfer
 	StarCount int64 `json:"star_count"`
@@ -6435,7 +8567,7 @@ type CheckQuickReplyShortcutNameRequest struct {
 	Name string `json:"name"`
 }
 
-// Checks validness of a name for a quick reply shortcut. Can be called synchronously
+// Checks the validity of a name for a quick reply shortcut. Can be called synchronously
 func CheckQuickReplyShortcutName(req *CheckQuickReplyShortcutNameRequest) (*Ok, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -6457,7 +8589,7 @@ func CheckQuickReplyShortcutName(req *CheckQuickReplyShortcutNameRequest) (*Ok, 
 }
 
 // deprecated
-// Checks validness of a name for a quick reply shortcut. Can be called synchronously
+// Checks the validity of a name for a quick reply shortcut. Can be called synchronously
 func (client *Client) CheckQuickReplyShortcutName(req *CheckQuickReplyShortcutNameRequest) (*Ok, error) {
 	return CheckQuickReplyShortcutName(req)
 }
@@ -6484,11 +8616,11 @@ func (client *Client) LoadQuickReplyShortcuts() (*Ok, error) {
 type SetQuickReplyShortcutNameRequest struct {
 	// Unique identifier of the quick reply shortcut
 	ShortcutId int32 `json:"shortcut_id"`
-	// New name for the shortcut. Use checkQuickReplyShortcutName to check its validness
+	// New name for the shortcut. Use checkQuickReplyShortcutName to check its validity
 	Name string `json:"name"`
 }
 
-// Changes name of a quick reply shortcut
+// Changes the name of a quick reply shortcut
 func (client *Client) SetQuickReplyShortcutName(req *SetQuickReplyShortcutNameRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6595,7 +8727,7 @@ type DeleteQuickReplyShortcutMessagesRequest struct {
 	MessageIds []int64 `json:"message_ids"`
 }
 
-// Deletes specified quick reply messages
+// Deletes the specified quick reply messages
 func (client *Client) DeleteQuickReplyShortcutMessages(req *DeleteQuickReplyShortcutMessagesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6620,13 +8752,13 @@ func (client *Client) DeleteQuickReplyShortcutMessages(req *DeleteQuickReplyShor
 type AddQuickReplyShortcutMessageRequest struct {
 	// Name of the target shortcut
 	ShortcutName string `json:"shortcut_name"`
-	// Identifier of a quick reply message in the same shortcut to be replied; pass 0 if none
+	// Identifier of a quick reply message in the same shortcut to be replied to; pass 0 if none
 	ReplyToMessageId int64 `json:"reply_to_message_id"`
-	// The content of the message to be added; inputMessagePaidMedia, inputMessageForwarded and inputMessageLocation with live_period aren't supported
+	// The content of the message to be added; inputMessagePaidMedia, inputMessageForwarded, and inputMessageLiveLocation aren't supported
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Adds a message to a quick reply shortcut. If shortcut doesn't exist and there are less than getOption("quick_reply_shortcut_count_max") shortcuts, then a new shortcut is created. The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding the new message. Returns the added message
+// Adds a message to a quick reply shortcut. If the shortcut doesn't exist and there are fewer than getOption("quick_reply_shortcut_count_max") shortcuts, then a new shortcut is created. The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding the new message. Returns the added message
 func (client *Client) AddQuickReplyShortcutMessage(req *AddQuickReplyShortcutMessageRequest) (*QuickReplyMessage, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6652,17 +8784,17 @@ func (client *Client) AddQuickReplyShortcutMessage(req *AddQuickReplyShortcutMes
 type AddQuickReplyShortcutInlineQueryResultMessageRequest struct {
 	// Name of the target shortcut
 	ShortcutName string `json:"shortcut_name"`
-	// Identifier of a quick reply message in the same shortcut to be replied; pass 0 if none
+	// Identifier of a quick reply message in the same shortcut to be replied to; pass 0 if none
 	ReplyToMessageId int64 `json:"reply_to_message_id"`
 	// Identifier of the inline query
 	QueryId JsonInt64 `json:"query_id"`
 	// Identifier of the inline query result
 	ResultId string `json:"result_id"`
-	// Pass true to hide the bot, via which the message is sent. Can be used only for bots getOption("animation_search_bot_username"), getOption("photo_search_bot_username"), and getOption("venue_search_bot_username")
+	// Pass true to hide the bot via which the message is sent. Can be used only for bots getOption("animation_search_bot_username") and getOption("photo_search_bot_username")
 	HideViaBot bool `json:"hide_via_bot"`
 }
 
-// Adds a message to a quick reply shortcut via inline bot. If shortcut doesn't exist and there are less than getOption("quick_reply_shortcut_count_max") shortcuts, then a new shortcut is created. The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding the new message. Returns the added message
+// Adds a message to a quick reply shortcut via an inline bot. If the shortcut doesn't exist and there are fewer than getOption("quick_reply_shortcut_count_max") shortcuts, then a new shortcut is created. The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding the new message. Returns the added message
 func (client *Client) AddQuickReplyShortcutInlineQueryResultMessage(req *AddQuickReplyShortcutInlineQueryResultMessageRequest) (*QuickReplyMessage, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6690,13 +8822,13 @@ func (client *Client) AddQuickReplyShortcutInlineQueryResultMessage(req *AddQuic
 type AddQuickReplyShortcutMessageAlbumRequest struct {
 	// Name of the target shortcut
 	ShortcutName string `json:"shortcut_name"`
-	// Identifier of a quick reply message in the same shortcut to be replied; pass 0 if none
+	// Identifier of a quick reply message in the same shortcut to be replied to; pass 0 if none
 	ReplyToMessageId int64 `json:"reply_to_message_id"`
 	// Contents of messages to be sent. At most 10 messages can be added to an album. All messages must have the same value of show_caption_above_media
 	InputMessageContents []InputMessageContent `json:"input_message_contents"`
 }
 
-// Adds 2-10 messages grouped together into an album to a quick reply shortcut. Currently, only audio, document, photo and video messages can be grouped into an album. Documents and audio files can be only grouped in an album with messages of the same type. Returns sent messages
+// Adds 2-10 messages grouped together into an album to a quick reply shortcut. Currently, only audio, document, photo, and video messages can be grouped into an album. Documents and audio files can only be grouped in an album with messages of the same type. Returns the sent messages
 func (client *Client) AddQuickReplyShortcutMessageAlbum(req *AddQuickReplyShortcutMessageAlbumRequest) (*QuickReplyMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6722,11 +8854,11 @@ func (client *Client) AddQuickReplyShortcutMessageAlbum(req *AddQuickReplyShortc
 type ReaddQuickReplyShortcutMessagesRequest struct {
 	// Name of the target shortcut
 	ShortcutName string `json:"shortcut_name"`
-	// Identifiers of the quick reply messages to readd. Message identifiers must be in a strictly increasing order
+	// Identifiers of the quick reply messages to re-add. Message identifiers must be in a strictly increasing order
 	MessageIds []int64 `json:"message_ids"`
 }
 
-// Readds quick reply messages which failed to add. Can be called only for messages for which messageSendingStateFailed.can_retry is true and after specified in messageSendingStateFailed.retry_after time passed. If a message is readded, the corresponding failed to send message is deleted. Returns the sent messages in the same order as the message identifiers passed in message_ids. If a message can't be readded, null will be returned instead of the message
+// Re-adds quick reply messages that failed to add. Can be called only for messages for which messageSendingStateFailed.can_retry is true and after the time specified in messageSendingStateFailed.retry_after has passed. If a message is re-added, the corresponding message that failed to send is deleted. Returns the sent messages in the same order as the message identifiers passed in message_ids. If a message can't be re-added, null will be returned instead of the message
 func (client *Client) ReaddQuickReplyShortcutMessages(req *ReaddQuickReplyShortcutMessagesRequest) (*QuickReplyMessages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6753,11 +8885,11 @@ type EditQuickReplyMessageRequest struct {
 	ShortcutId int32 `json:"shortcut_id"`
 	// Identifier of the message
 	MessageId int64 `json:"message_id"`
-	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageChecklist, inputMessageDocument, inputMessagePhoto, inputMessageText, or inputMessageVideo
+	// New content of the message. Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageChecklist, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageText, or inputMessageVideo
 	InputMessageContent InputMessageContent `json:"input_message_content"`
 }
 
-// Asynchronously edits the text, media or caption of a quick reply message. Use quickReplyMessage.can_be_edited to check whether a message can be edited. Media message can be edited only to a media message. Checklist messages can be edited only to a checklist message. The type of message content in an album can't be changed with exception of replacing a photo with a video or vice versa
+// Asynchronously edits the text, media, or caption of a quick reply message. Use quickReplyMessage.can_be_edited to check whether a message can be edited. A media message can be edited only to a media message. Checklist messages can be edited only to a checklist message. The type of message content in an album can't be changed with the exception of replacing a photo with a video or vice versa
 func (client *Client) EditQuickReplyMessage(req *EditQuickReplyMessageRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6780,7 +8912,149 @@ func (client *Client) EditQuickReplyMessage(req *EditQuickReplyMessageRequest) (
 	return UnmarshalOk(result.Data)
 }
 
-// Returns the list of custom emoji, which can be used as forum topic icon by all users
+type LoadChatWelcomeMessagesRequest struct {
+	// The identifier of the chat
+	ChatId int64 `json:"chat_id"`
+}
+
+// Loads welcome messages of a chat; requires can_send_welcome_messages administrator right in the chat. The loaded messages will be sent through updateChatWelcomeMessages
+func (client *Client) LoadChatWelcomeMessages(req *LoadChatWelcomeMessagesRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "loadChatWelcomeMessages",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type AddChatWelcomeMessageRequest struct {
+	// The identifier of the chat
+	ChatId int64 `json:"chat_id"`
+	// The content of the message to be sent. Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo, inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact
+	InputMessageContent InputMessageContent `json:"input_message_content"`
+}
+
+// Adds a message to the list of welcome messages of a chat; requires can_send_welcome_messages administrator right in the chat. There can be up to getOption("welcome_message_count_max") welcome messages in a chat
+func (client *Client) AddChatWelcomeMessage(req *AddChatWelcomeMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "addChatWelcomeMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":               req.ChatId,
+			"input_message_content": req.InputMessageContent,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type EditChatWelcomeMessageRequest struct {
+	// The identifier of the chat
+	ChatId int64 `json:"chat_id"`
+	// The identifier of the welcome message
+	WelcomeMessageId int32 `json:"welcome_message_id"`
+	// New content of the message. Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio, inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo, inputMessageVideoNote, or inputMessageVoiceNote
+	InputMessageContent InputMessageContent `json:"input_message_content"`
+}
+
+// Edits a welcome message of a chat; requires can_send_welcome_messages administrator right in the chat
+func (client *Client) EditChatWelcomeMessage(req *EditChatWelcomeMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editChatWelcomeMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":               req.ChatId,
+			"welcome_message_id":    req.WelcomeMessageId,
+			"input_message_content": req.InputMessageContent,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteChatWelcomeMessageRequest struct {
+	// The identifier of the chat
+	ChatId int64 `json:"chat_id"`
+	// The identifier of the welcome message
+	WelcomeMessageId int32 `json:"welcome_message_id"`
+}
+
+// Deletes a welcome message of a chat; requires can_send_welcome_messages administrator right in the chat
+func (client *Client) DeleteChatWelcomeMessage(req *DeleteChatWelcomeMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteChatWelcomeMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":            req.ChatId,
+			"welcome_message_id": req.WelcomeMessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteAllChatWelcomeMessagesRequest struct {
+	// The identifier of the chat
+	ChatId int64 `json:"chat_id"`
+}
+
+// Deletes all welcome messages of a chat; requires can_send_welcome_messages administrator right in the chat
+func (client *Client) DeleteAllChatWelcomeMessages(req *DeleteAllChatWelcomeMessagesRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteAllChatWelcomeMessages",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns the list of custom emoji that can be used as forum topic icon by all users
 func (client *Client) GetForumTopicDefaultIcons() (*Stickers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6806,7 +9080,7 @@ type CreateForumTopicRequest struct {
 	Name string `json:"name"`
 	// Pass true if the name of the topic wasn't entered explicitly; for chats with bots only
 	IsNameImplicit bool `json:"is_name_implicit"`
-	// Icon of the topic. Icon color must be one of 0x6FB9F0, 0xFFD67E, 0xCB86DB, 0x8EEE98, 0xFF93B2, or 0xFB6F5F. Telegram Premium users can use any custom emoji as topic icon, other users can use only a custom emoji returned by getForumTopicDefaultIcons
+	// Icon of the topic. The icon color must be one of 0x6FB9F0, 0xFFD67E, 0xCB86DB, 0x8EEE98, 0xFF93B2, or 0xFB6F5F. Telegram Premium users can use any custom emoji as topic icon; other users can use only a custom emoji returned by getForumTopicDefaultIcons
 	Icon *ForumTopicIcon `json:"icon"`
 }
 
@@ -6841,13 +9115,13 @@ type EditForumTopicRequest struct {
 	ForumTopicId int32 `json:"forum_topic_id"`
 	// New name of the topic; 0-128 characters. If empty, the previous topic name is kept
 	Name string `json:"name"`
-	// Pass true to edit the icon of the topic. Icon of the General topic can't be edited
+	// Pass true to edit the icon of the topic. The icon of the General topic can't be edited
 	EditIconCustomEmoji bool `json:"edit_icon_custom_emoji"`
-	// Identifier of the new custom emoji for topic icon; pass 0 to remove the custom emoji. Ignored if edit_icon_custom_emoji is false. Telegram Premium users can use any custom emoji, other users can use only a custom emoji returned by getForumTopicDefaultIcons
+	// Identifier of the new custom emoji for the topic icon; pass 0 to remove the custom emoji. Ignored if edit_icon_custom_emoji is false. Telegram Premium users can use any custom emoji; other users can use only a custom emoji returned by getForumTopicDefaultIcons
 	IconCustomEmojiId JsonInt64 `json:"icon_custom_emoji_id"`
 }
 
-// Edits title and icon of a topic in a forum supergroup chat or a chat with a bot with topics; for supergroup chats requires can_manage_topics administrator right unless the user is creator of the topic
+// Edits the title and icon of a topic in a forum supergroup chat or a chat with a bot with topics; for supergroup chats, requires can_manage_topics administrator right unless the user is the creator of the topic
 func (client *Client) EditForumTopic(req *EditForumTopicRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6914,7 +9188,7 @@ type GetForumTopicHistoryRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns messages in a topic in a forum supergroup chat or a chat with a bot with topics. The messages are returned in reverse chronological order (i.e., in order of decreasing message_id). For optimal performance, the number of returned messages is chosen by TDLib
+// Returns messages in a topic in a forum supergroup chat or a chat with a bot with topics. The messages are returned in reverse chronological order (i.e., in order of decreasing message.id). For optimal performance, the number of returned messages is chosen by TDLib
 func (client *Client) GetForumTopicHistory(req *GetForumTopicHistoryRequest) (*Messages, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6946,7 +9220,7 @@ type GetForumTopicLinkRequest struct {
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
-// Returns an HTTPS link to a topic in a forum supergroup chat. This is an offline method
+// Returns an HTTPS link to a topic in a forum supergroup chat or a chat with a bot. This is an offline method
 func (client *Client) GetForumTopicLink(req *GetForumTopicLinkRequest) (*MessageLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6973,6 +9247,12 @@ type GetForumTopicsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Query to search for in the forum topic's name
 	Query string `json:"query"`
+	// If non-zero, then only topics with the icon with the given custom emoji identifier will be returned; must be 0 in chats with bots
+	IconCustomEmojiId JsonInt64 `json:"icon_custom_emoji_id"`
+	// Pass true to exclude open topics; must be false in chats with bots
+	ExcludeOpen bool `json:"exclude_open"`
+	// Pass true to exclude closed topics; must be false in chats with bots
+	ExcludeClosed bool `json:"exclude_closed"`
 	// The date starting from which the results need to be fetched. Use 0 or any date in the future to get results from the last topic
 	OffsetDate int32 `json:"offset_date"`
 	// The message identifier of the last message in the last found topic, or 0 for the first request
@@ -6983,7 +9263,7 @@ type GetForumTopicsRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns found forum topics in a forum supergroup chat or a chat with a bot with topics. This is a temporary method for getting information about topic list from the server
+// Returns found forum topics in a forum supergroup chat or a chat with a bot with topics. This is a temporary method for getting information about the topic list from the server
 func (client *Client) GetForumTopics(req *GetForumTopicsRequest) (*ForumTopics, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -6992,6 +9272,9 @@ func (client *Client) GetForumTopics(req *GetForumTopicsRequest) (*ForumTopics, 
 		Data: map[string]interface{}{
 			"chat_id":               req.ChatId,
 			"query":                 req.Query,
+			"icon_custom_emoji_id":  req.IconCustomEmojiId,
+			"exclude_open":          req.ExcludeOpen,
+			"exclude_closed":        req.ExcludeClosed,
 			"offset_date":           req.OffsetDate,
 			"offset_message_id":     req.OffsetMessageId,
 			"offset_forum_topic_id": req.OffsetForumTopicId,
@@ -7007,6 +9290,32 @@ func (client *Client) GetForumTopics(req *GetForumTopicsRequest) (*ForumTopics, 
 	}
 
 	return UnmarshalForumTopics(result.Data)
+}
+
+type GetForumTopicPopularIconsRequest struct {
+	// Identifier of the chat
+	ChatId int64 `json:"chat_id"`
+}
+
+// Returns the list of custom emoji that are most often used as icons of recent topics in a forum supergroup chat
+func (client *Client) GetForumTopicPopularIcons(req *GetForumTopicPopularIconsRequest) (*Stickers, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getForumTopicPopularIcons",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalStickers(result.Data)
 }
 
 type SetForumTopicNotificationSettingsRequest struct {
@@ -7050,7 +9359,7 @@ type ToggleForumTopicIsClosedRequest struct {
 	IsClosed bool `json:"is_closed"`
 }
 
-// Toggles whether a topic is closed in a forum supergroup chat; requires can_manage_topics administrator right in the supergroup unless the user is creator of the topic
+// Toggles whether a topic is closed in a forum supergroup chat; requires can_manage_topics administrator right in the supergroup unless the user is the creator of the topic
 func (client *Client) ToggleForumTopicIsClosed(req *ToggleForumTopicIsClosedRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7080,7 +9389,7 @@ type ToggleGeneralForumTopicIsHiddenRequest struct {
 	IsHidden bool `json:"is_hidden"`
 }
 
-// Toggles whether a General topic is hidden in a forum supergroup chat; requires can_manage_topics administrator right in the supergroup
+// Toggles whether the General topic is hidden in a forum supergroup chat; requires can_manage_topics administrator right in the supergroup
 func (client *Client) ToggleGeneralForumTopicIsHidden(req *ToggleGeneralForumTopicIsHiddenRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7170,7 +9479,7 @@ type DeleteForumTopicRequest struct {
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
-// Deletes all messages from a topic in a forum supergroup chat or a chat with a bot with topics; requires can_delete_messages administrator right in the supergroup unless the user is creator of the topic, the topic has no messages from other users and has at most 11 messages
+// Deletes all messages from a topic in a forum supergroup chat or a chat with a bot with topics; requires can_delete_messages administrator right in the supergroup unless the user is the creator of the topic, the topic has no messages from other users and has at most 11 messages
 func (client *Client) DeleteForumTopic(req *DeleteForumTopicRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7195,7 +9504,7 @@ func (client *Client) DeleteForumTopic(req *DeleteForumTopicRequest) (*Ok, error
 type ReadAllForumTopicMentionsRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Forum topic identifier in which mentions are marked as read
+	// Identifier of the forum topic in which mentions are marked as read
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
@@ -7224,7 +9533,7 @@ func (client *Client) ReadAllForumTopicMentions(req *ReadAllForumTopicMentionsRe
 type ReadAllForumTopicReactionsRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Forum topic identifier in which reactions are marked as read
+	// Identifier of the forum topic in which reactions are marked as read
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
@@ -7253,7 +9562,7 @@ func (client *Client) ReadAllForumTopicReactions(req *ReadAllForumTopicReactions
 type ReadAllForumTopicPollVotesRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Forum topic identifier in which poll votes are marked as read
+	// Identifier of the forum topic in which poll votes are marked as read
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
@@ -7282,7 +9591,7 @@ func (client *Client) ReadAllForumTopicPollVotes(req *ReadAllForumTopicPollVotes
 type UnpinAllForumTopicMessagesRequest struct {
 	// Identifier of the chat
 	ChatId int64 `json:"chat_id"`
-	// Forum topic identifier in which messages will be unpinned
+	// Identifier of the forum topic in which messages will be unpinned
 	ForumTopicId int32 `json:"forum_topic_id"`
 }
 
@@ -7308,7 +9617,7 @@ func (client *Client) UnpinAllForumTopicMessages(req *UnpinAllForumTopicMessages
 	return UnmarshalOk(result.Data)
 }
 
-// Returns parameters for creating of a new passkey as JSON-serialized string
+// Returns parameters for creating a new passkey as a JSON-serialized string
 func (client *Client) GetPasskeyParameters() (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7334,7 +9643,7 @@ type AddLoginPasskeyRequest struct {
 	AttestationObject []byte `json:"attestation_object"`
 }
 
-// Adds a passkey allowed to be used for the login by the current user and returns the added passkey. Call getPasskeyParameters to get parameters for creating of the passkey
+// Adds a passkey allowed to be used for the login by the current user and returns the added passkey. Call getPasskeyParameters to get parameters for creating the passkey
 func (client *Client) AddLoginPasskey(req *AddLoginPasskeyRequest) (*Passkey, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7451,11 +9760,11 @@ type GetMessageAvailableReactionsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the message
 	MessageId int64 `json:"message_id"`
-	// Number of reaction per row, 5-25
+	// Number of reactions per row; 5-25
 	RowSize int32 `json:"row_size"`
 }
 
-// Returns reactions, which can be added to a message. The list can change after updateActiveEmojiReactions, updateChatAvailableReactions for the chat, or updateMessageInteractionInfo for the message
+// Returns reactions that can be added to a message. The list can change after updateActiveEmojiReactions, updateChatAvailableReactions for the chat, or updateMessageInteractionInfo for the message
 func (client *Client) GetMessageAvailableReactions(req *GetMessageAvailableReactionsRequest) (*AvailableReactions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7567,12 +9876,73 @@ func (client *Client) RemoveMessageReaction(req *RemoveMessageReactionRequest) (
 	return UnmarshalOk(result.Data)
 }
 
+type DeleteAllRecentMessageReactionsFromSenderRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the sender of reactions to delete
+	SenderId MessageSender `json:"sender_id"`
+}
+
+// Deletes all recent reactions added by the specified sender in a chat. Supported only for basic groups and supergroups; requires can_delete_messages administrator right
+func (client *Client) DeleteAllRecentMessageReactionsFromSender(req *DeleteAllRecentMessageReactionsFromSenderRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteAllRecentMessageReactionsFromSender",
+		},
+		Data: map[string]interface{}{
+			"chat_id":   req.ChatId,
+			"sender_id": req.SenderId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteMessageReactionsFromSenderRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message containing the reactions. Use messageProperties.can_delete_reactions to check whether the method can be used for a message
+	MessageId int64 `json:"message_id"`
+	// Identifier of the sender of reactions to delete
+	SenderId MessageSender `json:"sender_id"`
+}
+
+// Deletes all reactions added by the specified sender on a message
+func (client *Client) DeleteMessageReactionsFromSender(req *DeleteMessageReactionsFromSenderRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteMessageReactionsFromSender",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+			"sender_id":  req.SenderId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type GetChatAvailablePaidMessageReactionSendersRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns the list of message sender identifiers, which can be used to send a paid reaction in a chat
+// Returns the list of message sender identifiers that can be used to send a paid reaction in a chat
 func (client *Client) GetChatAvailablePaidMessageReactionSenders(req *GetChatAvailablePaidMessageReactionSendersRequest) (*MessageSenders, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7600,7 +9970,7 @@ type AddPendingPaidMessageReactionRequest struct {
 	MessageId int64 `json:"message_id"`
 	// Number of Telegram Stars to be used for the reaction. The total number of pending paid reactions must not exceed getOption("paid_reaction_star_count_max")
 	StarCount int64 `json:"star_count"`
-	// Type of the paid reaction; pass null if the user didn't choose reaction type explicitly, for example, the reaction is set from the message bubble
+	// Type of the paid reaction; pass null if the user didn't choose the reaction type explicitly, for example, if the reaction is set from the message bubble
 	Type PaidReactionType `json:"type"`
 }
 
@@ -7695,7 +10065,7 @@ type SetPaidMessageReactionTypeRequest struct {
 	Type PaidReactionType `json:"type"`
 }
 
-// Changes type of paid message reaction of the current user on a message. The message must have paid reaction added by the current user
+// Changes the type of the paid message reaction of the current user on a message. The message must have a paid reaction added by the current user
 func (client *Client) SetPaidMessageReactionType(req *SetPaidMessageReactionTypeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7760,7 +10130,7 @@ type GetMessageAddedReactionsRequest struct {
 	MessageId int64 `json:"message_id"`
 	// Type of the reactions to return; pass null to return all added reactions; reactionTypePaid isn't supported
 	ReactionType ReactionType `json:"reaction_type"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of reactions to be returned; must be positive and can't be greater than 100
 	Limit int32 `json:"limit"`
@@ -7796,7 +10166,7 @@ type SetDefaultReactionTypeRequest struct {
 	ReactionType ReactionType `json:"reaction_type"`
 }
 
-// Changes type of default reaction for the current user
+// Changes the type of the default reaction for the current user
 func (client *Client) SetDefaultReactionType(req *SetDefaultReactionTypeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7818,7 +10188,7 @@ func (client *Client) SetDefaultReactionType(req *SetDefaultReactionTypeRequest)
 }
 
 type GetSavedMessagesTagsRequest struct {
-	// Identifier of Saved Messages topic which tags will be returned; pass 0 to get all Saved Messages tags
+	// Identifier of the Saved Messages topic whose tags will be returned; pass 0 to get all Saved Messages tags
 	SavedMessagesTopicId int64 `json:"saved_messages_topic_id"`
 }
 
@@ -7844,13 +10214,13 @@ func (client *Client) GetSavedMessagesTags(req *GetSavedMessagesTagsRequest) (*S
 }
 
 type SetSavedMessagesTagLabelRequest struct {
-	// The tag which label will be changed
+	// The tag whose label will be changed
 	Tag ReactionType `json:"tag"`
 	// New label for the tag; 0-12 characters
 	Label string `json:"label"`
 }
 
-// Changes label of a Saved Messages tag; for Telegram Premium users only
+// Changes the label of a Saved Messages tag; for Telegram Premium users only
 func (client *Client) SetSavedMessagesTagLabel(req *SetSavedMessagesTagLabelRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -7907,7 +10277,7 @@ type SearchQuoteRequest struct {
 	QuotePosition int32 `json:"quote_position"`
 }
 
-// Searches for a given quote in a text. Returns found quote start position in UTF-16 code units. Returns a 404 error if the quote is not found. Can be called synchronously
+// Searches for a given quote in a text. Returns the start position of the found quote in UTF-16 code units. Returns a 404 error if the quote is not found. Can be called synchronously
 func SearchQuote(req *SearchQuoteRequest) (*FoundPosition, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -7931,7 +10301,7 @@ func SearchQuote(req *SearchQuoteRequest) (*FoundPosition, error) {
 }
 
 // deprecated
-// Searches for a given quote in a text. Returns found quote start position in UTF-16 code units. Returns a 404 error if the quote is not found. Can be called synchronously
+// Searches for a given quote in a text. Returns the start position of the found quote in UTF-16 code units. Returns a 404 error if the quote is not found. Can be called synchronously
 func (client *Client) SearchQuote(req *SearchQuoteRequest) (*FoundPosition, error) {
 	return SearchQuote(req)
 }
@@ -7941,7 +10311,7 @@ type GetTextEntitiesRequest struct {
 	Text string `json:"text"`
 }
 
-// Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, URLs, and email addresses) found in the text. Can be called synchronously
+// Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, TON blockchain addresses, URLs, and email addresses) found in the text. Can be called synchronously
 func GetTextEntities(req *GetTextEntitiesRequest) (*TextEntities, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -7963,9 +10333,41 @@ func GetTextEntities(req *GetTextEntitiesRequest) (*TextEntities, error) {
 }
 
 // deprecated
-// Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, URLs, and email addresses) found in the text. Can be called synchronously
+// Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, TON blockchain addresses, URLs, and email addresses) found in the text. Can be called synchronously
 func (client *Client) GetTextEntities(req *GetTextEntitiesRequest) (*TextEntities, error) {
 	return GetTextEntities(req)
+}
+
+type GetTextEmojiRangesRequest struct {
+	// The text in which to look for emoji
+	Text string `json:"text"`
+}
+
+// Returns positions of all emoji found in the text in order of their appearance. Can be called synchronously
+func GetTextEmojiRanges(req *GetTextEmojiRangesRequest) (*TextRanges, error) {
+	result, err := Execute(Request{
+		meta: meta{
+			Type: "getTextEmojiRanges",
+		},
+		Data: map[string]interface{}{
+			"text": req.Text,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTextRanges(result.Data)
+}
+
+// deprecated
+// Returns positions of all emoji found in the text in order of their appearance. Can be called synchronously
+func (client *Client) GetTextEmojiRanges(req *GetTextEmojiRangesRequest) (*TextRanges, error) {
+	return GetTextEmojiRanges(req)
 }
 
 type ParseTextEntitiesRequest struct {
@@ -8072,7 +10474,7 @@ type GetCountryFlagEmojiRequest struct {
 	CountryCode string `json:"country_code"`
 }
 
-// Returns an emoji for the given country. Returns an empty string on failure. Can be called synchronously
+// Returns an emoji for the flag of the given country. Returns an empty string on failure. Can be called synchronously
 func GetCountryFlagEmoji(req *GetCountryFlagEmojiRequest) (*Text, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -8094,7 +10496,7 @@ func GetCountryFlagEmoji(req *GetCountryFlagEmojiRequest) (*Text, error) {
 }
 
 // deprecated
-// Returns an emoji for the given country. Returns an empty string on failure. Can be called synchronously
+// Returns an emoji for the flag of the given country. Returns an empty string on failure. Can be called synchronously
 func (client *Client) GetCountryFlagEmoji(req *GetCountryFlagEmojiRequest) (*Text, error) {
 	return GetCountryFlagEmoji(req)
 }
@@ -8253,7 +10655,7 @@ type GetJsonValueRequest struct {
 	Json string `json:"json"`
 }
 
-// Converts a JSON-serialized string to corresponding JsonValue object. Can be called synchronously
+// Converts a JSON-serialized string to the corresponding JsonValue object. Can be called synchronously
 func GetJsonValue(req *GetJsonValueRequest) (JsonValue, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -8296,7 +10698,7 @@ func GetJsonValue(req *GetJsonValueRequest) (JsonValue, error) {
 }
 
 // deprecated
-// Converts a JSON-serialized string to corresponding JsonValue object. Can be called synchronously
+// Converts a JSON-serialized string to the corresponding JsonValue object. Can be called synchronously
 func (client *Client) GetJsonValue(req *GetJsonValueRequest) (JsonValue, error) {
 	return GetJsonValue(req)
 }
@@ -8306,7 +10708,7 @@ type GetJsonStringRequest struct {
 	JsonValue JsonValue `json:"json_value"`
 }
 
-// Converts a JsonValue object to corresponding JSON-serialized string. Can be called synchronously
+// Converts a JsonValue object to the corresponding JSON-serialized string. Can be called synchronously
 func GetJsonString(req *GetJsonStringRequest) (*Text, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -8328,7 +10730,7 @@ func GetJsonString(req *GetJsonStringRequest) (*Text, error) {
 }
 
 // deprecated
-// Converts a JsonValue object to corresponding JSON-serialized string. Can be called synchronously
+// Converts a JsonValue object to the corresponding JSON-serialized string. Can be called synchronously
 func (client *Client) GetJsonString(req *GetJsonStringRequest) (*Text, error) {
 	return GetJsonString(req)
 }
@@ -8338,7 +10740,7 @@ type GetThemeParametersJsonStringRequest struct {
 	Theme *ThemeParameters `json:"theme"`
 }
 
-// Converts a themeParameters object to corresponding JSON-serialized string. Can be called synchronously
+// Converts a themeParameters object to the corresponding JSON-serialized string. Can be called synchronously
 func GetThemeParametersJsonString(req *GetThemeParametersJsonStringRequest) (*Text, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -8360,7 +10762,7 @@ func GetThemeParametersJsonString(req *GetThemeParametersJsonStringRequest) (*Te
 }
 
 // deprecated
-// Converts a themeParameters object to corresponding JSON-serialized string. Can be called synchronously
+// Converts a themeParameters object to the corresponding JSON-serialized string. Can be called synchronously
 func (client *Client) GetThemeParametersJsonString(req *GetThemeParametersJsonStringRequest) (*Text, error) {
 	return GetThemeParametersJsonString(req)
 }
@@ -8434,7 +10836,7 @@ type SetPollAnswerRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the message containing the poll
 	MessageId int64 `json:"message_id"`
-	// 0-based identifiers of answer options, chosen by the user. User can choose more than 1 answer option only is the poll allows multiple answers
+	// 0-based identifiers of answer options chosen by the user. The user can choose more than 1 answer option only if the poll allows multiple answers
 	OptionIds []int32 `json:"option_ids"`
 }
 
@@ -8474,7 +10876,7 @@ type GetPollVotersRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns message senders voted for the specified option in a poll; use poll.can_get_voters to check whether the method can be used. For optimal performance, the number of returned users is chosen by TDLib
+// Returns message senders who voted for the specified option in a poll; use poll.can_get_voters to check whether the method can be used. For optimal performance, the number of returned users is chosen by TDLib
 func (client *Client) GetPollVoters(req *GetPollVotersRequest) (*PollVoters, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8497,6 +10899,38 @@ func (client *Client) GetPollVoters(req *GetPollVotersRequest) (*PollVoters, err
 	}
 
 	return UnmarshalPollVoters(result.Data)
+}
+
+type GetPollVoteStatisticsRequest struct {
+	// Identifier of the chat to which the poll belongs
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the message containing the poll. Use messageProperties.can_get_poll_vote_statistics to check whether the method can be used for a message
+	MessageId int64 `json:"message_id"`
+	// Pass true if a dark theme is used by the application
+	IsDark bool `json:"is_dark"`
+}
+
+// Returns statistics of poll votes in a poll
+func (client *Client) GetPollVoteStatistics(req *GetPollVoteStatisticsRequest) (*PollVoteStatistics, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getPollVoteStatistics",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+			"is_dark":    req.IsDark,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalPollVoteStatistics(result.Data)
 }
 
 type StopPollRequest struct {
@@ -8574,7 +11008,7 @@ type MarkChecklistTasksAsDoneRequest struct {
 	MarkedAsNotDoneTaskIds []int32 `json:"marked_as_not_done_task_ids"`
 }
 
-// Adds tasks of a checklist in a message as done or not done
+// Marks tasks of a checklist in a message as done or not done
 func (client *Client) MarkChecklistTasksAsDone(req *MarkChecklistTasksAsDoneRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8624,7 +11058,7 @@ func (client *Client) HideSuggestedAction(req *HideSuggestedActionRequest) (*Ok,
 	return UnmarshalOk(result.Data)
 }
 
-// Hides the list of contacts that have close birthdays for 24 hours
+// Hides the list of contacts who have close birthdays for 24 hours
 func (client *Client) HideContactCloseBirthdays() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8678,7 +11112,7 @@ type GetLoginUrlInfoRequest struct {
 	ButtonId int64 `json:"button_id"`
 }
 
-// Returns information about a button of type inlineKeyboardButtonTypeLoginUrl. The method needs to be called when the user presses the button
+// Returns information about a button of the type inlineKeyboardButtonTypeLoginUrl. The method needs to be called when the user presses the button
 func (client *Client) GetLoginUrlInfo(req *GetLoginUrlInfoRequest) (LoginUrlInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8721,7 +11155,7 @@ type GetLoginUrlRequest struct {
 	AllowWriteAccess bool `json:"allow_write_access"`
 }
 
-// Returns an HTTP URL which can be used to automatically authorize the user on a website after clicking an inline button of type inlineKeyboardButtonTypeLoginUrl. Use the method getLoginUrlInfo to find whether a prior user confirmation is needed. If an error is returned, then the button must be handled as an ordinary URL button
+// Returns an HTTP URL that can be used to automatically authorize the user on a website after clicking an inline button of the type inlineKeyboardButtonTypeLoginUrl. Use the method getLoginUrlInfo to find whether a prior user confirmation is needed. If an error is returned, then the button must be handled as an ordinary URL button
 func (client *Client) GetLoginUrl(req *GetLoginUrlRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8756,7 +11190,7 @@ type ShareUsersWithBotRequest struct {
 	OnlyCheck bool `json:"only_check"`
 }
 
-// Shares users after pressing a keyboardButtonTypeRequestUsers button with the bot
+// Shares users after pressing a keyboardButtonTypeRequestUsers or keyboardButtonTypeRequestManagedBot button with the bot
 func (client *Client) ShareUsersWithBot(req *ShareUsersWithBotRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -8787,7 +11221,7 @@ type ShareChatWithBotRequest struct {
 	ButtonId int32 `json:"button_id"`
 	// Identifier of the shared chat
 	SharedChatId int64 `json:"shared_chat_id"`
-	// Pass true to check that the chat can be shared by the button instead of actually sharing it. Doesn't check bot_is_member and bot_administrator_rights restrictions. If the bot must be a member, then all chats from getGroupsInCommon and all chats, where the user can add the bot, are suitable. In the latter case the bot will be automatically added to the chat. If the bot must be an administrator, then all chats, where the bot already has requested rights or can be added to administrators by the user, are suitable. In the latter case the bot will be automatically granted requested rights
+	// Pass true to check that the chat can be shared by the button instead of actually sharing it. Doesn't check bot_is_member and bot_administrator_rights restrictions. If the bot must be a member, then all chats from getGroupsInCommon and all chats where the user can add the bot are suitable. In the latter case, the bot will be automatically added to the chat. If the bot must be an administrator, then all chats where the bot already has the requested rights or can be added to administrators by the user are suitable. In the latter case, the bot will be automatically granted the requested rights
 	OnlyCheck bool `json:"only_check"`
 }
 
@@ -8820,11 +11254,11 @@ type GetInlineQueryResultsRequest struct {
 	BotUserId int64 `json:"bot_user_id"`
 	// Identifier of the chat where the query was sent
 	ChatId int64 `json:"chat_id"`
-	// Location of the user; pass null if unknown or the bot doesn't need user's location
+	// Location of the user; pass null if unknown or the bot doesn't need the user's location
 	UserLocation *Location `json:"user_location"`
 	// Text of the query
 	Query string `json:"query"`
-	// Offset of the first entry to return; use empty string to get the first chunk of results
+	// Offset of the first entry to return; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 }
 
@@ -8894,6 +11328,35 @@ func (client *Client) AnswerInlineQuery(req *AnswerInlineQueryRequest) (*Ok, err
 	return UnmarshalOk(result.Data)
 }
 
+type AnswerGuestQueryRequest struct {
+	// Identifier of the guest query
+	GuestQueryId JsonInt64 `json:"guest_query_id"`
+	// The result of the query
+	Result InputInlineQueryResult `json:"result"`
+}
+
+// Sets the result of a guest query; for bots only
+func (client *Client) AnswerGuestQuery(req *AnswerGuestQueryRequest) (*InlineMessageId, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "answerGuestQuery",
+		},
+		Data: map[string]interface{}{
+			"guest_query_id": req.GuestQueryId,
+			"result":         req.Result,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalInlineMessageId(result.Data)
+}
+
 type SavePreparedInlineMessageRequest struct {
 	// Identifier of the user
 	UserId int64 `json:"user_id"`
@@ -8933,7 +11396,7 @@ type GetPreparedInlineMessageRequest struct {
 	PreparedMessageId string `json:"prepared_message_id"`
 }
 
-// Saves an inline message to be sent by the given user
+// Returns an inline message prepared by a bot to be sent by the current user
 func (client *Client) GetPreparedInlineMessage(req *GetPreparedInlineMessageRequest) (*PreparedInlineMessage, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9014,13 +11477,13 @@ func (client *Client) GetPreparedKeyboardButton(req *GetPreparedKeyboardButtonRe
 }
 
 type GetGrossingWebAppBotsRequest struct {
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of bots to be returned; up to 100
 	Limit int32 `json:"limit"`
 }
 
-// Returns the most grossing Web App bots
+// Returns the highest-grossing Web App bots
 func (client *Client) GetGrossingWebAppBots(req *GetGrossingWebAppBotsRequest) (*FoundUsers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9113,7 +11576,7 @@ type GetWebAppLinkUrlRequest struct {
 }
 
 // Returns an HTTPS URL of a Web App to open after a link of the type internalLinkTypeWebApp is clicked
-func (client *Client) GetWebAppLinkUrl(req *GetWebAppLinkUrlRequest) (*HttpUrl, error) {
+func (client *Client) GetWebAppLinkUrl(req *GetWebAppLinkUrlRequest) (*WebAppUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getWebAppLinkUrl",
@@ -9135,7 +11598,7 @@ func (client *Client) GetWebAppLinkUrl(req *GetWebAppLinkUrlRequest) (*HttpUrl, 
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalHttpUrl(result.Data)
+	return UnmarshalWebAppUrl(result.Data)
 }
 
 type GetMainWebAppRequest struct {
@@ -9183,7 +11646,7 @@ type GetWebAppUrlRequest struct {
 }
 
 // Returns an HTTPS URL of a Web App to open from the side menu, a keyboardButtonTypeWebApp button, or an inlineQueryResultsButtonTypeWebApp button
-func (client *Client) GetWebAppUrl(req *GetWebAppUrlRequest) (*HttpUrl, error) {
+func (client *Client) GetWebAppUrl(req *GetWebAppUrlRequest) (*WebAppUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getWebAppUrl",
@@ -9202,13 +11665,42 @@ func (client *Client) GetWebAppUrl(req *GetWebAppUrlRequest) (*HttpUrl, error) {
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalHttpUrl(result.Data)
+	return UnmarshalWebAppUrl(result.Data)
+}
+
+type GetGuardBotWebAppUrlRequest struct {
+	// Unique identifier of the join request as received in chatJoinResultGuardBotApprovalRequired
+	QueryId JsonInt64 `json:"query_id"`
+	// Parameters to use to open the Web App
+	Parameters *WebAppOpenParameters `json:"parameters"`
+}
+
+// Returns an HTTPS URL of a Web App of a guard bot to open after receiving chatJoinResultGuardBotApprovalRequired
+func (client *Client) GetGuardBotWebAppUrl(req *GetGuardBotWebAppUrlRequest) (*WebAppUrl, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getGuardBotWebAppUrl",
+		},
+		Data: map[string]interface{}{
+			"query_id":   req.QueryId,
+			"parameters": req.Parameters,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWebAppUrl(result.Data)
 }
 
 type SendWebAppDataRequest struct {
 	// Identifier of the target bot
 	BotUserId int64 `json:"bot_user_id"`
-	// Text of the keyboardButtonTypeWebApp button, which opened the Web App
+	// Text of the keyboardButtonTypeWebApp button that opened the Web App
 	ButtonText string `json:"button_text"`
 	// The data
 	Data string `json:"data"`
@@ -9240,13 +11732,13 @@ func (client *Client) SendWebAppData(req *SendWebAppDataRequest) (*Ok, error) {
 type OpenWebAppRequest struct {
 	// Identifier of the chat in which the Web App is opened. The Web App can't be opened in secret chats
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the bot, providing the Web App. If the bot is restricted for the current user, then show an error instead of calling the method
+	// Identifier of the bot providing the Web App. If the bot is restricted for the current user, then show an error instead of calling the method
 	BotUserId int64 `json:"bot_user_id"`
 	// The URL from an inlineKeyboardButtonTypeWebApp button, a botMenuButton button, an internalLinkTypeAttachmentMenuBot link, or an empty string otherwise
 	Url string `json:"url"`
 	// Topic in which the message will be sent; pass null if none
 	TopicId MessageTopic `json:"topic_id"`
-	// Information about the message or story to be replied in the message sent by the Web App; pass null if none
+	// Information about the message or story to be replied to in the message sent by the Web App; pass null if none
 	ReplyTo InputMessageReplyTo `json:"reply_to"`
 	// Parameters to use to open the Web App
 	Parameters *WebAppOpenParameters `json:"parameters"`
@@ -9279,7 +11771,7 @@ func (client *Client) OpenWebApp(req *OpenWebAppRequest) (*WebAppInfo, error) {
 }
 
 type CloseWebAppRequest struct {
-	// Identifier of Web App launch, received from openWebApp
+	// Identifier of the Web App launch, received from openWebApp
 	WebAppLaunchId JsonInt64 `json:"web_app_launch_id"`
 }
 
@@ -9311,8 +11803,8 @@ type AnswerWebAppQueryRequest struct {
 	Result InputInlineQueryResult `json:"result"`
 }
 
-// Sets the result of interaction with a Web App and sends corresponding message on behalf of the user to the chat from which the query originated; for bots only
-func (client *Client) AnswerWebAppQuery(req *AnswerWebAppQueryRequest) (*SentWebAppMessage, error) {
+// Sets the result of interaction with a Web App and sends the corresponding message on behalf of the user to the chat from which the query originated; for bots only
+func (client *Client) AnswerWebAppQuery(req *AnswerWebAppQueryRequest) (*InlineMessageId, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "answerWebAppQuery",
@@ -9330,11 +11822,11 @@ func (client *Client) AnswerWebAppQuery(req *AnswerWebAppQueryRequest) (*SentWeb
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalSentWebAppMessage(result.Data)
+	return UnmarshalInlineMessageId(result.Data)
 }
 
 type CheckWebAppFileDownloadRequest struct {
-	// Identifier of the bot, providing the Web App
+	// Identifier of the bot providing the Web App
 	BotUserId int64 `json:"bot_user_id"`
 	// Name of the file
 	FileName string `json:"file_name"`
@@ -9342,7 +11834,7 @@ type CheckWebAppFileDownloadRequest struct {
 	Url string `json:"url"`
 }
 
-// Checks whether a file can be downloaded and saved locally by Web App request
+// Checks whether a file can be downloaded and saved locally by a Web App request
 func (client *Client) CheckWebAppFileDownload(req *CheckWebAppFileDownloadRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9352,6 +11844,38 @@ func (client *Client) CheckWebAppFileDownload(req *CheckWebAppFileDownloadReques
 			"bot_user_id": req.BotUserId,
 			"file_name":   req.FileName,
 			"url":         req.Url,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type AnswerChatJoinRequestQueryRequest struct {
+	// Identifier of the query
+	QueryId JsonInt64 `json:"query_id"`
+	// The result; must be null if a URL is passed
+	Result ChatJoinRequestResult `json:"result"`
+	// URL of the Web App to open; must be empty if a result is passed
+	Url string `json:"url"`
+}
+
+// Sets the result of a chat join query; for bots only
+func (client *Client) AnswerChatJoinRequestQuery(req *AnswerChatJoinRequestQueryRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "answerChatJoinRequestQuery",
+		},
+		Data: map[string]interface{}{
+			"query_id": req.QueryId,
+			"result":   req.Result,
+			"url":      req.Url,
 		},
 	})
 	if err != nil {
@@ -9435,12 +11959,163 @@ func (client *Client) AnswerCallbackQuery(req *AnswerCallbackQueryRequest) (*Ok,
 	return UnmarshalOk(result.Data)
 }
 
+type AnswerWidgetQueryRequest struct {
+	// Identifier of the widget query
+	WidgetQueryId JsonInt64 `json:"widget_query_id"`
+	// Data to be returned to the widget
+	Data string `json:"data"`
+}
+
+// Sets the result of a widget query; for bots only
+func (client *Client) AnswerWidgetQuery(req *AnswerWidgetQueryRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "answerWidgetQuery",
+		},
+		Data: map[string]interface{}{
+			"widget_query_id": req.WidgetQueryId,
+			"data":            req.Data,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetWidgetQueryAnswerRequest struct {
+	// Identifier of the chat with the message
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the widget message from which the query originated. The message must not be scheduled
+	MessageId int64 `json:"message_id"`
+	// Type of the query
+	QueryType WidgetQueryType `json:"query_type"`
+	// Data of the query
+	Data []byte `json:"data"`
+}
+
+// Sends a widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer the query before the query timeout expires
+func (client *Client) GetWidgetQueryAnswer(req *GetWidgetQueryAnswerRequest) (*WidgetQueryAnswer, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getWidgetQueryAnswer",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+			"query_type": req.QueryType,
+			"data":       req.Data,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWidgetQueryAnswer(result.Data)
+}
+
+type GetWidgetPublicDataRequest struct {
+	// Identifier of the chat with the message
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the widget message. The message must not be scheduled
+	MessageId int64 `json:"message_id"`
+}
+
+// Returns the current public data of a widget. Must be called only if the widget is visible on the screen and asked to poll its public data
+func (client *Client) GetWidgetPublicData(req *GetWidgetPublicDataRequest) (*WidgetPublicData, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getWidgetPublicData",
+		},
+		Data: map[string]interface{}{
+			"chat_id":    req.ChatId,
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWidgetPublicData(result.Data)
+}
+
+type GetBotProfileWidgetQueryAnswerRequest struct {
+	// Identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+	// Type of the query
+	QueryType WidgetQueryType `json:"query_type"`
+	// Data of the query
+	Data []byte `json:"data"`
+}
+
+// Sends a profile widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer the query before the query timeout expires
+func (client *Client) GetBotProfileWidgetQueryAnswer(req *GetBotProfileWidgetQueryAnswerRequest) (*WidgetQueryAnswer, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getBotProfileWidgetQueryAnswer",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+			"query_type":  req.QueryType,
+			"data":        req.Data,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWidgetQueryAnswer(result.Data)
+}
+
+type GetBotProfileWidgetPublicDataRequest struct {
+	// Identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+// Returns the current public data of the profile widget of a bot. Must be called only if the widget is visible on the screen and asked to poll its public data
+func (client *Client) GetBotProfileWidgetPublicData(req *GetBotProfileWidgetPublicDataRequest) (*WidgetPublicData, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getBotProfileWidgetPublicData",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWidgetPublicData(result.Data)
+}
+
 type AnswerShippingQueryRequest struct {
 	// Identifier of the shipping query
 	ShippingQueryId JsonInt64 `json:"shipping_query_id"`
 	// Available shipping options
 	ShippingOptions []*ShippingOption `json:"shipping_options"`
-	// An error message, empty on success
+	// An error message; empty on success
 	ErrorMessage string `json:"error_message"`
 }
 
@@ -9470,7 +12145,7 @@ func (client *Client) AnswerShippingQuery(req *AnswerShippingQueryRequest) (*Ok,
 type AnswerPreCheckoutQueryRequest struct {
 	// Identifier of the pre-checkout query
 	PreCheckoutQueryId JsonInt64 `json:"pre_checkout_query_id"`
-	// An error message, empty on success
+	// An error message; empty on success
 	ErrorMessage string `json:"error_message"`
 }
 
@@ -9670,7 +12345,7 @@ type SendChatActionRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the topic in which the action is performed; pass null if none
 	TopicId MessageTopic `json:"topic_id"`
-	// Unique identifier of business connection on behalf of which to send the request; for bots only
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
 	BusinessConnectionId string `json:"business_connection_id"`
 	// The action description; pass null to cancel the currently active action
 	Action ChatAction `json:"action"`
@@ -9703,15 +12378,19 @@ func (client *Client) SendChatAction(req *SendChatActionRequest) (*Ok, error) {
 type SendTextMessageDraftRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// The forum topic identifier in which the message will be sent; pass 0 if none
+	// The identifier of the forum topic in which the message will be sent; pass 0 if none
 	ForumTopicId int32 `json:"forum_topic_id"`
 	// Unique identifier of the draft
 	DraftId JsonInt64 `json:"draft_id"`
-	// Draft text of the message
+	// Pass true to show the user a button to stop further drafts
+	CanStop bool `json:"can_stop"`
+	// Pass true to keep the current draft when the user stops further generation
+	KeepOnStop bool `json:"keep_on_stop"`
+	// Draft text of the message; pass null to show a "Thinking..." placeholder
 	Text *FormattedText `json:"text"`
 }
 
-// Sends a draft for a being generated text message; for bots only
+// Sends a draft for a text message being generated; for bots only
 func (client *Client) SendTextMessageDraft(req *SendTextMessageDraftRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9721,7 +12400,82 @@ func (client *Client) SendTextMessageDraft(req *SendTextMessageDraftRequest) (*O
 			"chat_id":        req.ChatId,
 			"forum_topic_id": req.ForumTopicId,
 			"draft_id":       req.DraftId,
+			"can_stop":       req.CanStop,
+			"keep_on_stop":   req.KeepOnStop,
 			"text":           req.Text,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SendRichMessageDraftRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// The identifier of the forum topic in which the message will be sent; pass 0 if none
+	ForumTopicId int32 `json:"forum_topic_id"`
+	// Unique identifier of the draft
+	DraftId JsonInt64 `json:"draft_id"`
+	// Pass true to show the user a button to stop further drafts
+	CanStop bool `json:"can_stop"`
+	// Pass true to keep the current draft when the user stops further generation
+	KeepOnStop bool `json:"keep_on_stop"`
+	// Draft of the message; file upload isn't supported
+	Message *InputRichMessage `json:"message"`
+}
+
+// Sends a draft for a rich message being generated; for bots only
+func (client *Client) SendRichMessageDraft(req *SendRichMessageDraftRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendRichMessageDraft",
+		},
+		Data: map[string]interface{}{
+			"chat_id":        req.ChatId,
+			"forum_topic_id": req.ForumTopicId,
+			"draft_id":       req.DraftId,
+			"can_stop":       req.CanStop,
+			"keep_on_stop":   req.KeepOnStop,
+			"message":        req.Message,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type StopPendingMessageRequest struct {
+	// Identifier of the chat with the bot
+	ChatId int64 `json:"chat_id"`
+	// Identifier of the topic in which the action is performed; pass null if none
+	TopicId MessageTopic `json:"topic_id"`
+	// Unique identifier of the message draft within the message thread
+	DraftId JsonInt64 `json:"draft_id"`
+}
+
+// Stops a pending message generation by a bot
+func (client *Client) StopPendingMessage(req *StopPendingMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "stopPendingMessage",
+		},
+		Data: map[string]interface{}{
+			"chat_id":  req.ChatId,
+			"topic_id": req.TopicId,
+			"draft_id": req.DraftId,
 		},
 	})
 	if err != nil {
@@ -9740,7 +12494,7 @@ type OpenChatRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Informs TDLib that the chat is opened by the user. Many useful activities depend on the chat being opened or closed (e.g., in supergroups and channels all updates are received only for opened chats)
+// Informs TDLib that the chat is opened by the user. Many useful activities depend on the chat being opened or closed (e.g., in supergroups and channels, all updates are received only for opened chats)
 func (client *Client) OpenChat(req *OpenChatRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9792,7 +12546,7 @@ type ViewMessagesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// The identifiers of the messages being viewed
 	MessageIds []int64 `json:"message_ids"`
-	// Source of the message view; pass null to guess the source based on chat open state
+	// Source of the message view; pass null to guess the source based on the chat open state
 	Source MessageSource `json:"source"`
 	// Pass true to mark as read the specified messages even if the chat is closed
 	ForceRead bool `json:"force_read"`
@@ -9829,7 +12583,7 @@ type OpenMessageContentRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Informs TDLib that the message content has been opened (e.g., the user has opened a photo, video, document, location or venue, or has listened to an audio file or voice note message). An updateMessageContentOpened update will be generated if something has changed
+// Informs TDLib that the message content has been opened (e.g., the user has opened a photo, video, document, location, or venue, or has listened to an audio file or voice note message). An updateMessageContentOpened update will be generated if something has changed
 func (client *Client) OpenMessageContent(req *OpenMessageContentRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9858,7 +12612,7 @@ type ClickAnimatedEmojiMessageRequest struct {
 	MessageId int64 `json:"message_id"`
 }
 
-// Informs TDLib that a message with an animated emoji was clicked by the user. Returns a big animated sticker to be played or a 404 error if usual animation needs to be played
+// Informs TDLib that a message with an animated emoji was clicked by the user. Returns a big animated sticker to be played or a 404 error if the usual animation needs to be played
 func (client *Client) ClickAnimatedEmojiMessage(req *ClickAnimatedEmojiMessageRequest) (*Sticker, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9881,13 +12635,13 @@ func (client *Client) ClickAnimatedEmojiMessage(req *ClickAnimatedEmojiMessageRe
 }
 
 type ListenToAudioRequest struct {
-	// Identifier of the file with an audio
+	// Identifier of the file with the audio
 	AudioFileId int32 `json:"audio_file_id"`
-	// Duration of the listening to the audio, in seconds
+	// Duration of listening to the audio, in seconds
 	Duration int32 `json:"duration"`
 }
 
-// Informs TDLib that an audio was listened by the user
+// Informs TDLib that an audio file was listened to by the user
 func (client *Client) ListenToAudio(req *ListenToAudioRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9914,17 +12668,21 @@ type SendMessageViewMetricsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// The identifier of the message being viewed
 	MessageId int64 `json:"message_id"`
-	// The amount of time the message was seen by at least 1 pixel; in milliseconds
+	// The amount of time the message was seen by at least 1 pixel, in milliseconds
 	TimeInViewMs int32 `json:"time_in_view_ms"`
-	// The amount of time the message was seen by at least 1 pixel within 15 seconds after any action from the user; in milliseconds
+	// The amount of time the message was seen by at least 1 pixel within 15 seconds after any action from the user, in milliseconds
 	ActiveTimeInViewMs int32 `json:"active_time_in_view_ms"`
-	// The ratio of the post height to the viewport height in 1/1000 fractions
+	// The ratio of the full message height to the viewport height in 1/1000 fractions, even for message previews; 0 if the full message height is unknown
 	HeightToViewportRatioPerMille int32 `json:"height_to_viewport_ratio_per_mille"`
-	// The ratio of the viewed post height to the full post height in 1/1000 fractions; 0-1000
+	// The ratio of the viewed message height to the full message height in 1/1000 fractions; 0-1000; 0 if the full message height is unknown
 	SeenRangeRatioPerMille int32 `json:"seen_range_ratio_per_mille"`
+	// Source of the message view; pass null if unknown
+	Source MessageSource `json:"source"`
+	// The newsfeed recommendation that led to the message view; pass null if the view isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation `json:"recommendation"`
 }
 
-// Informs TDLib about details of a message view by the user from a chat, a message thread or a forum topic history. The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
+// Informs TDLib about details of a message view by the user from a chat, a message thread, or a forum topic history. The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
 func (client *Client) SendMessageViewMetrics(req *SendMessageViewMetricsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -9937,6 +12695,8 @@ func (client *Client) SendMessageViewMetrics(req *SendMessageViewMetricsRequest)
 			"active_time_in_view_ms":             req.ActiveTimeInViewMs,
 			"height_to_viewport_ratio_per_mille": req.HeightToViewportRatioPerMille,
 			"seen_range_ratio_per_mille":         req.SeenRangeRatioPerMille,
+			"source":                             req.Source,
+			"recommendation":                     req.Recommendation,
 		},
 	})
 	if err != nil {
@@ -10014,6 +12774,9 @@ func (client *Client) GetInternalLinkType(req *GetInternalLinkTypeRequest) (Inte
 
 	case TypeInternalLinkTypeBotAddToChannel:
 		return UnmarshalInternalLinkTypeBotAddToChannel(result.Data)
+
+	case TypeInternalLinkTypeBotInvite:
+		return UnmarshalInternalLinkTypeBotInvite(result.Data)
 
 	case TypeInternalLinkTypeBotStart:
 		return UnmarshalInternalLinkTypeBotStart(result.Data)
@@ -10150,8 +12913,17 @@ func (client *Client) GetInternalLinkType(req *GetInternalLinkTypeRequest) (Inte
 	case TypeInternalLinkTypeStoryAlbum:
 		return UnmarshalInternalLinkTypeStoryAlbum(result.Data)
 
+	case TypeInternalLinkTypeTextCompositionStyle:
+		return UnmarshalInternalLinkTypeTextCompositionStyle(result.Data)
+
 	case TypeInternalLinkTypeTheme:
 		return UnmarshalInternalLinkTypeTheme(result.Data)
+
+	case TypeInternalLinkTypeTonConnect:
+		return UnmarshalInternalLinkTypeTonConnect(result.Data)
+
+	case TypeInternalLinkTypeTonWalletTransfer:
+		return UnmarshalInternalLinkTypeTonWalletTransfer(result.Data)
 
 	case TypeInternalLinkTypeUnknownDeepLink:
 		return UnmarshalInternalLinkTypeUnknownDeepLink(result.Data)
@@ -10181,7 +12953,7 @@ type GetExternalLinkInfoRequest struct {
 	Link string `json:"link"`
 }
 
-// Returns information about an action to be done when the current user clicks an external link. Don't use this method for links from secret chats if link preview is disabled in secret chats
+// Returns information about an action to be done when the current user clicks an external link. Don't use this method for links from secret chats if link preview is disabled in secret chats, and use getLinkWebBrowserType directly
 func (client *Client) GetExternalLinkInfo(req *GetExternalLinkInfoRequest) (LoginUrlInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10214,11 +12986,11 @@ func (client *Client) GetExternalLinkInfo(req *GetExternalLinkInfoRequest) (Logi
 type GetExternalLinkRequest struct {
 	// The HTTP link
 	Link string `json:"link"`
-	// Pass true if the current user allowed the bot that was returned in getExternalLinkInfo, to send them messages
+	// Pass true if the current user allowed the bot that was returned in getExternalLinkInfo to send them messages
 	AllowWriteAccess bool `json:"allow_write_access"`
 }
 
-// Returns an HTTP URL which can be used to automatically authorize the current user on a website after clicking an HTTP link. Use the method getExternalLinkInfo to find whether a prior user confirmation is needed. May return an empty link if just a toast about successful login has to be shown
+// Returns an HTTP URL that can be used to automatically authorize the current user on a website after clicking an HTTP link. Use the method getExternalLinkInfo to find whether a prior user confirmation is needed. May return an empty link if just a toast about successful login has to be shown
 func (client *Client) GetExternalLink(req *GetExternalLinkRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10240,6 +13012,41 @@ func (client *Client) GetExternalLink(req *GetExternalLinkRequest) (*HttpUrl, er
 	return UnmarshalHttpUrl(result.Data)
 }
 
+type GetLinkWebBrowserTypeRequest struct {
+	// The HTTP link
+	Link string `json:"link"`
+}
+
+// Returns the type of the web browser that must be used to open the link
+func (client *Client) GetLinkWebBrowserType(req *GetLinkWebBrowserTypeRequest) (WebBrowserType, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getLinkWebBrowserType",
+		},
+		Data: map[string]interface{}{
+			"link": req.Link,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeWebBrowserTypeExternal:
+		return UnmarshalWebBrowserTypeExternal(result.Data)
+
+	case TypeWebBrowserTypeInApp:
+		return UnmarshalWebBrowserTypeInApp(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
 type GetOauthLinkInfoRequest struct {
 	// URL of the link
 	Url string `json:"url"`
@@ -10247,7 +13054,7 @@ type GetOauthLinkInfoRequest struct {
 	InAppOrigin string `json:"in_app_origin"`
 }
 
-// Returns information about an OAuth deep link. Use checkOauthRequestMatchCode, acceptOauthRequest or declineOauthRequest to process the link
+// Returns information about an OAuth deep link. Use checkOauthRequestMatchCode, acceptOauthRequest, or declineOauthRequest to process the link
 func (client *Client) GetOauthLinkInfo(req *GetOauthLinkInfoRequest) (*OauthLinkInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10276,7 +13083,7 @@ type CheckOauthRequestMatchCodeRequest struct {
 	MatchCode string `json:"match_code"`
 }
 
-// Checks a match-code for an OAuth authorization request. If fails, then the authorization request has failed. Otherwise, authorization confirmation dialog must be shown and the link must be processed using acceptOauthRequest or declineOauthRequest
+// Checks a match-code for an OAuth authorization request. If it fails, then the authorization request has failed. Otherwise, an authorization confirmation dialog must be shown and the link must be processed using acceptOauthRequest or declineOauthRequest
 func (client *Client) CheckOauthRequestMatchCode(req *CheckOauthRequestMatchCodeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10303,10 +13110,12 @@ type AcceptOauthRequestRequest struct {
 	Url string `json:"url"`
 	// The matching code chosen by the user
 	MatchCode string `json:"match_code"`
-	// Pass true if the current user allowed the bot that was returned in getOauthLinkInfo, to send them messages
+	// Pass true if the current user allowed the bot that was returned in getOauthLinkInfo to send them messages
 	AllowWriteAccess bool `json:"allow_write_access"`
-	// Pass true if the current user allowed the bot that was returned in getOauthLinkInfo, to access their phone number
+	// Pass true if the current user allowed the bot that was returned in getOauthLinkInfo to access their phone number
 	AllowPhoneNumberAccess bool `json:"allow_phone_number_access"`
+	// Pass data required to access the user's TON wallet via TON Connect if the current user allowed this; pass null if the access wasn't requested or the user declined access
+	TonConnectConnectData *TonConnectConnectData `json:"ton_connect_connect_data"`
 }
 
 // Accepts an OAuth authorization request. Returns an HTTP URL to open after successful authorization. May return an empty link if just a toast about successful login has to be shown
@@ -10320,6 +13129,7 @@ func (client *Client) AcceptOauthRequest(req *AcceptOauthRequestRequest) (*HttpU
 			"match_code":                req.MatchCode,
 			"allow_write_access":        req.AllowWriteAccess,
 			"allow_phone_number_access": req.AllowPhoneNumberAccess,
+			"ton_connect_connect_data":  req.TonConnectConnectData,
 		},
 	})
 	if err != nil {
@@ -10440,7 +13250,7 @@ func (client *Client) ReadAllChatPollVotes(req *ReadAllChatPollVotesRequest) (*O
 type CreatePrivateChatRequest struct {
 	// User identifier
 	UserId int64 `json:"user_id"`
-	// Pass true to create the chat without a network request. In this case all information about the chat except its type, title and photo can be incorrect
+	// Pass true to create the chat without a network request. In this case, all information about the chat except its type, title, and photo can be incorrect
 	Force bool `json:"force"`
 }
 
@@ -10469,7 +13279,7 @@ func (client *Client) CreatePrivateChat(req *CreatePrivateChatRequest) (*Chat, e
 type CreateBasicGroupChatRequest struct {
 	// Basic group identifier
 	BasicGroupId int64 `json:"basic_group_id"`
-	// Pass true to create the chat without a network request. In this case all information about the chat except its type, title and photo can be incorrect
+	// Pass true to create the chat without a network request. In this case, all information about the chat except its type, title, and photo can be incorrect
 	Force bool `json:"force"`
 }
 
@@ -10498,7 +13308,7 @@ func (client *Client) CreateBasicGroupChat(req *CreateBasicGroupChatRequest) (*C
 type CreateSupergroupChatRequest struct {
 	// Supergroup or channel identifier
 	SupergroupId int64 `json:"supergroup_id"`
-	// Pass true to create the chat without a network request. In this case all information about the chat except its type, title and photo can be incorrect
+	// Pass true to create the chat without a network request. In this case, all information about the chat except its type, title, and photo can be incorrect
 	Force bool `json:"force"`
 }
 
@@ -10711,7 +13521,7 @@ type AddChatToListRequest struct {
 	ChatList ChatList `json:"chat_list"`
 }
 
-// Adds a chat to a chat list. A chat can't be simultaneously in Main and Archive chat lists, so it is automatically removed from another one if needed
+// Adds a chat to a chat list. A chat can't be simultaneously in the Main and Archive chat lists, so it is automatically removed from the other one if needed
 func (client *Client) AddChatToList(req *AddChatToListRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10764,7 +13574,7 @@ type CreateChatFolderRequest struct {
 	Folder *ChatFolder `json:"folder"`
 }
 
-// Creates new chat folder. Returns information about the created chat folder. There can be up to getOption("chat_folder_count_max") chat folders, but the limit can be increased with Telegram Premium
+// Creates a new chat folder. Returns information about the created chat folder. There can be up to getOption("chat_folder_count_max") chat folders, but the limit can be increased with Telegram Premium
 func (client *Client) CreateChatFolder(req *CreateChatFolderRequest) (*ChatFolderInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10792,7 +13602,7 @@ type EditChatFolderRequest struct {
 	Folder *ChatFolder `json:"folder"`
 }
 
-// Edits existing chat folder. Returns information about the edited chat folder
+// Edits an existing chat folder. Returns information about the edited chat folder
 func (client *Client) EditChatFolder(req *EditChatFolderRequest) (*ChatFolderInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10821,7 +13631,7 @@ type DeleteChatFolderRequest struct {
 	LeaveChatIds []int64 `json:"leave_chat_ids"`
 }
 
-// Deletes existing chat folder
+// Deletes an existing chat folder
 func (client *Client) DeleteChatFolder(req *DeleteChatFolderRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10848,7 +13658,7 @@ type GetChatFolderChatsToLeaveRequest struct {
 	ChatFolderId int32 `json:"chat_folder_id"`
 }
 
-// Returns identifiers of pinned or always included chats from a chat folder, which are suggested to be left when the chat folder is deleted
+// Returns identifiers of pinned or always included chats from a chat folder that are suggested to be left when the chat folder is deleted
 func (client *Client) GetChatFolderChatsToLeave(req *GetChatFolderChatsToLeaveRequest) (*Chats, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10874,7 +13684,7 @@ type GetChatFolderChatCountRequest struct {
 	Folder *ChatFolder `json:"folder"`
 }
 
-// Returns approximate number of chats in a being created chat folder. Main and archive chat lists must be fully preloaded for this function to work correctly
+// Returns the approximate number of chats in a chat folder being created. Main and archive chat lists must be fully preloaded for this function to work correctly
 func (client *Client) GetChatFolderChatCount(req *GetChatFolderChatCountRequest) (*Count, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -10898,7 +13708,7 @@ func (client *Client) GetChatFolderChatCount(req *GetChatFolderChatCountRequest)
 type ReorderChatFoldersRequest struct {
 	// Identifiers of chat folders in the new correct order
 	ChatFolderIds []int32 `json:"chat_folder_ids"`
-	// Position of the main chat list among chat folders, 0-based. Can be non-zero only for Premium users
+	// Position of the main chat list among chat folders; 0-based. Can be non-zero only for Premium users
 	MainChatListPosition int32 `json:"main_chat_list_position"`
 }
 
@@ -10974,7 +13784,7 @@ type GetChatFolderDefaultIconNameRequest struct {
 	Folder *ChatFolder `json:"folder"`
 }
 
-// Returns default icon name for a folder. Can be called synchronously
+// Returns the default icon name for a folder. Can be called synchronously
 func GetChatFolderDefaultIconName(req *GetChatFolderDefaultIconNameRequest) (*ChatFolderIcon, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -10996,7 +13806,7 @@ func GetChatFolderDefaultIconName(req *GetChatFolderDefaultIconNameRequest) (*Ch
 }
 
 // deprecated
-// Returns default icon name for a folder. Can be called synchronously
+// Returns the default icon name for a folder. Can be called synchronously
 func (client *Client) GetChatFolderDefaultIconName(req *GetChatFolderDefaultIconNameRequest) (*ChatFolderIcon, error) {
 	return GetChatFolderDefaultIconName(req)
 }
@@ -11233,11 +14043,11 @@ func (client *Client) GetChatFolderNewChats(req *GetChatFolderNewChatsRequest) (
 type ProcessChatFolderNewChatsRequest struct {
 	// Chat folder identifier
 	ChatFolderId int32 `json:"chat_folder_id"`
-	// Identifiers of the new chats, which are added to the chat folder. The chats are automatically joined if they aren't joined yet
+	// Identifiers of the new chats that are added to the chat folder. The chats are automatically joined if they aren't joined yet
 	AddedChatIds []int64 `json:"added_chat_ids"`
 }
 
-// Process new chats added to a shareable chat folder by its owner
+// Processes new chats added to a shareable chat folder by its owner
 func (client *Client) ProcessChatFolderNewChats(req *ProcessChatFolderNewChatsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11259,7 +14069,7 @@ func (client *Client) ProcessChatFolderNewChats(req *ProcessChatFolderNewChatsRe
 	return UnmarshalOk(result.Data)
 }
 
-// Returns settings for automatic moving of chats to and from the Archive chat lists
+// Returns settings for automatic moving of chats to and from the Archive chat list
 func (client *Client) GetArchiveChatListSettings() (*ArchiveChatListSettings, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11283,7 +14093,7 @@ type SetArchiveChatListSettingsRequest struct {
 	Settings *ArchiveChatListSettings `json:"settings"`
 }
 
-// Changes settings for automatic moving of chats to and from the Archive chat lists
+// Changes settings for automatic moving of chats to and from the Archive chat list
 func (client *Client) SetArchiveChatListSettings(req *SetArchiveChatListSettingsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11311,7 +14121,7 @@ type SetChatTitleRequest struct {
 	Title string `json:"title"`
 }
 
-// Changes the chat title. Supported only for basic groups, supergroups and channels. Requires can_change_info member right
+// Changes the chat title. Supported only for basic groups, supergroups, and channels. Requires can_change_info member right
 func (client *Client) SetChatTitle(req *SetChatTitleRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11340,7 +14150,7 @@ type SetChatPhotoRequest struct {
 	Photo InputChatPhoto `json:"photo"`
 }
 
-// Changes the photo of a chat. Supported only for basic groups, supergroups and channels. Requires can_change_info member right
+// Changes the photo of a chat. Supported only for basic groups, supergroups, and channels. Requires can_change_info member right
 func (client *Client) SetChatPhoto(req *SetChatPhotoRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11371,7 +14181,7 @@ type SetChatAccentColorRequest struct {
 	BackgroundCustomEmojiId JsonInt64 `json:"background_custom_emoji_id"`
 }
 
-// Changes accent color and background custom emoji of a channel chat. Requires can_change_info administrator right
+// Changes the accent color and background custom emoji of a channel chat. Requires can_change_info administrator right
 func (client *Client) SetChatAccentColor(req *SetChatAccentColorRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11397,13 +14207,13 @@ func (client *Client) SetChatAccentColor(req *SetChatAccentColorRequest) (*Ok, e
 type SetChatProfileAccentColorRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the accent color to use for profile; pass -1 if none. The chat must have at least profileAccentColor.min_supergroup_chat_boost_level for supergroups or profileAccentColor.min_channel_chat_boost_level for channels boost level to pass the corresponding color
+	// Identifier of the accent color to use for the profile; pass -1 if none. The chat must have at least profileAccentColor.min_supergroup_chat_boost_level for supergroups or profileAccentColor.min_channel_chat_boost_level for channels boost level to pass the corresponding color
 	ProfileAccentColorId int32 `json:"profile_accent_color_id"`
 	// Identifier of a custom emoji to be shown on the chat's profile photo background; 0 if none. Use chatBoostLevelFeatures.can_set_profile_background_custom_emoji to check whether a custom emoji can be set
 	ProfileBackgroundCustomEmojiId JsonInt64 `json:"profile_background_custom_emoji_id"`
 }
 
-// Changes accent color and background custom emoji for profile of a supergroup or channel chat. Requires can_change_info administrator right
+// Changes the accent color and background custom emoji for the profile of a supergroup or channel chat. Requires can_change_info administrator right
 func (client *Client) SetChatProfileAccentColor(req *SetChatProfileAccentColorRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11433,7 +14243,7 @@ type SetChatMessageAutoDeleteTimeRequest struct {
 	MessageAutoDeleteTime int32 `json:"message_auto_delete_time"`
 }
 
-// Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires change_info administrator right in basic groups, supergroups and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram).
+// Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram)
 func (client *Client) SetChatMessageAutoDeleteTime(req *SetChatMessageAutoDeleteTimeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11458,7 +14268,7 @@ func (client *Client) SetChatMessageAutoDeleteTime(req *SetChatMessageAutoDelete
 type SetChatEmojiStatusRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// New emoji status; pass null to remove emoji status
+	// New emoji status; pass null to remove the emoji status
 	EmojiStatus *EmojiStatus `json:"emoji_status"`
 }
 
@@ -11487,11 +14297,11 @@ func (client *Client) SetChatEmojiStatus(req *SetChatEmojiStatusRequest) (*Ok, e
 type SetChatPermissionsRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// New non-administrator members permissions in the chat
+	// New non-administrator members' permissions in the chat
 	Permissions *ChatPermissions `json:"permissions"`
 }
 
-// Changes the chat members permissions. Supported only for basic groups and supergroups. Requires can_restrict_members administrator right
+// Changes the chat members' permissions. Supported only for basic groups and supergroups. Requires can_restrict_members administrator right
 func (client *Client) SetChatPermissions(req *SetChatPermissionsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11518,15 +14328,15 @@ type SetChatBackgroundRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// The input background to use; pass null to create a new filled or chat theme background
 	Background InputBackground `json:"background"`
-	// Background type; pass null to use default background type for the chosen background; backgroundTypeChatTheme isn't supported for private and secret chats. Use chatBoostLevelFeatures.chat_theme_background_count and chatBoostLevelFeatures.can_set_custom_background to check whether the background type can be set in the boosted chat
+	// Background type; pass null to use the default background type for the chosen background; backgroundTypeChatTheme isn't supported for private and secret chats. Use chatBoostLevelFeatures.chat_theme_background_count and chatBoostLevelFeatures.can_set_custom_background to check whether the background type can be set in the boosted chat
 	Type BackgroundType `json:"type"`
 	// Dimming of the background in dark themes, as a percentage; 0-100. Applied only to Wallpaper and Fill types of background
 	DarkThemeDimming int32 `json:"dark_theme_dimming"`
-	// Pass true to set background only for self; pass false to set background for all chat users. Always false for backgrounds set in boosted chats. Background can be set for both users only by Telegram Premium users and if set background isn't of the type inputBackgroundPrevious
+	// Pass true to set the background only for self; pass false to set the background for all chat users. Always false for backgrounds set in boosted chats. The background can be set for both users only by Telegram Premium users and if the set background isn't of the type inputBackgroundPrevious
 	OnlyForSelf bool `json:"only_for_self"`
 }
 
-// Sets the background in a specific chat. Supported only in private and secret chats with non-deleted users, and in chats with sufficient boost level and can_change_info administrator right
+// Sets the background in a specific chat. Supported only in private and secret chats with non-deleted users, and in chats with a sufficient boost level and can_change_info administrator right
 func (client *Client) SetChatBackground(req *SetChatBackgroundRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11554,11 +14364,11 @@ func (client *Client) SetChatBackground(req *SetChatBackgroundRequest) (*Ok, err
 type DeleteChatBackgroundRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Pass true to restore previously set background. Can be used only in private and secret chats with non-deleted users if userFullInfo.set_chat_background == true. Supposed to be used from messageChatSetBackground messages with the currently set background that was set for both sides by the other user
+	// Pass true to restore the previously set background. Can be used only in private and secret chats with non-deleted users if userFullInfo.set_chat_background == true. Supposed to be used from messageChatSetBackground messages with the currently set background that was set for both sides by the other user
 	RestorePrevious bool `json:"restore_previous"`
 }
 
-// Deletes background in a specific chat
+// Deletes the background in a specific chat
 func (client *Client) DeleteChatBackground(req *DeleteChatBackgroundRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11581,13 +14391,13 @@ func (client *Client) DeleteChatBackground(req *DeleteChatBackgroundRequest) (*O
 }
 
 type GetGiftChatThemesRequest struct {
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of chat themes to return
 	Limit int32 `json:"limit"`
 }
 
-// Returns available to the current user gift chat themes
+// Returns gift chat themes available to the current user
 func (client *Client) GetGiftChatThemes(req *GetGiftChatThemesRequest) (*GiftChatThemes, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11643,7 +14453,7 @@ type SetChatDraftMessageRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Topic in which the draft will be changed; pass null to change the draft for the chat itself
 	TopicId MessageTopic `json:"topic_id"`
-	// New draft message; pass null to remove the draft. All files in draft message content must be of the type inputFileLocal. Media thumbnails and captions are ignored
+	// New draft message; pass null to remove the draft
 	DraftMessage *DraftMessage `json:"draft_message"`
 }
 
@@ -11657,6 +14467,35 @@ func (client *Client) SetChatDraftMessage(req *SetChatDraftMessageRequest) (*Ok,
 			"chat_id":       req.ChatId,
 			"topic_id":      req.TopicId,
 			"draft_message": req.DraftMessage,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetChatTextCompositionParametersRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// New default parameters; pass null to reset them
+	TextCompositionParameters *TextCompositionParameters `json:"text_composition_parameters"`
+}
+
+// Changes default parameters for text composition with AI in a chat; not supported in secret chats
+func (client *Client) SetChatTextCompositionParameters(req *SetChatTextCompositionParametersRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setChatTextCompositionParameters",
+		},
+		Data: map[string]interface{}{
+			"chat_id":                     req.ChatId,
+			"text_composition_parameters": req.TextCompositionParameters,
 		},
 	})
 	if err != nil {
@@ -11706,7 +14545,7 @@ type ToggleChatHasProtectedContentRequest struct {
 	HasProtectedContent bool `json:"has_protected_content"`
 }
 
-// Changes the ability of users to save, forward, or copy chat content. Requires owner privileges in basic groups, supergroups and channels. Requires Telegram Premium to enable protected content in private chats. Not available in Saved Messages and private chats with bots or support accounts
+// Changes the ability of users to save, forward, or copy chat content. Requires owner privileges in basic groups, supergroups, and channels. Requires Telegram Premium to enable protected content in private chats. Not available in Saved Messages and private chats with bots or support accounts
 func (client *Client) ToggleChatHasProtectedContent(req *ToggleChatHasProtectedContentRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11731,13 +14570,13 @@ func (client *Client) ToggleChatHasProtectedContent(req *ToggleChatHasProtectedC
 type ProcessChatHasProtectedContentDisableRequestRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the message with the request. The message must be incoming and has content of the type messageChatHasProtectedContentDisableRequested
+	// Identifier of the message with the request. The message must be incoming and have content of the type messageChatHasProtectedContentDisableRequested
 	RequestMessageId int64 `json:"request_message_id"`
 	// Pass true to approve the request; pass false to reject the request
 	Approve bool `json:"approve"`
 }
 
-// Processes request to disable has_protected_content in a chat
+// Processes a request to disable has_protected_content in a chat
 func (client *Client) ProcessChatHasProtectedContentDisableRequest(req *ProcessChatHasProtectedContentDisableRequestRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11879,11 +14718,11 @@ func (client *Client) ToggleChatDefaultDisableNotification(req *ToggleChatDefaul
 type SetChatAvailableReactionsRequest struct {
 	// Identifier of the chat
 	ChatId int64 `json:"chat_id"`
-	// Reactions available in the chat. All explicitly specified emoji reactions must be active. In channel chats up to the chat's boost level custom emoji reactions can be explicitly specified
+	// Reactions available in the chat. All explicitly specified emoji reactions must be active. In channel chats, up to the chat's boost level custom emoji reactions can be explicitly specified
 	AvailableReactions ChatAvailableReactions `json:"available_reactions"`
 }
 
-// Changes reactions, available in a chat. Available for basic groups, supergroups, and channels. Requires can_change_info member right
+// Changes reactions available in a chat. Available in basic groups, supergroups, and channels. Requires can_change_info member right
 func (client *Client) SetChatAvailableReactions(req *SetChatAvailableReactionsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11941,7 +14780,7 @@ type SetChatDescriptionRequest struct {
 	Description string `json:"description"`
 }
 
-// Changes information about a chat. Available for basic groups, supergroups, and channels. Requires can_change_info member right
+// Changes information about a chat. Available in basic groups, supergroups, and channels. Requires can_change_info member right
 func (client *Client) SetChatDescription(req *SetChatDescriptionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -11966,7 +14805,7 @@ func (client *Client) SetChatDescription(req *SetChatDescriptionRequest) (*Ok, e
 type SetChatDiscussionGroupRequest struct {
 	// Identifier of the channel chat. Pass 0 to remove a link from the supergroup passed in the second argument to a linked channel chat (requires can_pin_messages member right in the supergroup)
 	ChatId int64 `json:"chat_id"`
-	// Identifier of a new channel's discussion group. Use 0 to remove the discussion group. Use the method getSuitableDiscussionChats to find all suitable groups. Basic group chats must be first upgraded to supergroup chats. If new chat members don't have access to old messages in the supergroup, then toggleSupergroupIsAllHistoryAvailable must be used first to change that
+	// Identifier of a new channel's discussion group. Use 0 to remove the discussion group. Use the method getSuitableDiscussionChats to find all suitable groups. Basic group chats must first be upgraded to supergroup chats. If new chat members don't have access to old messages in the supergroup, then toggleSupergroupIsAllHistoryAvailable must be used first to change that
 	DiscussionChatId int64 `json:"discussion_chat_id"`
 }
 
@@ -12031,7 +14870,7 @@ type SetChatLocationRequest struct {
 	Location *ChatLocation `json:"location"`
 }
 
-// Changes the location of a chat. Available only for some location-based supergroups, use supergroupFullInfo.can_set_location to check whether the method is allowed to use
+// Changes the location of a chat. Use supergroupFullInfo.can_set_location to check whether the method can be used
 func (client *Client) SetChatLocation(req *SetChatLocationRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12056,11 +14895,11 @@ func (client *Client) SetChatLocation(req *SetChatLocationRequest) (*Ok, error) 
 type SetChatSlowModeDelayRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// New slow mode delay for the chat, in seconds; must be one of 0, 5, 10, 30, 60, 300, 900, 3600
+	// New slow mode delay for the chat, in seconds; must be one of 0, 5, 10, 30, 60, 300, 900, or 3600
 	SlowModeDelay int32 `json:"slow_mode_delay"`
 }
 
-// Changes the slow mode delay of a chat. Available only for supergroups; requires can_restrict_members administrator right
+// Changes the slow mode delay of a chat. Available only in supergroups; requires can_restrict_members administrator right
 func (client *Client) SetChatSlowModeDelay(req *SetChatSlowModeDelayRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12177,8 +15016,8 @@ type JoinChatRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Adds the current user as a new member to a chat. Private and secret chats can't be joined using this method. May return an error with a message "INVITE_REQUEST_SENT" if only a join request was created
-func (client *Client) JoinChat(req *JoinChatRequest) (*Ok, error) {
+// Adds the current user as a new member to a chat. Private and secret chats can't be joined using this method
+func (client *Client) JoinChat(req *JoinChatRequest) (ChatJoinResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "joinChat",
@@ -12195,7 +15034,22 @@ func (client *Client) JoinChat(req *JoinChatRequest) (*Ok, error) {
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalOk(result.Data)
+	switch result.Type {
+	case TypeChatJoinResultSuccess:
+		return UnmarshalChatJoinResultSuccess(result.Data)
+
+	case TypeChatJoinResultRequestSent:
+		return UnmarshalChatJoinResultRequestSent(result.Data)
+
+	case TypeChatJoinResultGuardBotApprovalRequired:
+		return UnmarshalChatJoinResultGuardBotApprovalRequired(result.Data)
+
+	case TypeChatJoinResultDeclined:
+		return UnmarshalChatJoinResultDeclined(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
 }
 
 type LeaveChatRequest struct {
@@ -12224,6 +15078,50 @@ func (client *Client) LeaveChat(req *LeaveChatRequest) (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
+type ToggleChatIsHiddenFromChatListsRequest struct {
+	// Chat identifier of the channel
+	ChatId int64 `json:"chat_id"`
+	// Pass true to hide the channel from chat lists; pass false to show it in chat lists
+	IsHiddenFromChatLists bool `json:"is_hidden_from_chat_lists"`
+}
+
+// Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (client *Client) ToggleChatIsHiddenFromChatLists(req *ToggleChatIsHiddenFromChatListsRequest) (ChatJoinResult, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "toggleChatIsHiddenFromChatLists",
+		},
+		Data: map[string]interface{}{
+			"chat_id":                   req.ChatId,
+			"is_hidden_from_chat_lists": req.IsHiddenFromChatLists,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeChatJoinResultSuccess:
+		return UnmarshalChatJoinResultSuccess(result.Data)
+
+	case TypeChatJoinResultRequestSent:
+		return UnmarshalChatJoinResultRequestSent(result.Data)
+
+	case TypeChatJoinResultGuardBotApprovalRequired:
+		return UnmarshalChatJoinResultGuardBotApprovalRequired(result.Data)
+
+	case TypeChatJoinResultDeclined:
+		return UnmarshalChatJoinResultDeclined(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
 type AddChatMemberRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
@@ -12233,7 +15131,7 @@ type AddChatMemberRequest struct {
 	ForwardLimit int32 `json:"forward_limit"`
 }
 
-// Adds a new member to a chat; requires can_invite_users member right. Members can't be added to private or secret chats. Returns information about members that weren't added
+// Adds a new member to a chat; requires can_invite_users member right. Members can't be added to private or secret chats. Returns information about members who weren't added
 func (client *Client) AddChatMember(req *AddChatMemberRequest) (*FailedToAddMembers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12263,7 +15161,7 @@ type AddChatMembersRequest struct {
 	UserIds []int64 `json:"user_ids"`
 }
 
-// Adds multiple new members to a chat; requires can_invite_users member right. Currently, this method is only available for supergroups and channels. This method can't be used to join a chat. Members can't be added to a channel if it has more than 200 members. Returns information about members that weren't added
+// Adds multiple new members to a chat; requires can_invite_users member right. Currently, this method is available only in supergroups and channels. This method can't be used to join a chat. Members can't be added to a channel if it has more than 200 members. Returns information about members who weren't added
 func (client *Client) AddChatMembers(req *AddChatMembersRequest) (*FailedToAddMembers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12288,13 +15186,13 @@ func (client *Client) AddChatMembers(req *AddChatMembersRequest) (*FailedToAddMe
 type SetChatMemberStatusRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Member identifier. Chats can be only banned and unbanned in supergroups and channels
+	// Member identifier. Chats can only be banned and unbanned in supergroups and channels
 	MemberId MessageSender `json:"member_id"`
 	// The new status of the member in the chat
 	Status ChatMemberStatus `json:"status"`
 }
 
-// Changes the status of a chat member; requires can_invite_users member right to add a chat member, can_promote_members administrator right to change administrator rights of the member, and can_restrict_members administrator right to change restrictions of a user. This function is currently not suitable for transferring chat ownership; use transferChatOwnership instead. Use addChatMember or banChatMember if some additional parameters needs to be passed
+// Changes the status of a chat member; requires can_invite_users member right to add a chat member, can_promote_members administrator right to change administrator rights of the member, and can_restrict_members administrator right to change restrictions of a user. This function is currently not suitable for transferring chat ownership; use transferChatOwnership instead. Use addChatMember or banChatMember if some additional parameters need to be passed
 func (client *Client) SetChatMemberStatus(req *SetChatMemberStatusRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12320,13 +15218,13 @@ func (client *Client) SetChatMemberStatus(req *SetChatMemberStatusRequest) (*Ok,
 type SetChatMemberTagRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the user, which tag is changed. Chats can't have member tags
+	// Identifier of the user whose tag is changed. Chats can't have member tags
 	UserId int64 `json:"user_id"`
 	// The new tag of the member in the chat; 0-16 characters without emoji
 	Tag string `json:"tag"`
 }
 
-// Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change tag of other users; for basic groups and supergroups only
+// Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change the tag of other users; for basic groups and supergroups only
 func (client *Client) SetChatMemberTag(req *SetChatMemberTagRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12384,7 +15282,7 @@ func (client *Client) BanChatMember(req *BanChatMemberRequest) (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
-// Checks whether the current session can be used to transfer a chat ownership to another user
+// Checks whether the current session can be used to transfer chat ownership to another user
 func (client *Client) CanTransferOwnership() (CanTransferOwnershipResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12421,13 +15319,13 @@ func (client *Client) CanTransferOwnership() (CanTransferOwnershipResult, error)
 type TransferChatOwnershipRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the user to which transfer the ownership. The ownership can't be transferred to a bot or to a deleted user
+	// Identifier of the user to whom to transfer the ownership. The ownership can't be transferred to a bot or to a deleted user
 	UserId int64 `json:"user_id"`
 	// The 2-step verification password of the current user
 	Password string `json:"password"`
 }
 
-// Changes the owner of a chat; for basic groups, supergroups and channel chats only; requires owner privileges in the chat. Use the method canTransferOwnership to check whether the ownership can be transferred from the current session
+// Changes the owner of a chat; for basic groups, supergroups, and channel chats only; requires owner privileges in the chat. Use the method canTransferOwnership to check whether the ownership can be transferred from the current session
 func (client *Client) TransferChatOwnership(req *TransferChatOwnershipRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12455,7 +15353,7 @@ type GetChatOwnerAfterLeavingRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns the user who will become the owner of the chat after 7 days if the current user does not return to the supergroup or channel during that period or immediately for basic groups; requires owner privileges in the chat. Available only for supergroups and channel chats
+// Returns the user who will become the owner of the chat after 7 days if the current user does not return to the supergroup or channel during that period or immediately for basic groups; requires owner privileges in the chat. Available only in basic groups, supergroups, and channel chats
 func (client *Client) GetChatOwnerAfterLeaving(req *GetChatOwnerAfterLeavingRequest) (*User, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12516,7 +15414,7 @@ type SearchChatMembersRequest struct {
 	Filter ChatMembersFilter `json:"filter"`
 }
 
-// Searches for a specified query in the first name, last name and usernames of the members of a specified chat. Requires administrator rights if the chat is a channel
+// Searches for a specified query in the first name, last name, and usernames of the members of a specified chat. Requires administrator rights if the chat is a channel
 func (client *Client) SearchChatMembers(req *SearchChatMembersRequest) (*ChatMembers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -12616,8 +15514,8 @@ type GetSavedNotificationSoundRequest struct {
 	NotificationSoundId JsonInt64 `json:"notification_sound_id"`
 }
 
-// Returns saved notification sound by its identifier. Returns a 404 error if there is no saved notification sound with the specified identifier
-func (client *Client) GetSavedNotificationSound(req *GetSavedNotificationSoundRequest) (*NotificationSounds, error) {
+// Returns a saved notification sound by its identifier. Returns a 404 error if there is no saved notification sound with the specified identifier
+func (client *Client) GetSavedNotificationSound(req *GetSavedNotificationSoundRequest) (*NotificationSound, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getSavedNotificationSound",
@@ -12634,10 +15532,10 @@ func (client *Client) GetSavedNotificationSound(req *GetSavedNotificationSoundRe
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalNotificationSounds(result.Data)
+	return UnmarshalNotificationSound(result.Data)
 }
 
-// Returns the list of saved notification sounds. If a sound isn't in the list, then default sound needs to be used
+// Returns the list of saved notification sounds. If a sound isn't in the list, then the default sound needs to be used
 func (client *Client) GetSavedNotificationSounds() (*NotificationSounds, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13002,7 +15900,7 @@ func (client *Client) GetChatsToPostStories() (*Chats, error) {
 }
 
 type CanPostStoryRequest struct {
-	// Chat identifier. Pass Saved Messages chat identifier when posting a story on behalf of the current user
+	// Chat identifier. Pass the Saved Messages chat identifier when posting a story on behalf of the current user
 	ChatId int64 `json:"chat_id"`
 }
 
@@ -13052,21 +15950,23 @@ func (client *Client) CanPostStory(req *CanPostStoryRequest) (CanPostStoryResult
 }
 
 type PostStoryRequest struct {
-	// Identifier of the chat that will post the story. Pass Saved Messages chat identifier when posting a story on behalf of the current user
+	// Identifier of the chat that will post the story. Pass the Saved Messages chat identifier when posting a story on behalf of the current user
 	ChatId int64 `json:"chat_id"`
 	// Content of the story
 	Content InputStoryContent `json:"content"`
-	// Clickable rectangle areas to be shown on the story media; pass null if none
+	// Clickable rectangular areas to be shown on the story media; pass null if none
 	Areas *InputStoryAreas `json:"areas"`
 	// Story caption; pass null to use an empty caption; 0-getOption("story_caption_length_max") characters; can have entities only if getOption("can_use_text_entities_in_story_caption")
 	Caption *FormattedText `json:"caption"`
+	// Music to be attached to the story; pass null if none. The music can be up to 60 seconds long. The bot getOption("audio_search_bot_username") can be used to find the music files
+	Music *InputAudio `json:"music"`
 	// The privacy settings for the story; ignored for stories posted on behalf of supergroup and channel chats
 	PrivacySettings StoryPrivacySettings `json:"privacy_settings"`
 	// Identifiers of story albums to which the story will be added upon posting. An album can have up to getOption("story_album_size_max") stories
 	AlbumIds []int32 `json:"album_ids"`
-	// Period after which the story is moved to archive, in seconds; must be one of 6 * 3600, 12 * 3600, 86400, or 2 * 86400 for Telegram Premium users, and 86400 otherwise
+	// Period after which the story is moved to the archive, in seconds; must be one of 6 * 3600, 12 * 3600, 86400, or 2 * 86400 for Telegram Premium users, and 86400 otherwise
 	ActivePeriod int32 `json:"active_period"`
-	// Full identifier of the original story, which content was used to create the story; pass null if the story isn't repost of another story
+	// Full identifier of the original story whose content was used to create the story; pass null if the story isn't a repost of another story
 	FromStoryFullId *StoryFullId `json:"from_story_full_id"`
 	// Pass true to keep the story accessible after expiration
 	IsPostedToChatPage bool `json:"is_posted_to_chat_page"`
@@ -13085,6 +15985,7 @@ func (client *Client) PostStory(req *PostStoryRequest) (*Story, error) {
 			"content":                req.Content,
 			"areas":                  req.Areas,
 			"caption":                req.Caption,
+			"music":                  req.Music,
 			"privacy_settings":       req.PrivacySettings,
 			"album_ids":              req.AlbumIds,
 			"active_period":          req.ActivePeriod,
@@ -13105,7 +16006,7 @@ func (client *Client) PostStory(req *PostStoryRequest) (*Story, error) {
 }
 
 type StartLiveStoryRequest struct {
-	// Identifier of the chat that will start the live story. Pass Saved Messages chat identifier when starting a live story on behalf of the current user, or a channel chat identifier
+	// Identifier of the chat that will start the live story. Pass the Saved Messages chat identifier when starting a live story on behalf of the current user, or a channel chat identifier
 	ChatId int64 `json:"chat_id"`
 	// The privacy settings for the story; ignored for stories posted on behalf of channel chats
 	PrivacySettings StoryPrivacySettings `json:"privacy_settings"`
@@ -13161,13 +16062,13 @@ type EditStoryRequest struct {
 	StoryId int32 `json:"story_id"`
 	// New content of the story; pass null to keep the current content
 	Content InputStoryContent `json:"content"`
-	// New clickable rectangle areas to be shown on the story media; pass null to keep the current areas. Areas can't be edited if story content isn't changed
+	// New clickable rectangular areas to be shown on the story media; pass null to keep the current areas. Areas can't be edited if the story content isn't changed
 	Areas *InputStoryAreas `json:"areas"`
 	// New story caption; pass null to keep the current caption
 	Caption *FormattedText `json:"caption"`
 }
 
-// Changes content and caption of a story. Can be called only if story.can_be_edited == true
+// Changes the content and caption of a story. Can be called only if story.can_be_edited == true
 func (client *Client) EditStory(req *EditStoryRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13197,11 +16098,11 @@ type EditStoryCoverRequest struct {
 	StoryPosterChatId int64 `json:"story_poster_chat_id"`
 	// Identifier of the story to edit
 	StoryId int32 `json:"story_id"`
-	// New timestamp of the frame, which will be used as video thumbnail
+	// New timestamp of the frame that will be used as the video thumbnail
 	CoverFrameTimestamp float64 `json:"cover_frame_timestamp"`
 }
 
-// Changes cover of a video story. Can be called only if story.can_be_edited == true and the story isn't being edited now
+// Changes the cover of a video story. Can be called only if story.can_be_edited == true and the story isn't being edited now
 func (client *Client) EditStoryCover(req *EditStoryCoverRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13224,6 +16125,38 @@ func (client *Client) EditStoryCover(req *EditStoryCoverRequest) (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
+type EditStoryMusicRequest struct {
+	// Identifier of the chat that posted the story
+	StoryPosterChatId int64 `json:"story_poster_chat_id"`
+	// Identifier of the story to edit
+	StoryId int32 `json:"story_id"`
+	// The new music; pass null to remove music from the story. The music can be up to 60 seconds long
+	Music *InputAudio `json:"music"`
+}
+
+// Changes the music attached to a story. Can be called only if story.can_be_edited == true and the story isn't being edited now
+func (client *Client) EditStoryMusic(req *EditStoryMusicRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "editStoryMusic",
+		},
+		Data: map[string]interface{}{
+			"story_poster_chat_id": req.StoryPosterChatId,
+			"story_id":             req.StoryId,
+			"music":                req.Music,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type SetStoryPrivacySettingsRequest struct {
 	// Identifier of the story
 	StoryId int32 `json:"story_id"`
@@ -13231,7 +16164,7 @@ type SetStoryPrivacySettingsRequest struct {
 	PrivacySettings StoryPrivacySettings `json:"privacy_settings"`
 }
 
-// Changes privacy settings of a story. The method can be called only for stories posted on behalf of the current user and if story.can_set_privacy_settings == true
+// Changes the privacy settings of a story. The method can be called only for stories posted on behalf of the current user and if story.can_set_privacy_settings == true
 func (client *Client) SetStoryPrivacySettings(req *SetStoryPrivacySettingsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13338,7 +16271,7 @@ type LoadActiveStoriesRequest struct {
 	StoryList StoryList `json:"story_list"`
 }
 
-// Loads more active stories from a story list. The loaded stories will be sent through updates. Active stories are sorted by the pair (active_stories.order, active_stories.story_poster_chat_id) in descending order. Returns a 404 error if all active stories have been loaded
+// Loads more active stories from a story list. The loaded stories will be sent through updates. Active stories are sorted by the pair (active_stories.order, active_stories.chat_id) in descending order. Returns a 404 error if all active stories have been loaded
 func (client *Client) LoadActiveStories(req *LoadActiveStoriesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13366,7 +16299,7 @@ type SetChatActiveStoriesListRequest struct {
 	StoryList StoryList `json:"story_list"`
 }
 
-// Changes story list in which stories from the chat are shown
+// Changes the story list in which stories from the chat are shown
 func (client *Client) SetChatActiveStoriesList(req *SetChatActiveStoriesListRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13423,7 +16356,7 @@ type GetChatPostedToChatPageStoriesRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns the list of stories that posted by the given chat to its chat page. If from_story_id == 0, then pinned stories are returned first. Then, stories are returned in reverse chronological order (i.e., in order of decreasing story_id). For optimal performance, the number of returned stories is chosen by TDLib
+// Returns the list of stories that were posted by the given chat to its chat page. If from_story_id == 0, then pinned stories are returned first. Then, stories are returned in reverse chronological order (i.e., in order of decreasing story.id). For optimal performance, the number of returned stories is chosen by TDLib
 func (client *Client) GetChatPostedToChatPageStories(req *GetChatPostedToChatPageStoriesRequest) (*Stories, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13455,7 +16388,7 @@ type GetChatArchivedStoriesRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns the list of all stories posted by the given chat; requires can_edit_stories administrator right in the chat. The stories are returned in reverse chronological order (i.e., in order of decreasing story_id). For optimal performance, the number of returned stories is chosen by TDLib
+// Returns the list of all stories posted by the given chat; requires can_edit_stories administrator right in the chat. The stories are returned in reverse chronological order (i.e., in order of decreasing story.id). For optimal performance, the number of returned stories is chosen by TDLib
 func (client *Client) GetChatArchivedStories(req *GetChatArchivedStoriesRequest) (*Stories, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13566,11 +16499,11 @@ func (client *Client) CloseStory(req *CloseStoryRequest) (*Ok, error) {
 }
 
 type GetStoryAvailableReactionsRequest struct {
-	// Number of reaction per row, 5-25
+	// Number of reactions per row; 5-25
 	RowSize int32 `json:"row_size"`
 }
 
-// Returns reactions, which can be chosen for a story
+// Returns reactions that can be chosen for a story
 func (client *Client) GetStoryAvailableReactions(req *GetStoryAvailableReactionsRequest) (*AvailableReactions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13602,7 +16535,7 @@ type SetStoryReactionRequest struct {
 	UpdateRecentReactions bool `json:"update_recent_reactions"`
 }
 
-// Changes chosen reaction on a story that has already been sent; not supported for live stories
+// Changes the chosen reaction on a story that has already been sent; not supported for live stories
 func (client *Client) SetStoryReaction(req *SetStoryReactionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13629,15 +16562,15 @@ func (client *Client) SetStoryReaction(req *SetStoryReactionRequest) (*Ok, error
 type GetStoryInteractionsRequest struct {
 	// Story identifier
 	StoryId int32 `json:"story_id"`
-	// Query to search for in names, usernames and titles; may be empty to get all relevant interactions
+	// Query to search for in names, usernames, and titles; may be empty to get all relevant interactions
 	Query string `json:"query"`
 	// Pass true to get only interactions by contacts; pass false to get all relevant interactions
 	OnlyContacts bool `json:"only_contacts"`
 	// Pass true to get forwards and reposts first, then reactions, then other views; pass false to get interactions sorted just by interaction date
 	PreferForwards bool `json:"prefer_forwards"`
-	// Pass true to get interactions with reaction first; pass false to get interactions sorted just by interaction date. Ignored if prefer_forwards == true
+	// Pass true to get interactions with a reaction first; pass false to get interactions sorted just by interaction date. Ignored if prefer_forwards == true
 	PreferWithReaction bool `json:"prefer_with_reaction"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of story interactions to return
 	Limit int32 `json:"limit"`
@@ -13679,13 +16612,13 @@ type GetChatStoryInteractionsRequest struct {
 	ReactionType ReactionType `json:"reaction_type"`
 	// Pass true to get forwards and reposts first, then reactions, then other views; pass false to get interactions sorted just by interaction date
 	PreferForwards bool `json:"prefer_forwards"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of story interactions to return
 	Limit int32 `json:"limit"`
 }
 
-// Returns interactions with a story posted in a chat. Can be used only if story is posted on behalf of a chat and the user is an administrator in the chat
+// Returns interactions with a story posted in a chat. Can be used only if the story is posted on behalf of a chat and the user is an administrator in the chat
 func (client *Client) GetChatStoryInteractions(req *GetChatStoryInteractionsRequest) (*StoryInteractions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13782,7 +16715,7 @@ type GetStoryPublicForwardsRequest struct {
 	StoryPosterChatId int64 `json:"story_poster_chat_id"`
 	// The identifier of the story
 	StoryId int32 `json:"story_id"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages and stories to be returned; must be positive and can't be greater than 100. For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -13912,7 +16845,7 @@ type ReorderStoryAlbumsRequest struct {
 	StoryAlbumIds []int32 `json:"story_album_ids"`
 }
 
-// Changes order of story albums. If the albums are owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat
+// Changes the order of story albums. If the albums are owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat
 func (client *Client) ReorderStoryAlbums(req *ReorderStoryAlbumsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -13972,7 +16905,7 @@ type SetStoryAlbumNameRequest struct {
 	Name string `json:"name"`
 }
 
-// Changes name of an album of stories. If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat. Returns the changed album
+// Changes the name of an album of stories. If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat. Returns the changed album
 func (client *Client) SetStoryAlbumName(req *SetStoryAlbumNameRequest) (*StoryAlbum, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14000,7 +16933,7 @@ type AddStoryAlbumStoriesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the story album
 	StoryAlbumId int32 `json:"story_album_id"`
-	// Identifier of the stories to add to the album; 1-getOption("story_album_size_max") identifiers. If after addition the album has more than getOption("story_album_size_max") stories, then the last one are removed from the album
+	// Identifiers of the stories to add to the album; 1-getOption("story_album_size_max") identifiers. If after addition the album has more than getOption("story_album_size_max") stories, then the last ones are removed from the album
 	StoryIds []int32 `json:"story_ids"`
 }
 
@@ -14032,7 +16965,7 @@ type RemoveStoryAlbumStoriesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the story album
 	StoryAlbumId int32 `json:"story_album_id"`
-	// Identifier of the stories to remove from the album
+	// Identifiers of the stories to remove from the album
 	StoryIds []int32 `json:"story_ids"`
 }
 
@@ -14064,11 +16997,11 @@ type ReorderStoryAlbumStoriesRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the story album
 	StoryAlbumId int32 `json:"story_album_id"`
-	// Identifier of the stories to move to the beginning of the album. All other stories are placed in the current order after the specified stories
+	// Identifiers of the stories to move to the beginning of the album. All other stories are placed in the current order after the specified stories
 	StoryIds []int32 `json:"story_ids"`
 }
 
-// Changes order of stories in an album. If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat. Returns the changed album
+// Changes the order of stories in an album. If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the chat. Returns the changed album
 func (client *Client) ReorderStoryAlbumStories(req *ReorderStoryAlbumStoriesRequest) (*StoryAlbum, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14277,7 +17210,7 @@ type GetChatBoostsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Pass true to receive only boosts received from gift codes and giveaways created by the chat
 	OnlyGiftCodes bool `json:"only_gift_codes"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of boosts to be returned; up to 100. For optimal performance, the number of returned boosts can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -14341,7 +17274,7 @@ type GetAttachmentMenuBotRequest struct {
 	BotUserId int64 `json:"bot_user_id"`
 }
 
-// Returns information about a bot that can be added to attachment or side menu
+// Returns information about a bot that can be added to the attachment or side menu
 func (client *Client) GetAttachmentMenuBot(req *GetAttachmentMenuBotRequest) (*AttachmentMenuBot, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14365,13 +17298,13 @@ func (client *Client) GetAttachmentMenuBot(req *GetAttachmentMenuBotRequest) (*A
 type ToggleBotIsAddedToAttachmentMenuRequest struct {
 	// Bot's user identifier
 	BotUserId int64 `json:"bot_user_id"`
-	// Pass true to add the bot to attachment menu; pass false to remove the bot from attachment menu
+	// Pass true to add the bot to the attachment menu; pass false to remove the bot from the attachment menu
 	IsAdded bool `json:"is_added"`
 	// Pass true if the current user allowed the bot to send them messages. Ignored if is_added is false
 	AllowWriteAccess bool `json:"allow_write_access"`
 }
 
-// Adds or removes a bot to attachment and side menu. Bot can be added to the menu, only if userTypeBot.can_be_added_to_attachment_menu == true
+// Adds a bot to or removes it from the attachment and side menus. The bot can be added to the menus only if userTypeBot.can_be_added_to_attachment_menu == true
 func (client *Client) ToggleBotIsAddedToAttachmentMenu(req *ToggleBotIsAddedToAttachmentMenuRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14394,7 +17327,7 @@ func (client *Client) ToggleBotIsAddedToAttachmentMenu(req *ToggleBotIsAddedToAt
 	return UnmarshalOk(result.Data)
 }
 
-// Returns up to 8 emoji statuses, which must be shown right after the default Premium Badge in the emoji status list for self status
+// Returns up to 8 emoji statuses that must be shown right after the default Premium badge in the emoji status list for self status
 func (client *Client) GetThemedEmojiStatuses() (*EmojiStatusCustomEmojis, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14489,7 +17422,7 @@ func (client *Client) ClearRecentEmojiStatuses() (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
-// Returns up to 8 emoji statuses, which must be shown in the emoji status list for chats
+// Returns up to 8 emoji statuses that must be shown in the emoji status list for chats
 func (client *Client) GetThemedChatEmojiStatuses() (*EmojiStatusCustomEmojis, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14553,9 +17486,9 @@ type DownloadFileRequest struct {
 	Priority int32 `json:"priority"`
 	// The starting position from which the file needs to be downloaded
 	Offset int64 `json:"offset"`
-	// Number of bytes which need to be downloaded starting from the "offset" position before the download will automatically be canceled; use 0 to download without a limit
+	// Number of bytes that need to be downloaded starting from the "offset" position before the download will automatically be canceled; use 0 to download without a limit
 	Limit int64 `json:"limit"`
-	// Pass true to return response only after the file download has succeeded, has failed, has been canceled, or a new downloadFile request with different offset/limit parameters was sent; pass false to return file state immediately, just after the download has been started
+	// Pass true to return the response only after the file download has succeeded, has failed, has been canceled, or a new downloadFile request with different offset/limit parameters was sent; pass false to return the file state immediately, just after the download has been started
 	Synchronous bool `json:"synchronous"`
 }
 
@@ -14587,11 +17520,11 @@ func (client *Client) DownloadFile(req *DownloadFileRequest) (*File, error) {
 type GetFileDownloadedPrefixSizeRequest struct {
 	// Identifier of the file
 	FileId int32 `json:"file_id"`
-	// Offset from which downloaded prefix size needs to be calculated
+	// Offset from which the downloaded prefix size needs to be calculated
 	Offset int64 `json:"offset"`
 }
 
-// Returns file downloaded prefix size from a given offset, in bytes
+// Returns the size of the downloaded prefix of a file from a given offset, in bytes
 func (client *Client) GetFileDownloadedPrefixSize(req *GetFileDownloadedPrefixSizeRequest) (*FileDownloadedPrefixSize, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14616,7 +17549,7 @@ func (client *Client) GetFileDownloadedPrefixSize(req *GetFileDownloadedPrefixSi
 type CancelDownloadFileRequest struct {
 	// Identifier of a file to stop downloading
 	FileId int32 `json:"file_id"`
-	// Pass true to stop downloading only if it hasn't been started, i.e. request hasn't been sent to server
+	// Pass true to stop downloading only if it hasn't been started, i.e., the request hasn't been sent to the server
 	OnlyIfPending bool `json:"only_if_pending"`
 }
 
@@ -14649,7 +17582,7 @@ type GetSuggestedFileNameRequest struct {
 	Directory string `json:"directory"`
 }
 
-// Returns suggested name for saving a file in a given directory
+// Returns a suggested name for saving a file in a given directory
 func (client *Client) GetSuggestedFileName(req *GetSuggestedFileNameRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14680,7 +17613,7 @@ type PreliminaryUploadFileRequest struct {
 	Priority int32 `json:"priority"`
 }
 
-// Preliminarily uploads a file to the cloud before sending it in a message, which can be useful for uploading of being recorded voice and video notes. In all other cases there is no need to preliminary upload a file. Updates updateFile will be used to notify about upload progress. The upload will not be completed until the file is sent in a message
+// Preliminarily uploads a file to the cloud before sending it in a message, which can be useful for uploading voice and video notes that are being recorded. In all other cases, there is no need to upload a file in advance. Updates updateFile will be used to notify about upload progress. The upload will not be completed until the file is sent in a message
 func (client *Client) PreliminaryUploadFile(req *PreliminaryUploadFileRequest) (*File, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14770,7 +17703,7 @@ type SetFileGenerationProgressRequest struct {
 	LocalPrefixSize int64 `json:"local_prefix_size"`
 }
 
-// Informs TDLib on a file generation progress
+// Informs TDLib about file generation progress
 func (client *Client) SetFileGenerationProgress(req *SetFileGenerationProgressRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14831,7 +17764,7 @@ type ReadFilePartRequest struct {
 	Count int64 `json:"count"`
 }
 
-// Reads a part of a file from the TDLib file cache and returns read bytes. This method is intended to be used only if the application has no direct access to TDLib's file system, because it is usually slower than a direct read from the file
+// Reads a part of a file from the TDLib file cache and returns the read bytes. This method is intended to be used only if the application has no direct access to TDLib's file system, because it is usually slower than a direct read from the file
 func (client *Client) ReadFilePart(req *ReadFilePartRequest) (*Data, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14891,7 +17824,7 @@ type AddFileToDownloadsRequest struct {
 	Priority int32 `json:"priority"`
 }
 
-// Adds a file from a message to the list of file downloads. Download progress and completion of the download will be notified through updateFile updates. If message database is used, the list of file downloads is persistent across application restarts. The downloading is independent of download using downloadFile, i.e. it continues if downloadFile is canceled or is used to download a part of the file
+// Adds a file from a message to the list of file downloads. Download progress and completion of the download will be notified through updateFile updates. If the message database is used, the list of file downloads is persistent across application restarts. The downloading is independent of download using downloadFile, i.e., it continues if downloadFile is canceled or is used to download a part of the file
 func (client *Client) AddFileToDownloads(req *AddFileToDownloadsRequest) (*File, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14922,7 +17855,7 @@ type ToggleDownloadIsPausedRequest struct {
 	IsPaused bool `json:"is_paused"`
 }
 
-// Changes pause state of a file in the file download list
+// Changes the pause state of a file in the file download list
 func (client *Client) ToggleDownloadIsPaused(req *ToggleDownloadIsPausedRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -14949,7 +17882,7 @@ type ToggleAllDownloadsArePausedRequest struct {
 	ArePaused bool `json:"are_paused"`
 }
 
-// Changes pause state of all files in the file download list
+// Changes the pause state of all files in the file download list
 func (client *Client) ToggleAllDownloadsArePaused(req *ToggleAllDownloadsArePausedRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15038,7 +17971,7 @@ type SearchFileDownloadsRequest struct {
 	OnlyActive bool `json:"only_active"`
 	// Pass true to search only for completed downloads
 	OnlyCompleted bool `json:"only_completed"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of files to be returned
 	Limit int32 `json:"limit"`
@@ -15072,7 +18005,7 @@ func (client *Client) SearchFileDownloads(req *SearchFileDownloadsRequest) (*Fou
 type SetApplicationVerificationTokenRequest struct {
 	// Unique identifier for the verification process as received from updateApplicationVerificationRequired or updateApplicationRecaptchaVerificationRequired
 	VerificationId int64 `json:"verification_id"`
-	// Play Integrity API token for the Android application, or secret from push notification for the iOS application for application verification, or reCAPTCHA token for reCAPTCHA verifications; pass an empty string to abort verification and receive the error "VERIFICATION_FAILED" for the request
+	// Play Integrity API token for the Android application, or secret from a push notification for the iOS application for application verification, or reCAPTCHA token for reCAPTCHA verifications; pass an empty string to abort verification and receive the error "VERIFICATION_FAILED" for the request
 	Token string `json:"token"`
 }
 
@@ -15099,7 +18032,7 @@ func (client *Client) SetApplicationVerificationToken(req *SetApplicationVerific
 }
 
 type GetMessageFileTypeRequest struct {
-	// Beginning of the message file; up to 100 first lines
+	// Beginning of the message file; up to the first 100 lines
 	MessageFileHead string `json:"message_file_head"`
 }
 
@@ -15199,7 +18132,7 @@ type ReplacePrimaryChatInviteLinkRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Replaces current primary invite link for a chat with a new primary invite link. Available for basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right
+// Replaces the current primary invite link for a chat with a new primary invite link. Available in basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right
 func (client *Client) ReplacePrimaryChatInviteLink(req *ReplacePrimaryChatInviteLinkRequest) (*ChatInviteLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15227,13 +18160,13 @@ type CreateChatInviteLinkRequest struct {
 	Name string `json:"name"`
 	// Point in time (Unix timestamp) when the link will expire; pass 0 if never
 	ExpirationDate int32 `json:"expiration_date"`
-	// The maximum number of chat members that can join the chat via the link simultaneously; 0-99999; pass 0 if not limited
+	// The maximum number of chat members who can join the chat via the link simultaneously; 0-99999; pass 0 if not limited
 	MemberLimit int32 `json:"member_limit"`
 	// Pass true if users joining the chat via the link need to be approved by chat administrators. In this case, member_limit must be 0
 	CreatesJoinRequest bool `json:"creates_join_request"`
 }
 
-// Creates a new invite link for a chat. Available for basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right in the chat
+// Creates a new invite link for a chat. Available in basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right in the chat
 func (client *Client) CreateChatInviteLink(req *CreateChatInviteLinkRequest) (*ChatInviteLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15263,7 +18196,7 @@ type CreateChatSubscriptionInviteLinkRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Invite link name; 0-32 characters
 	Name string `json:"name"`
-	// Information about subscription plan that will be applied to the users joining the chat via the link. Subscription period must be 2592000 in production environment, and 60 or 300 if Telegram test environment is used
+	// Information about the subscription plan that will be applied to the users joining the chat via the link. The subscription period must be 2592000 in the production environment, and 60 or 300 if the Telegram test environment is used
 	SubscriptionPricing *StarSubscriptionPricing `json:"subscription_pricing"`
 }
 
@@ -15299,13 +18232,13 @@ type EditChatInviteLinkRequest struct {
 	Name string `json:"name"`
 	// Point in time (Unix timestamp) when the link will expire; pass 0 if never
 	ExpirationDate int32 `json:"expiration_date"`
-	// The maximum number of chat members that can join the chat via the link simultaneously; 0-99999; pass 0 if not limited
+	// The maximum number of chat members who can join the chat via the link simultaneously; 0-99999; pass 0 if not limited
 	MemberLimit int32 `json:"member_limit"`
 	// Pass true if users joining the chat via the link need to be approved by chat administrators. In this case, member_limit must be 0
 	CreatesJoinRequest bool `json:"creates_join_request"`
 }
 
-// Edits a non-primary invite link for a chat. Available for basic groups, supergroups, and channels. If the link creates a subscription, then expiration_date, member_limit and creates_join_request must not be used. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
+// Edits a non-primary invite link for a chat. Available in basic groups, supergroups, and channels. If the link creates a subscription, then expiration_date, member_limit, and creates_join_request must not be used. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
 func (client *Client) EditChatInviteLink(req *EditChatInviteLinkRequest) (*ChatInviteLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15397,7 +18330,7 @@ type GetChatInviteLinkCountsRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns the list of chat administrators with number of their invite links. Requires owner privileges in the chat
+// Returns the list of chat administrators with the number of their invite links. Requires owner privileges in the chat
 func (client *Client) GetChatInviteLinkCounts(req *GetChatInviteLinkCountsRequest) (*ChatInviteLinkCounts, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15421,19 +18354,19 @@ func (client *Client) GetChatInviteLinkCounts(req *GetChatInviteLinkCountsReques
 type GetChatInviteLinksRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// User identifier of a chat administrator. Must be an identifier of the current user for non-owner
+	// User identifier of a chat administrator. Must be an identifier of the current user for non-owners
 	CreatorUserId int64 `json:"creator_user_id"`
-	// Pass true if revoked links needs to be returned instead of active or expired
+	// Pass true if revoked links need to be returned instead of active or expired
 	IsRevoked bool `json:"is_revoked"`
 	// Creation date of an invite link starting after which to return invite links; use 0 to get results from the beginning
 	OffsetDate int32 `json:"offset_date"`
-	// Invite link starting after which to return invite links; use empty string to get results from the beginning
+	// Invite link starting after which to return invite links; use an empty string to get results from the beginning
 	OffsetInviteLink string `json:"offset_invite_link"`
 	// The maximum number of invite links to return; up to 100
 	Limit int32 `json:"limit"`
 }
 
-// Returns invite links for a chat created by specified administrator. Requires administrator privileges and can_invite_users right in the chat to get own links and owner privileges to get other links
+// Returns invite links for a chat created by the specified administrator. Requires administrator privileges and can_invite_users right in the chat to get own links and owner privileges to get other links
 func (client *Client) GetChatInviteLinks(req *GetChatInviteLinksRequest) (*ChatInviteLinks, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15464,7 +18397,7 @@ type GetChatInviteLinkMembersRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Invite link for which to return chat members
 	InviteLink string `json:"invite_link"`
-	// Pass true if the link is a subscription link and only members with expired subscription must be returned
+	// Pass true if the link is a subscription link and only members with an expired subscription must be returned
 	OnlyWithExpiredSubscription bool `json:"only_with_expired_subscription"`
 	// A chat member from which to return next chat members; pass null to get results from the beginning
 	OffsetMember *ChatInviteLinkMember `json:"offset_member"`
@@ -15472,7 +18405,7 @@ type GetChatInviteLinkMembersRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns chat members joined a chat via an invite link. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
+// Returns chat members who joined a chat via an invite link. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
 func (client *Client) GetChatInviteLinkMembers(req *GetChatInviteLinkMembersRequest) (*ChatInviteLinkMembers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15504,7 +18437,7 @@ type RevokeChatInviteLinkRequest struct {
 	InviteLink string `json:"invite_link"`
 }
 
-// Revokes invite link for a chat. Available for basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links. If a primary link is revoked, then additionally to the revoked link returns new primary link
+// Revokes an invite link for a chat. Available in basic groups, supergroups, and channels. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links. If a primary link is revoked, then, in addition to the revoked link, the new primary link is returned
 func (client *Client) RevokeChatInviteLink(req *RevokeChatInviteLinkRequest) (*ChatInviteLinks, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15529,11 +18462,11 @@ func (client *Client) RevokeChatInviteLink(req *RevokeChatInviteLinkRequest) (*C
 type DeleteRevokedChatInviteLinkRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Invite link to revoke
+	// Invite link to delete
 	InviteLink string `json:"invite_link"`
 }
 
-// Deletes revoked chat invite links. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
+// Deletes a revoked chat invite link. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
 func (client *Client) DeleteRevokedChatInviteLink(req *DeleteRevokedChatInviteLinkRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15558,7 +18491,7 @@ func (client *Client) DeleteRevokedChatInviteLink(req *DeleteRevokedChatInviteLi
 type DeleteAllRevokedChatInviteLinksRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// User identifier of a chat administrator, which links will be deleted. Must be an identifier of the current user for non-owner
+	// User identifier of a chat administrator whose links will be deleted. Must be an identifier of the current user for non-owners
 	CreatorUserId int64 `json:"creator_user_id"`
 }
 
@@ -15615,8 +18548,8 @@ type JoinChatByInviteLinkRequest struct {
 	InviteLink string `json:"invite_link"`
 }
 
-// Uses an invite link to add the current user to the chat if possible. May return an error with a message "INVITE_REQUEST_SENT" if only a join request was created
-func (client *Client) JoinChatByInviteLink(req *JoinChatByInviteLinkRequest) (*Chat, error) {
+// Uses an invite link to add the current user to the chat if possible
+func (client *Client) JoinChatByInviteLink(req *JoinChatByInviteLinkRequest) (ChatJoinResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "joinChatByInviteLink",
@@ -15633,7 +18566,22 @@ func (client *Client) JoinChatByInviteLink(req *JoinChatByInviteLinkRequest) (*C
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalChat(result.Data)
+	switch result.Type {
+	case TypeChatJoinResultSuccess:
+		return UnmarshalChatJoinResultSuccess(result.Data)
+
+	case TypeChatJoinResultRequestSent:
+		return UnmarshalChatJoinResultRequestSent(result.Data)
+
+	case TypeChatJoinResultGuardBotApprovalRequired:
+		return UnmarshalChatJoinResultGuardBotApprovalRequired(result.Data)
+
+	case TypeChatJoinResultDeclined:
+		return UnmarshalChatJoinResultDeclined(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
 }
 
 type GetChatJoinRequestsRequest struct {
@@ -15641,7 +18589,7 @@ type GetChatJoinRequestsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Invite link for which to return join requests. If empty, all join requests will be returned. Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for other links
 	InviteLink string `json:"invite_link"`
-	// A query to search for in the first names, last names and usernames of the users to return
+	// A query to search for in the first names, last names, and usernames of the users to return
 	Query string `json:"query"`
 	// A chat join request from which to return next requests; pass null to get results from the beginning
 	OffsetRequest *ChatJoinRequest `json:"offset_request"`
@@ -15805,13 +18753,13 @@ func (client *Client) DeclineSuggestedPost(req *DeclineSuggestedPostRequest) (*O
 type AddOfferRequest struct {
 	// Identifier of the channel direct messages chat
 	ChatId int64 `json:"chat_id"`
-	// Identifier of the message in the chat which will be sent as suggested post. Use messageProperties.can_add_offer to check whether an offer can be added or messageProperties.can_edit_suggested_post_info to check whether price or time of sending of the post can be changed
+	// Identifier of the message in the chat that will be sent as a suggested post. Use messageProperties.can_add_offer to check whether an offer can be added or messageProperties.can_edit_suggested_post_info to check whether the price or sending time of the post can be changed
 	MessageId int64 `json:"message_id"`
 	// Options to be used to send the message. New information about the suggested post must always be specified
 	Options *MessageSendOptions `json:"options"`
 }
 
-// Sends a suggested post based on a previously sent message in a channel direct messages chat. Can be also used to suggest price or time change for an existing suggested post. Returns the sent message
+// Sends a suggested post based on a previously sent message in a channel direct messages chat. Can also be used to suggest a price or time change for an existing suggested post. Returns the sent message
 func (client *Client) AddOffer(req *AddOfferRequest) (*Message, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -15929,7 +18877,7 @@ type DiscardCallRequest struct {
 	CallId int32 `json:"call_id"`
 	// Pass true if the user was disconnected
 	IsDisconnected bool `json:"is_disconnected"`
-	// If the call was upgraded to a group call, pass invite link to the group call
+	// If the call was upgraded to a group call, pass the invite link to the group call
 	InviteLink string `json:"invite_link"`
 	// The call duration, in seconds
 	Duration int32 `json:"duration"`
@@ -16036,7 +18984,7 @@ type SendCallLogRequest struct {
 	LogFile InputFile `json:"log_file"`
 }
 
-// Sends log file for a call to Telegram servers
+// Sends a log file for a call to Telegram servers
 func (client *Client) SendCallLog(req *SendCallLogRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16058,12 +19006,38 @@ func (client *Client) SendCallLog(req *SendCallLogRequest) (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
+type GetCallPacketRecoveryModelRequest struct {
+	// Version of the model supported by the application; currently, 1 can be passed
+	Version int32 `json:"version"`
+}
+
+// Returns a model for recovery of lost packets in calls
+func (client *Client) GetCallPacketRecoveryModel(req *GetCallPacketRecoveryModelRequest) (*CallPacketRecoveryModel, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCallPacketRecoveryModel",
+		},
+		Data: map[string]interface{}{
+			"version": req.Version,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCallPacketRecoveryModel(result.Data)
+}
+
 type GetVideoChatAvailableParticipantsRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns the list of participant identifiers, on whose behalf a video chat in the chat can be joined
+// Returns the list of participant identifiers on whose behalf a video chat in the chat can be joined
 func (client *Client) GetVideoChatAvailableParticipants(req *GetVideoChatAvailableParticipantsRequest) (*MessageSenders, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16091,7 +19065,7 @@ type SetVideoChatDefaultParticipantRequest struct {
 	DefaultParticipantId MessageSender `json:"default_participant_id"`
 }
 
-// Changes default participant identifier, on whose behalf a video chat in the chat will be joined
+// Changes the default participant identifier on whose behalf a video chat in the chat will be joined
 func (client *Client) SetVideoChatDefaultParticipant(req *SetVideoChatDefaultParticipantRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16116,7 +19090,7 @@ func (client *Client) SetVideoChatDefaultParticipant(req *SetVideoChatDefaultPar
 type CreateVideoChatRequest struct {
 	// Identifier of a chat in which the video chat will be created
 	ChatId int64 `json:"chat_id"`
-	// Group call title; if empty, chat title will be used
+	// Group call title; if empty, the chat title will be used
 	Title string `json:"title"`
 	// Point in time (Unix timestamp) when the group call is expected to be started by an administrator; 0 to start the video chat immediately. The date must be at least 10 seconds and at most 8 days in the future
 	StartDate int32 `json:"start_date"`
@@ -16124,7 +19098,7 @@ type CreateVideoChatRequest struct {
 	IsRtmpStream bool `json:"is_rtmp_stream"`
 }
 
-// Creates a video chat (a group call bound to a chat); for basic groups, supergroups and channels only; requires can_manage_video_chats administrator right
+// Creates a video chat (a group call bound to a chat); for basic groups, supergroups, and channels only; requires can_manage_video_chats administrator right
 func (client *Client) CreateVideoChat(req *CreateVideoChatRequest) (*GroupCallId, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16149,7 +19123,7 @@ func (client *Client) CreateVideoChat(req *CreateVideoChatRequest) (*GroupCallId
 }
 
 type CreateGroupCallRequest struct {
-	// Parameters to join the call; pass null to only create call link without joining the call
+	// Parameters to join the call; pass null to only create a call link without joining the call
 	JoinParameters *GroupCallJoinParameters `json:"join_parameters"`
 }
 
@@ -16179,7 +19153,7 @@ type GetVideoChatRtmpUrlRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns RTMP URL for streaming to the video chat of a chat; requires can_manage_video_chats administrator right
+// Returns the RTMP URL for streaming to the video chat of a chat; requires can_manage_video_chats administrator right
 func (client *Client) GetVideoChatRtmpUrl(req *GetVideoChatRtmpUrlRequest) (*RtmpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16231,7 +19205,7 @@ type GetLiveStoryRtmpUrlRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns RTMP URL for streaming to a live story; requires can_post_stories administrator right for channel chats
+// Returns the RTMP URL for streaming to a live story; requires can_post_stories administrator right for channel chats
 func (client *Client) GetLiveStoryRtmpUrl(req *GetLiveStoryRtmpUrlRequest) (*RtmpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16391,7 +19365,7 @@ func (client *Client) JoinGroupCall(req *JoinGroupCallRequest) (*GroupCallInfo, 
 type JoinVideoChatRequest struct {
 	// Group call identifier
 	GroupCallId int32 `json:"group_call_id"`
-	// Identifier of a group call participant, which will be used to join the call; pass null to join as self
+	// Identifier of a group call participant that will be used to join the call; pass null to join as self
 	ParticipantId MessageSender `json:"participant_id"`
 	// Parameters to join the call
 	JoinParameters *GroupCallJoinParameters `json:"join_parameters"`
@@ -16399,7 +19373,7 @@ type JoinVideoChatRequest struct {
 	InviteHash string `json:"invite_hash"`
 }
 
-// Joins an active video chat. Returns join response payload for tgcalls
+// Joins an active video chat. Returns the join response payload for tgcalls
 func (client *Client) JoinVideoChat(req *JoinVideoChatRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16430,7 +19404,7 @@ type JoinLiveStoryRequest struct {
 	JoinParameters *GroupCallJoinParameters `json:"join_parameters"`
 }
 
-// Joins a group call of an active live story. Returns join response payload for tgcalls
+// Joins a group call of an active live story. Returns the join response payload for tgcalls
 func (client *Client) JoinLiveStory(req *JoinLiveStoryRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16461,7 +19435,7 @@ type StartGroupCallScreenSharingRequest struct {
 	Payload string `json:"payload"`
 }
 
-// Starts screen sharing in a joined group call; not supported in live stories. Returns join response payload for tgcalls
+// Starts screen sharing in a joined group call; not supported in live stories. Returns the join response payload for tgcalls
 func (client *Client) StartGroupCallScreenSharing(req *StartGroupCallScreenSharingRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16546,7 +19520,7 @@ type SetVideoChatTitleRequest struct {
 	Title string `json:"title"`
 }
 
-// Sets title of a video chat; requires groupCall.can_be_managed right
+// Sets the title of a video chat; requires groupCall.can_be_managed right
 func (client *Client) SetVideoChatTitle(req *SetVideoChatTitleRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16657,7 +19631,7 @@ type GetLiveStoryAvailableMessageSendersRequest struct {
 	GroupCallId int32 `json:"group_call_id"`
 }
 
-// Returns the list of message sender identifiers, on whose behalf messages can be sent to a live story
+// Returns the list of message sender identifiers on whose behalf messages can be sent to a live story
 func (client *Client) GetLiveStoryAvailableMessageSenders(req *GetLiveStoryAvailableMessageSendersRequest) (*ChatMessageSenders, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16710,7 +19684,7 @@ func (client *Client) SetLiveStoryMessageSender(req *SetLiveStoryMessageSenderRe
 type SendGroupCallMessageRequest struct {
 	// Group call identifier
 	GroupCallId int32 `json:"group_call_id"`
-	// Text of the message to send; 1-getOption("group_call_message_text_length_max") characters for non-live-stories; see updateGroupCallMessageLevels for live story restrictions, which depends on paid_message_star_count. Can't contain line feeds for live stories. Can contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities for live stories
+	// Text of the message to send; 1-getOption("group_call_message_text_length_max") characters for non-live-stories; see updateGroupCallMessageLevels for live story restrictions, which depend on paid_message_star_count. Can't contain line feeds for live stories. Can contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities for live stories
 	Text *FormattedText `json:"text"`
 	// The number of Telegram Stars the user agreed to pay to send the message; for live stories only; 0-getOption("paid_group_call_message_star_count_max"). Must be 0 for messages sent to live stories posted by the current user
 	PaidMessageStarCount int64 `json:"paid_message_star_count"`
@@ -16746,7 +19720,7 @@ type AddPendingLiveStoryReactionRequest struct {
 	StarCount int64 `json:"star_count"`
 }
 
-// Adds pending paid reaction in a live story group call. Can't be used in live stories posted by the current user. Call commitPendingLiveStoryReactions or removePendingLiveStoryReactions to actually send all pending reactions when the undo timer is over or abort the sending
+// Adds a pending paid reaction in a live story group call. Can't be used in live stories posted by the current user. Call commitPendingLiveStoryReactions or removePendingLiveStoryReactions to actually send all pending reactions when the undo timer is over or abort the sending
 func (client *Client) AddPendingLiveStoryReaction(req *AddPendingLiveStoryReactionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -16989,7 +19963,7 @@ func (client *Client) DeclineGroupCallInvitation(req *DeclineGroupCallInvitation
 type BanGroupCallParticipantsRequest struct {
 	// Group call identifier
 	GroupCallId int32 `json:"group_call_id"`
-	// Identifiers of group call participants to ban; identifiers of unknown users from the update updateGroupCallParticipants can be also passed to the method
+	// Identifiers of group call participants to ban; identifiers of unknown users from the update updateGroupCallParticipants can also be passed to the method
 	UserIds []JsonInt64 `json:"user_ids"`
 }
 
@@ -17051,7 +20025,7 @@ type GetVideoChatInviteLinkRequest struct {
 	CanSelfUnmute bool `json:"can_self_unmute"`
 }
 
-// Returns invite link to a video chat in a public chat
+// Returns an invite link to a video chat in a public chat
 func (client *Client) GetVideoChatInviteLink(req *GetVideoChatInviteLinkRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17078,7 +20052,7 @@ type RevokeGroupCallInviteLinkRequest struct {
 	GroupCallId int32 `json:"group_call_id"`
 }
 
-// Revokes invite link for a group call. Requires groupCall.can_be_managed right for video chats or groupCall.is_owned otherwise
+// Revokes an invite link for a group call. Requires groupCall.can_be_managed right for video chats or groupCall.is_owned otherwise
 func (client *Client) RevokeGroupCallInviteLink(req *RevokeGroupCallInviteLinkRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17106,7 +20080,7 @@ type StartGroupCallRecordingRequest struct {
 	Title string `json:"title"`
 	// Pass true to record a video file instead of an audio file
 	RecordVideo bool `json:"record_video"`
-	// Pass true to use portrait orientation for video instead of landscape one
+	// Pass true to use portrait orientation for video instead of the landscape one
 	UsePortraitOrientation bool `json:"use_portrait_orientation"`
 }
 
@@ -17167,7 +20141,7 @@ type ToggleGroupCallIsMyVideoPausedRequest struct {
 	IsMyVideoPaused bool `json:"is_my_video_paused"`
 }
 
-// Toggles whether current user's video is paused
+// Toggles whether the current user's video is paused
 func (client *Client) ToggleGroupCallIsMyVideoPaused(req *ToggleGroupCallIsMyVideoPausedRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17196,7 +20170,7 @@ type ToggleGroupCallIsMyVideoEnabledRequest struct {
 	IsMyVideoEnabled bool `json:"is_my_video_enabled"`
 }
 
-// Toggles whether current user's video is enabled
+// Toggles whether the current user's video is enabled
 func (client *Client) ToggleGroupCallIsMyVideoEnabled(req *ToggleGroupCallIsMyVideoEnabledRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17225,7 +20199,7 @@ type SetGroupCallPaidMessageStarCountRequest struct {
 	PaidMessageStarCount int64 `json:"paid_message_star_count"`
 }
 
-// Changes the minimum number of Telegram Stars that must be paid by general participant for each sent message to a live story call. Requires groupCall.can_be_managed right
+// Changes the minimum number of Telegram Stars that must be paid by a general participant for each sent message to a live story call. Requires groupCall.can_be_managed right
 func (client *Client) SetGroupCallPaidMessageStarCount(req *SetGroupCallPaidMessageStarCountRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17256,7 +20230,7 @@ type SetGroupCallParticipantIsSpeakingRequest struct {
 	IsSpeaking bool `json:"is_speaking"`
 }
 
-// Informs TDLib that speaking state of a participant of an active group call has changed. Returns identifier of the participant if it is found
+// Informs TDLib that the speaking state of a participant of an active group call has changed. Returns the identifier of the participant if it is found
 func (client *Client) SetGroupCallParticipantIsSpeaking(req *SetGroupCallParticipantIsSpeakingRequest) (MessageSender, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17325,11 +20299,11 @@ type SetGroupCallParticipantVolumeLevelRequest struct {
 	GroupCallId int32 `json:"group_call_id"`
 	// Participant identifier
 	ParticipantId MessageSender `json:"participant_id"`
-	// New participant's volume level; 1-20000 in hundreds of percents
+	// New participant's volume level; 1-20000 in hundredths of a percent
 	VolumeLevel int32 `json:"volume_level"`
 }
 
-// Changes volume level of a participant of an active group call; not supported for live stories. If the current user can manage the group call or is the owner of the group call, then the participant's volume level will be changed for all users with the default volume level
+// Changes the volume level of a participant of an active group call; not supported for live stories. If the current user can manage the group call or is the owner of the group call, then the participant's volume level will be changed for all users with the default volume level
 func (client *Client) SetGroupCallParticipantVolumeLevel(req *SetGroupCallParticipantVolumeLevelRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17357,11 +20331,11 @@ type ToggleGroupCallParticipantIsHandRaisedRequest struct {
 	GroupCallId int32 `json:"group_call_id"`
 	// Participant identifier
 	ParticipantId MessageSender `json:"participant_id"`
-	// Pass true if the user's hand needs to be raised. Only self hand can be raised. Requires groupCall.can_be_managed right to lower other's hand
+	// Pass true if the user's hand needs to be raised. Only the user's own hand can be raised. Requires groupCall.can_be_managed right to lower other users' hands
 	IsHandRaised bool `json:"is_hand_raised"`
 }
 
-// Toggles whether a group call participant hand is rased; for video chats only
+// Toggles whether a group call participant's hand is raised; for video chats only
 func (client *Client) ToggleGroupCallParticipantIsHandRaised(req *ToggleGroupCallParticipantIsHandRaisedRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17385,7 +20359,7 @@ func (client *Client) ToggleGroupCallParticipantIsHandRaised(req *ToggleGroupCal
 }
 
 type GetGroupCallParticipantsRequest struct {
-	// The group call which participants will be returned
+	// The group call whose participants will be returned
 	InputGroupCall InputGroupCall `json:"input_group_call"`
 	// The maximum number of participants to return; must be positive
 	Limit int32 `json:"limit"`
@@ -17565,11 +20539,11 @@ type EncryptGroupCallDataRequest struct {
 	DataChannel GroupCallDataChannel `json:"data_channel"`
 	// Data to encrypt
 	Data []byte `json:"data"`
-	// Size of data prefix that must be kept unencrypted
+	// Size of the data prefix that must be kept unencrypted
 	UnencryptedPrefixSize int32 `json:"unencrypted_prefix_size"`
 }
 
-// Encrypts group call data before sending them over network using tgcalls
+// Encrypts group call data before sending it over the network using tgcalls
 func (client *Client) EncryptGroupCallData(req *EncryptGroupCallDataRequest) (*Data, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17596,7 +20570,7 @@ func (client *Client) EncryptGroupCallData(req *EncryptGroupCallDataRequest) (*D
 type DecryptGroupCallDataRequest struct {
 	// Group call identifier. The call must not be a video chat
 	GroupCallId int32 `json:"group_call_id"`
-	// Identifier of the group call participant, which sent the data
+	// Identifier of the group call participant who sent the data
 	ParticipantId MessageSender `json:"participant_id"`
 	// Data channel for which data was encrypted; pass null if unknown
 	DataChannel GroupCallDataChannel `json:"data_channel"`
@@ -17668,7 +20642,7 @@ type BlockMessageSenderFromRepliesRequest struct {
 	ReportSpam bool `json:"report_spam"`
 }
 
-// Blocks an original sender of a message in the Replies chat
+// Blocks the original sender of a message in the Replies chat
 func (client *Client) BlockMessageSenderFromReplies(req *BlockMessageSenderFromRepliesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17808,7 +20782,7 @@ type SearchContactsRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Searches for the specified query in the first names, last names and usernames of the known user contacts
+// Searches for the specified query in the first names, last names, and usernames of the known user contacts
 func (client *Client) SearchContacts(req *SearchContactsRequest) (*Users, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17880,7 +20854,7 @@ type ChangeImportedContactsRequest struct {
 	Contacts []*ImportedContact `json:"contacts"`
 }
 
-// Changes imported contacts using the list of contacts saved on the device. Imports newly added contacts and, if at least the file database is enabled, deletes recently deleted contacts. Query result depends on the result of the previous query, so only one query is possible at the same time
+// Changes imported contacts using the list of contacts saved on the device. Imports newly added contacts and, if at least the file database is enabled, deletes recently deleted contacts. The query result depends on the result of the previous query, so only one query is possible at the same time
 func (client *Client) ChangeImportedContacts(req *ChangeImportedContactsRequest) (*ImportedContacts, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -17901,7 +20875,7 @@ func (client *Client) ChangeImportedContacts(req *ChangeImportedContactsRequest)
 	return UnmarshalImportedContacts(result.Data)
 }
 
-// Clears all imported contacts, contact list remains unchanged
+// Clears all imported contacts; the contact list remains unchanged
 func (client *Client) ClearImportedContacts() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18084,11 +21058,11 @@ func (client *Client) SuggestUserBirthdate(req *SuggestUserBirthdateRequest) (*O
 type ToggleBotCanManageEmojiStatusRequest struct {
 	// User identifier of the bot
 	BotUserId int64 `json:"bot_user_id"`
-	// Pass true if the bot is allowed to change emoji status of the user; pass false otherwise
+	// Pass true if the bot is allowed to change the emoji status of the user; pass false otherwise
 	CanManageEmojiStatus bool `json:"can_manage_emoji_status"`
 }
 
-// Toggles whether the bot can manage emoji status of the current user
+// Toggles whether the bot can manage the emoji status of the current user
 func (client *Client) ToggleBotCanManageEmojiStatus(req *ToggleBotCanManageEmojiStatusRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18139,6 +21113,35 @@ func (client *Client) SetUserEmojiStatus(req *SetUserEmojiStatusRequest) (*Ok, e
 	return UnmarshalOk(result.Data)
 }
 
+type GetPersonalChatHistoryRequest struct {
+	// User identifier
+	UserId int64 `json:"user_id"`
+	// The maximum number of messages to be returned; 1-20
+	Limit int32 `json:"limit"`
+}
+
+// Returns messages in the personal chat of a given user; for bots only
+func (client *Client) GetPersonalChatHistory(req *GetPersonalChatHistoryRequest) (*Messages, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getPersonalChatHistory",
+		},
+		Data: map[string]interface{}{
+			"user_id": req.UserId,
+			"limit":   req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalMessages(result.Data)
+}
+
 type SearchUserByPhoneNumberRequest struct {
 	// Phone number to search for
 	PhoneNumber string `json:"phone_number"`
@@ -18146,7 +21149,7 @@ type SearchUserByPhoneNumberRequest struct {
 	OnlyLocal bool `json:"only_local"`
 }
 
-// Searches a user by their phone number. Returns a 404 error if the user can't be found
+// Searches for a user by their phone number. Returns a 404 error if the user can't be found
 func (client *Client) SearchUserByPhoneNumber(req *SearchUserByPhoneNumberRequest) (*User, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18203,7 +21206,7 @@ type GetUserProfilePhotosRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Returns the profile photos of a user. Personal and public photo aren't returned
+// Returns the profile photos of a user. Personal and public photos aren't returned
 func (client *Client) GetUserProfilePhotos(req *GetUserProfilePhotosRequest) (*ChatPhotos, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18285,8 +21288,8 @@ func (client *Client) IsProfileAudio(req *IsProfileAudioRequest) (*Ok, error) {
 }
 
 type AddProfileAudioRequest struct {
-	// Identifier of the audio file to be added. The file must have been uploaded to the server
-	FileId int32 `json:"file_id"`
+	// The audio to add
+	Audio *InputAudio `json:"audio"`
 }
 
 // Adds an audio file to the beginning of the profile audio files of the current user
@@ -18296,7 +21299,7 @@ func (client *Client) AddProfileAudio(req *AddProfileAudioRequest) (*Ok, error) 
 			Type: "addProfileAudio",
 		},
 		Data: map[string]interface{}{
-			"file_id": req.FileId,
+			"audio": req.Audio,
 		},
 	})
 	if err != nil {
@@ -18311,13 +21314,13 @@ func (client *Client) AddProfileAudio(req *AddProfileAudioRequest) (*Ok, error) 
 }
 
 type SetProfileAudioPositionRequest struct {
-	// Identifier of the file from profile audio files, which position will be changed
+	// Identifier of the file from profile audio files whose position will be changed
 	FileId int32 `json:"file_id"`
 	// Identifier of the file from profile audio files after which the file will be positioned; pass 0 to move the file to the beginning of the list
 	AfterFileId int32 `json:"after_file_id"`
 }
 
-// Changes position of an audio file in the profile audio files of the current user
+// Changes the position of an audio file in the profile audio files of the current user
 func (client *Client) SetProfileAudioPosition(req *SetProfileAudioPositionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18370,11 +21373,11 @@ type GetStickerOutlineRequest struct {
 	StickerFileId int32 `json:"sticker_file_id"`
 	// Pass true to get the outline scaled for animated emoji
 	ForAnimatedEmoji bool `json:"for_animated_emoji"`
-	// Pass true to get the outline scaled for clicked animated emoji message
+	// Pass true to get the outline scaled for a clicked animated emoji message
 	ForClickedAnimatedEmojiMessage bool `json:"for_clicked_animated_emoji_message"`
 }
 
-// Returns outline of a sticker. This is an offline method. Returns a 404 error if the outline isn't known
+// Returns the outline of a sticker. This is an offline method. Returns a 404 error if the outline isn't known
 func (client *Client) GetStickerOutline(req *GetStickerOutlineRequest) (*Outline, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18402,11 +21405,11 @@ type GetStickerOutlineSvgPathRequest struct {
 	StickerFileId int32 `json:"sticker_file_id"`
 	// Pass true to get the outline scaled for animated emoji
 	ForAnimatedEmoji bool `json:"for_animated_emoji"`
-	// Pass true to get the outline scaled for clicked animated emoji message
+	// Pass true to get the outline scaled for a clicked animated emoji message
 	ForClickedAnimatedEmojiMessage bool `json:"for_clicked_animated_emoji_message"`
 }
 
-// Returns outline of a sticker as an SVG path. This is an offline method. Returns an empty string if the outline isn't known
+// Returns the outline of a sticker as an SVG path. This is an offline method. Returns an empty string if the outline isn't known
 func (client *Client) GetStickerOutlineSvgPath(req *GetStickerOutlineSvgPathRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18440,7 +21443,7 @@ type GetStickersRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns stickers from the installed sticker sets that correspond to any of the given emoji or can be found by sticker-specific keywords. If the query is non-empty, then favorite, recently used or trending stickers may also be returned
+// Returns stickers from the installed sticker sets that correspond to any of the given emoji or can be found by sticker-specific keywords. If the query is non-empty, then favorite, recently used, or trending stickers may also be returned
 func (client *Client) GetStickers(req *GetStickersRequest) (*Stickers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18471,11 +21474,11 @@ type GetAllStickerEmojisRequest struct {
 	Query string `json:"query"`
 	// Chat identifier for which to find stickers
 	ChatId int64 `json:"chat_id"`
-	// Pass true if only main emoji for each found sticker must be included in the result
+	// Pass true if only the main emoji for each found sticker must be included in the result
 	ReturnOnlyMainEmoji bool `json:"return_only_main_emoji"`
 }
 
-// Returns unique emoji that correspond to stickers to be found by the getStickers(sticker_type, query, 1000000, chat_id)
+// Returns unique emoji that correspond to stickers to be found by getStickers(sticker_type, query, 1000000, chat_id)
 func (client *Client) GetAllStickerEmojis(req *GetAllStickerEmojisRequest) (*Emojis, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18732,7 +21735,7 @@ type GetStickerSetNameRequest struct {
 	SetId JsonInt64 `json:"set_id"`
 }
 
-// Returns name of a sticker set by its identifier
+// Returns the name of a sticker set by its identifier
 func (client *Client) GetStickerSetName(req *GetStickerSetNameRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18756,7 +21759,7 @@ func (client *Client) GetStickerSetName(req *GetStickerSetNameRequest) (*Text, e
 type SearchStickerSetRequest struct {
 	// Name of the sticker set
 	Name string `json:"name"`
-	// Pass true to ignore local cache of sticker sets and always send a network request
+	// Pass true to ignore the local cache of sticker sets and always send a network request
 	IgnoreCache bool `json:"ignore_cache"`
 }
 
@@ -18791,7 +21794,7 @@ type SearchInstalledStickerSetsRequest struct {
 	Limit int32 `json:"limit"`
 }
 
-// Searches for installed sticker sets by looking for specified query in their title and name
+// Searches for installed sticker sets by looking for the specified query in their title and name
 func (client *Client) SearchInstalledStickerSets(req *SearchInstalledStickerSetsRequest) (*StickerSets, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -18821,7 +21824,7 @@ type SearchStickerSetsRequest struct {
 	Query string `json:"query"`
 }
 
-// Searches for sticker sets by looking for specified query in their title and name. Excludes installed sticker sets from the results
+// Searches for sticker sets by looking for the specified query in their title and name. Excludes installed sticker sets from the results
 func (client *Client) SearchStickerSets(req *SearchStickerSetsRequest) (*StickerSets, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19144,7 +22147,7 @@ type SearchEmojisRequest struct {
 	InputLanguageCodes []string `json:"input_language_codes"`
 }
 
-// Searches for emojis by keywords. Supported only if the file database is enabled. Order of results is unspecified
+// Searches for emojis by keywords. Supported only if the file database is enabled. The order of results is unspecified
 func (client *Client) SearchEmojis(req *SearchEmojisRequest) (*EmojiKeywords, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19173,7 +22176,7 @@ type GetKeywordEmojisRequest struct {
 	InputLanguageCodes []string `json:"input_language_codes"`
 }
 
-// Returns emojis matching the keyword. Supported only if the file database is enabled. Order of results is unspecified
+// Returns emojis matching the keyword. Supported only if the file database is enabled. The order of results is unspecified
 func (client *Client) GetKeywordEmojis(req *GetKeywordEmojisRequest) (*Emojis, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19252,7 +22255,7 @@ type GetEmojiSuggestionsUrlRequest struct {
 	LanguageCode string `json:"language_code"`
 }
 
-// Returns an HTTP URL which can be used to automatically log in to the translation platform and suggest new emoji replacements. The URL will be valid for 30 seconds after generation
+// Returns an HTTP URL that can be used to automatically log in to the translation platform and suggest new emoji replacements. The URL will be valid for 30 seconds after generation
 func (client *Client) GetEmojiSuggestionsUrl(req *GetEmojiSuggestionsUrlRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19299,7 +22302,7 @@ func (client *Client) GetCustomEmojiStickers(req *GetCustomEmojiStickersRequest)
 	return UnmarshalStickers(result.Data)
 }
 
-// Returns default list of custom emoji stickers for placing on a chat photo
+// Returns the default list of custom emoji stickers for placing on a chat photo
 func (client *Client) GetDefaultChatPhotoCustomEmojiStickers() (*Stickers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19318,7 +22321,7 @@ func (client *Client) GetDefaultChatPhotoCustomEmojiStickers() (*Stickers, error
 	return UnmarshalStickers(result.Data)
 }
 
-// Returns default list of custom emoji stickers for placing on a profile photo
+// Returns the default list of custom emoji stickers for placing on a profile photo
 func (client *Client) GetDefaultProfilePhotoCustomEmojiStickers() (*Stickers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19337,7 +22340,7 @@ func (client *Client) GetDefaultProfilePhotoCustomEmojiStickers() (*Stickers, er
 	return UnmarshalStickers(result.Data)
 }
 
-// Returns default list of custom emoji stickers for reply background
+// Returns the default list of custom emoji stickers for reply background
 func (client *Client) GetDefaultBackgroundCustomEmojiStickers() (*Stickers, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19640,7 +22643,7 @@ type SetAccentColorRequest struct {
 	BackgroundCustomEmojiId JsonInt64 `json:"background_custom_emoji_id"`
 }
 
-// Changes accent color and background custom emoji for the current user; for Telegram Premium users only
+// Changes the accent color and background custom emoji for the current user; for Telegram Premium users only
 func (client *Client) SetAccentColor(req *SetAccentColorRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19667,7 +22670,7 @@ type SetUpgradedGiftColorsRequest struct {
 	UpgradedGiftColorsId JsonInt64 `json:"upgraded_gift_colors_id"`
 }
 
-// Changes color scheme for the current user based on an owned or a hosted upgraded gift; for Telegram Premium users only
+// Changes the color scheme for the current user based on an owned or a hosted upgraded gift; for Telegram Premium users only
 func (client *Client) SetUpgradedGiftColors(req *SetUpgradedGiftColorsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19689,13 +22692,13 @@ func (client *Client) SetUpgradedGiftColors(req *SetUpgradedGiftColorsRequest) (
 }
 
 type SetProfileAccentColorRequest struct {
-	// Identifier of the accent color to use for profile; pass -1 if none
+	// Identifier of the accent color to use for the profile; pass -1 if none
 	ProfileAccentColorId int32 `json:"profile_accent_color_id"`
 	// Identifier of a custom emoji to be shown on the user's profile photo background; 0 if none
 	ProfileBackgroundCustomEmojiId JsonInt64 `json:"profile_background_custom_emoji_id"`
 }
 
-// Changes accent color and background custom emoji for profile of the current user; for Telegram Premium users only
+// Changes the accent color and background custom emoji for the profile of the current user; for Telegram Premium users only
 func (client *Client) SetProfileAccentColor(req *SetProfileAccentColorRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19805,7 +22808,7 @@ type ToggleUsernameIsActiveRequest struct {
 	IsActive bool `json:"is_active"`
 }
 
-// Changes active state for a username of the current user. The editable username can't be disabled. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached
+// Changes the active state for a username of the current user. The editable username can't be disabled. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached
 func (client *Client) ToggleUsernameIsActive(req *ToggleUsernameIsActiveRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19832,7 +22835,7 @@ type ReorderActiveUsernamesRequest struct {
 	Usernames []string `json:"usernames"`
 }
 
-// Changes order of active usernames of the current user
+// Changes the order of active usernames of the current user
 func (client *Client) ReorderActiveUsernames(req *ReorderActiveUsernamesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19962,7 +22965,7 @@ type ToggleHasSponsoredMessagesEnabledRequest struct {
 	HasSponsoredMessagesEnabled bool `json:"has_sponsored_messages_enabled"`
 }
 
-// Toggles whether the current user has sponsored messages enabled. The setting has no effect for users without Telegram Premium for which sponsored messages are always enabled
+// Toggles whether the current user has sponsored messages enabled. The setting has no effect for users without Telegram Premium for whom sponsored messages are always enabled
 func (client *Client) ToggleHasSponsoredMessagesEnabled(req *ToggleHasSponsoredMessagesEnabledRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -19988,7 +22991,7 @@ type SetBusinessLocationRequest struct {
 	Location *BusinessLocation `json:"location"`
 }
 
-// Changes the business location of the current user. Requires Telegram Business subscription
+// Changes the business location of the current user. Requires a Telegram Business subscription
 func (client *Client) SetBusinessLocation(req *SetBusinessLocationRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20014,7 +23017,7 @@ type SetBusinessOpeningHoursRequest struct {
 	OpeningHours *BusinessOpeningHours `json:"opening_hours"`
 }
 
-// Changes the business opening hours of the current user. Requires Telegram Business subscription
+// Changes the business opening hours of the current user. Requires a Telegram Business subscription
 func (client *Client) SetBusinessOpeningHours(req *SetBusinessOpeningHoursRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20040,7 +23043,7 @@ type SetBusinessGreetingMessageSettingsRequest struct {
 	GreetingMessageSettings *BusinessGreetingMessageSettings `json:"greeting_message_settings"`
 }
 
-// Changes the business greeting message settings of the current user. Requires Telegram Business subscription
+// Changes the business greeting message settings of the current user. Requires a Telegram Business subscription
 func (client *Client) SetBusinessGreetingMessageSettings(req *SetBusinessGreetingMessageSettingsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20066,7 +23069,7 @@ type SetBusinessAwayMessageSettingsRequest struct {
 	AwayMessageSettings *BusinessAwayMessageSettings `json:"away_message_settings"`
 }
 
-// Changes the business away message settings of the current user. Requires Telegram Business subscription
+// Changes the business away message settings of the current user. Requires a Telegram Business subscription
 func (client *Client) SetBusinessAwayMessageSettings(req *SetBusinessAwayMessageSettingsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20088,11 +23091,11 @@ func (client *Client) SetBusinessAwayMessageSettings(req *SetBusinessAwayMessage
 }
 
 type SetBusinessStartPageRequest struct {
-	// The new start page of the business; pass null to remove custom start page
+	// The new start page of the business; pass null to remove the custom start page
 	StartPage *InputBusinessStartPage `json:"start_page"`
 }
 
-// Changes the business start page of the current user. Requires Telegram Business subscription
+// Changes the business start page of the current user. Requires a Telegram Business subscription
 func (client *Client) SetBusinessStartPage(req *SetBusinessStartPageRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20122,7 +23125,7 @@ type SendPhoneNumberCodeRequest struct {
 	Type PhoneNumberCodeType `json:"type"`
 }
 
-// Sends a code to the specified phone number. Aborts previous phone number verification if there was one. On success, returns information about the sent code
+// Sends a code to the specified phone number. Aborts the previous phone number verification if there was one. On success, returns information about the sent code
 func (client *Client) SendPhoneNumberCode(req *SendPhoneNumberCodeRequest) (*AuthenticationCodeInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20146,11 +23149,11 @@ func (client *Client) SendPhoneNumberCode(req *SendPhoneNumberCodeRequest) (*Aut
 }
 
 type SendPhoneNumberFirebaseSmsRequest struct {
-	// Play Integrity API or SafetyNet Attestation API token for the Android application, or secret from push notification for the iOS application
+	// Play Integrity API or SafetyNet Attestation API token for the Android application, or secret from a push notification for the iOS application
 	Token string `json:"token"`
 }
 
-// Sends Firebase Authentication SMS to the specified phone number. Works only when received a code of the type authenticationCodeTypeFirebaseAndroid or authenticationCodeTypeFirebaseIos
+// Sends a Firebase Authentication SMS to the specified phone number. Works only after receiving a code of the type authenticationCodeTypeFirebaseAndroid or authenticationCodeTypeFirebaseIos
 func (client *Client) SendPhoneNumberFirebaseSms(req *SendPhoneNumberFirebaseSmsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20176,7 +23179,7 @@ type ReportPhoneNumberCodeMissingRequest struct {
 	MobileNetworkCode string `json:"mobile_network_code"`
 }
 
-// Reports that authentication code wasn't delivered via SMS to the specified phone number; for official mobile applications only
+// Reports that the authentication code wasn't delivered via SMS to the specified phone number; for official mobile applications only
 func (client *Client) ReportPhoneNumberCodeMissing(req *ReportPhoneNumberCodeMissingRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20198,11 +23201,11 @@ func (client *Client) ReportPhoneNumberCodeMissing(req *ReportPhoneNumberCodeMis
 }
 
 type ResendPhoneNumberCodeRequest struct {
-	// Reason of code resending; pass null if unknown
+	// Reason for code resending; pass null if unknown
 	Reason ResendCodeReason `json:"reason"`
 }
 
-// Resends the authentication code sent to a phone number. Works only if the previously received authenticationCodeInfo next_code_type was not null and the server-specified timeout has passed
+// Resends the authentication code sent to a phone number. Works only if the previously received authenticationCodeInfo.next_type was not null and the server-specified timeout has passed
 func (client *Client) ResendPhoneNumberCode(req *ResendPhoneNumberCodeRequest) (*AuthenticationCodeInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20249,8 +23252,34 @@ func (client *Client) CheckPhoneNumberCode(req *CheckPhoneNumberCodeRequest) (*O
 	return UnmarshalOk(result.Data)
 }
 
-// Returns the business bot that is connected to the current user account. Returns a 404 error if there is no connected bot
-func (client *Client) GetBusinessConnectedBot() (*BusinessConnectedBot, error) {
+type ReportSimBindingDiagnosticsRequest struct {
+	// The events to report in the order they happened; 1-20 events
+	Events []*SimBindingDiagnosticEvent `json:"events"`
+}
+
+// Reports diagnostic events for SIM card binding; for official mobile applications only
+func (client *Client) ReportSimBindingDiagnostics(req *ReportSimBindingDiagnosticsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "reportSimBindingDiagnostics",
+		},
+		Data: map[string]interface{}{
+			"events": req.Events,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns information about the business bot that is connected to the current user account. Returns a 404 error if there is no connected bot
+func (client *Client) GetBusinessConnectedBot() (*BusinessConnectedBotInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getBusinessConnectedBot",
@@ -20265,7 +23294,7 @@ func (client *Client) GetBusinessConnectedBot() (*BusinessConnectedBot, error) {
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalBusinessConnectedBot(result.Data)
+	return UnmarshalBusinessConnectedBotInfo(result.Data)
 }
 
 type SetBusinessConnectedBotRequest struct {
@@ -20273,7 +23302,7 @@ type SetBusinessConnectedBotRequest struct {
 	Bot *BusinessConnectedBot `json:"bot"`
 }
 
-// Adds or changes business bot that is connected to the current user account
+// Adds or changes the business bot that is connected to the current user account
 func (client *Client) SetBusinessConnectedBot(req *SetBusinessConnectedBotRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20281,6 +23310,32 @@ func (client *Client) SetBusinessConnectedBot(req *SetBusinessConnectedBotReques
 		},
 		Data: map[string]interface{}{
 			"bot": req.Bot,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ConfirmBusinessConnectedBotRequest struct {
+	// User identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+// Confirms an unconfirmed business connection of the current user from another device
+func (client *Client) ConfirmBusinessConnectedBot(req *ConfirmBusinessConnectedBotRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "confirmBusinessConnectedBot",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
 		},
 	})
 	if err != nil {
@@ -20399,7 +23454,7 @@ type CreateBusinessChatLinkRequest struct {
 	LinkInfo *InputBusinessChatLink `json:"link_info"`
 }
 
-// Creates a business chat link for the current account. Requires Telegram Business subscription. There can be up to getOption("business_chat_link_count_max") links created. Returns the created link
+// Creates a business chat link for the current account. Requires a Telegram Business subscription. There can be up to getOption("business_chat_link_count_max") links created. Returns the created link
 func (client *Client) CreateBusinessChatLink(req *CreateBusinessChatLinkRequest) (*BusinessChatLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20427,7 +23482,7 @@ type EditBusinessChatLinkRequest struct {
 	LinkInfo *InputBusinessChatLink `json:"link_info"`
 }
 
-// Edits a business chat link of the current account. Requires Telegram Business subscription. Returns the edited link
+// Edits a business chat link of the current account. Requires a Telegram Business subscription. Returns the edited link
 func (client *Client) EditBusinessChatLink(req *EditBusinessChatLinkRequest) (*BusinessChatLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20501,13 +23556,26 @@ func (client *Client) GetBusinessChatLinkInfo(req *GetBusinessChatLinkInfoReques
 	return UnmarshalBusinessChatLinkInfo(result.Data)
 }
 
-// Returns an HTTPS link, which can be used to get information about the current user
-func (client *Client) GetUserLink() (*UserLink, error) {
+type GetUserLinkRequest struct {
+	// Pass true to get a link that allows other users to send unpaid messages to the current user. By default, a temporary link is returned in this case
+	RemoveMessagesFee bool `json:"remove_messages_fee"`
+	// Pass true to get a permanent link; ignored if remove_messages_fee is false. Can be used only if can_get_permanent_link is true in a previously received userLink
+	ReturnPermanentLink bool `json:"return_permanent_link"`
+	// Pass true to revoke previously created links that allow other users to send unpaid messages to the current user; ignored if remove_messages_fee is false. If return_permanent_link is true, then the permanent link is revoked too; otherwise, only temporary links are revoked
+	RevokePreviousLinks bool `json:"revoke_previous_links"`
+}
+
+// Returns an HTTPS link that can be used to get information about the current user
+func (client *Client) GetUserLink(req *GetUserLinkRequest) (*UserLink, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "getUserLink",
 		},
-		Data: map[string]interface{}{},
+		Data: map[string]interface{}{
+			"remove_messages_fee":   req.RemoveMessagesFee,
+			"return_permanent_link": req.ReturnPermanentLink,
+			"revoke_previous_links": req.RevokePreviousLinks,
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -20525,7 +23593,7 @@ type SearchUserByTokenRequest struct {
 	Token string `json:"token"`
 }
 
-// Searches a user by a token from the user's link
+// Searches for a user by a token from the user's link
 func (client *Client) SearchUserByToken(req *SearchUserByTokenRequest) (*User, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20546,10 +23614,39 @@ func (client *Client) SearchUserByToken(req *SearchUserByTokenRequest) (*User, e
 	return UnmarshalUser(result.Data)
 }
 
+type ApplyUnpaidMessagesTokenRequest struct {
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+	// Token from the link
+	Token string `json:"token"`
+}
+
+// Allows the current user to send unpaid messages to the given user, who requires payment for incoming messages, using a token from an internal link of the type internalLinkTypePublicChat, internalLinkTypeUserPhoneNumber, or internalLinkTypeUserToken. The first message sent to the user will be preceded by a messageUnpaidMessagesAllowedByLink message. Repeated calls and calls for the current user have no effect
+func (client *Client) ApplyUnpaidMessagesToken(req *ApplyUnpaidMessagesTokenRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "applyUnpaidMessagesToken",
+		},
+		Data: map[string]interface{}{
+			"user_id": req.UserId,
+			"token":   req.Token,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type SetCommandsRequest struct {
 	// The scope to which the commands are relevant; pass null to change commands in the default bot command scope
 	Scope BotCommandScope `json:"scope"`
-	// A two-letter ISO 639-1 language code. If empty, the commands will be applied to all users from the given scope, for which language there are no dedicated commands
+	// A two-letter ISO 639-1 language code. If empty, the commands will be applied to all users from the given scope for whose language there are no dedicated commands
 	LanguageCode string `json:"language_code"`
 	// List of the bot's commands
 	Commands []*BotCommand `json:"commands"`
@@ -20637,13 +23734,13 @@ func (client *Client) GetCommands(req *GetCommandsRequest) (*BotCommands, error)
 }
 
 type SetMenuButtonRequest struct {
-	// Identifier of the user or 0 to set menu button for all users
+	// Identifier of the user or 0 to set the menu button for all users
 	UserId int64 `json:"user_id"`
 	// New menu button
 	MenuButton *BotMenuButton `json:"menu_button"`
 }
 
-// Sets menu button for the given user or for all users; for bots only
+// Sets the menu button for the given user or for all users; for bots only
 func (client *Client) SetMenuButton(req *SetMenuButtonRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20670,7 +23767,7 @@ type GetMenuButtonRequest struct {
 	UserId int64 `json:"user_id"`
 }
 
-// Returns menu button set by the bot for the given user; for bots only
+// Returns the menu button set by the bot for the given user; for bots only
 func (client *Client) GetMenuButton(req *GetMenuButtonRequest) (*BotMenuButton, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20748,7 +23845,7 @@ type CanBotSendMessagesRequest struct {
 	BotUserId int64 `json:"bot_user_id"`
 }
 
-// Checks whether the specified bot can send messages to the user. Returns a 404 error if can't and the access can be granted by call to allowBotToSendMessages
+// Checks whether the specified bot can send messages to the user. Returns a 404 error if it can't and the access can be granted by a call to allowBotToSendMessages
 func (client *Client) CanBotSendMessages(req *CanBotSendMessagesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20885,7 +23982,7 @@ func (client *Client) GetBotMediaPreviewInfo(req *GetBotMediaPreviewInfoRequest)
 type AddBotMediaPreviewRequest struct {
 	// Identifier of the target bot. The bot must be owned and must have the main Web App
 	BotUserId int64 `json:"bot_user_id"`
-	// A two-letter ISO 639-1 language code for which preview is added. If empty, then the preview will be shown to all users for whose languages there are no dedicated previews. If non-empty, then there must be an official language pack of the same name, which is returned by getLocalizationTargetInfo
+	// A two-letter ISO 639-1 language code for which the preview is added. If empty, then the preview will be shown to all users for whose languages there are no dedicated previews. If non-empty, then there must be an official language pack of the same name, which is returned by getLocalizationTargetInfo
 	LanguageCode string `json:"language_code"`
 	// Content of the added preview
 	Content InputStoryContent `json:"content"`
@@ -20925,7 +24022,7 @@ type EditBotMediaPreviewRequest struct {
 	Content InputStoryContent `json:"content"`
 }
 
-// Replaces media preview in the list of media previews of a bot. Returns the new preview after edit is completed server-side
+// Replaces a media preview in the list of media previews of a bot. Returns the new preview after the edit is completed server-side
 func (client *Client) EditBotMediaPreview(req *EditBotMediaPreviewRequest) (*BotMediaPreview, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -20958,7 +24055,7 @@ type ReorderBotMediaPreviewsRequest struct {
 	FileIds []int32 `json:"file_ids"`
 }
 
-// Changes order of media previews in the list of media previews of a bot
+// Changes the order of media previews in the list of media previews of a bot
 func (client *Client) ReorderBotMediaPreviews(req *ReorderBotMediaPreviewsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21016,16 +24113,19 @@ func (client *Client) DeleteBotMediaPreviews(req *DeleteBotMediaPreviewsRequest)
 type CheckBotUsernameRequest struct {
 	// Username to be checked
 	Username string `json:"username"`
+	// Pass true to check whether the username is suitable as a secondary username for an existing bot; pass false to check whether the username is suitable for createBot
+	IsSecondary bool `json:"is_secondary"`
 }
 
-// Checks whether a username can be set for a new bot. Use checkChatUsername to check username for other chat types
+// Checks whether a username can be set for a new bot or assigned as a secondary username to an existing bot. Use checkChatUsername to check a username for other chat types
 func (client *Client) CheckBotUsername(req *CheckBotUsernameRequest) (CheckChatUsernameResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "checkBotUsername",
 		},
 		Data: map[string]interface{}{
-			"username": req.Username,
+			"username":     req.Username,
+			"is_secondary": req.IsSecondary,
 		},
 	})
 	if err != nil {
@@ -21065,13 +24165,13 @@ type CreateBotRequest struct {
 	ManagerBotUserId int64 `json:"manager_bot_user_id"`
 	// Name of the bot; 1-64 characters
 	Name string `json:"name"`
-	// Username of the bot. The username must end with "bot". Use checkBotUsername to find whether the name is suitable
+	// Username of the bot. The username must end with "bot" or a string from updateAllowedBotUsernamePremiumSuffixes, case-insensitive. Use checkBotUsername to find whether the name is suitable. If the username doesn't end with "bot", then the current user must have a Telegram Premium subscription, the chosen username will be assigned as secondary and an additional regular username ending with "bot" will be automatically assigned to the created bot
 	Username string `json:"username"`
 	// Pass true if the bot is created from an internalLinkTypeRequestManagedBot link
 	ViaLink bool `json:"via_link"`
 }
 
-// Creates a bot which will be managed by another bot. Returns the created bot. May return an error with a message "BOT_CREATE_LIMIT_EXCEEDED" if the user already owns the maximum allowed number of bots as per premiumLimitTypeOwnedBotCount. An internal link "https://t.me/BotFather?start=deletebot" can be processed to handle the error
+// Creates a bot that will be managed by another bot. Returns the created bot. May return an error with a message "BOT_CREATE_LIMIT_EXCEEDED" if the user already owns the maximum allowed number of bots as per getOption("owned_bot_count_max"). An internal link "https://t.me/BotFather?start=deletebot" can be processed to handle the error
 func (client *Client) CreateBot(req *CreateBotRequest) (*User, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21095,18 +24195,18 @@ func (client *Client) CreateBot(req *CreateBotRequest) (*User, error) {
 	return UnmarshalUser(result.Data)
 }
 
-type GetBotTokenRequest struct {
-	// Identifier of the created bot
+type GetManagedBotTokenRequest struct {
+	// Identifier of the managed bot
 	BotUserId int64 `json:"bot_user_id"`
 	// Pass true to revoke the current token and create a new one
 	Revoke bool `json:"revoke"`
 }
 
-// Returns token of a created bot; for bots only
-func (client *Client) GetBotToken(req *GetBotTokenRequest) (*Text, error) {
+// Returns the token of a managed bot; for bots only
+func (client *Client) GetManagedBotToken(req *GetManagedBotTokenRequest) (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
-			Type: "getBotToken",
+			Type: "getManagedBotToken",
 		},
 		Data: map[string]interface{}{
 			"bot_user_id": req.BotUserId,
@@ -21124,12 +24224,125 @@ func (client *Client) GetBotToken(req *GetBotTokenRequest) (*Text, error) {
 	return UnmarshalText(result.Data)
 }
 
+type GetManagedBotAccessSettingsRequest struct {
+	// Identifier of the managed bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+// Returns the access settings of a managed bot; for bots only
+func (client *Client) GetManagedBotAccessSettings(req *GetManagedBotAccessSettingsRequest) (*BotAccessSettings, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getManagedBotAccessSettings",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalBotAccessSettings(result.Data)
+}
+
+type SetManagedBotAccessSettingsRequest struct {
+	// Identifier of the managed bot
+	BotUserId int64 `json:"bot_user_id"`
+	// New access settings
+	Settings *BotAccessSettings `json:"settings"`
+}
+
+// Sets the access settings of a managed bot; for bots only
+func (client *Client) SetManagedBotAccessSettings(req *SetManagedBotAccessSettingsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setManagedBotAccessSettings",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+			"settings":    req.Settings,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type InviteUsersToBotRequest struct {
+	// Identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+	// Identifiers of the users to invite; 1-10 different users
+	UserIds []int64 `json:"user_ids"`
+}
+
+// Invites users to private chats with a bot owned by the current user. Can be called only if userTypeBot.can_be_edited == true. Each invited user will receive a message of the type messageBotInvite, and the bot will be able to send messages to that user. The request succeeds if at least one user was invited
+func (client *Client) InviteUsersToBot(req *InviteUsersToBotRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "inviteUsersToBot",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+			"user_ids":    req.UserIds,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SetBotSettingsRequest struct {
+	// Identifier of the target bot
+	BotUserId int64 `json:"bot_user_id"`
+	// The new settings of the bot; settings that aren't specified remain unchanged
+	Settings []BotSetting `json:"settings"`
+}
+
+// Changes settings of a bot. Can be called only if userTypeBot.can_be_edited == true
+func (client *Client) SetBotSettings(req *SetBotSettingsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setBotSettings",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+			"settings":    req.Settings,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type SetBotNameRequest struct {
 	// Identifier of the target bot
 	BotUserId int64 `json:"bot_user_id"`
 	// A two-letter ISO 639-1 language code. If empty, the name will be shown to all users for whose languages there is no dedicated name
 	LanguageCode string `json:"language_code"`
-	// New bot's name on the specified language; 0-64 characters; must be non-empty if language code is empty
+	// New bot's name in the specified language; 0-64 characters; must be non-empty if the language code is empty
 	Name string `json:"name"`
 }
 
@@ -21214,6 +24427,61 @@ func (client *Client) SetBotProfilePhoto(req *SetBotProfilePhotoRequest) (*Ok, e
 	return UnmarshalOk(result.Data)
 }
 
+type AddBotSecondaryUsernameRequest struct {
+	// Identifier of the target bot
+	BotUserId int64 `json:"bot_user_id"`
+	// The new secondary username; must be non-empty. Use checkBotUsername to check username validity
+	Username string `json:"username"`
+}
+
+// Adds a secondary username to a bot. Can be called only if userTypeBot.can_be_edited, the bot has no secondary username, and the current user has a Telegram Premium subscription. May return an error with a message "OWNER_USERNAMES_LIMIT_EXCEEDED" if the current user already owns at least getOption("secondary_bot_username_count_max") bots with a secondary username
+func (client *Client) AddBotSecondaryUsername(req *AddBotSecondaryUsernameRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "addBotSecondaryUsername",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+			"username":    req.Username,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteBotSecondaryUsernameRequest struct {
+	// Identifier of the target bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+// Removes a secondary username from a bot. Can be called only if userTypeBot.can_be_edited == true and the bot has a secondary username
+func (client *Client) DeleteBotSecondaryUsername(req *DeleteBotSecondaryUsernameRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteBotSecondaryUsername",
+		},
+		Data: map[string]interface{}{
+			"bot_user_id": req.BotUserId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type ToggleBotUsernameIsActiveRequest struct {
 	// Identifier of the target bot
 	BotUserId int64 `json:"bot_user_id"`
@@ -21223,7 +24491,7 @@ type ToggleBotUsernameIsActiveRequest struct {
 	IsActive bool `json:"is_active"`
 }
 
-// Changes active state for a username of a bot. The editable username can be disabled only if there are other active usernames. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached. Can be called only if userTypeBot.can_be_edited == true
+// Changes the active state for a username of a bot. The editable username can be disabled only if there are other active usernames. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached. Can be called only if userTypeBot.can_be_edited == true
 func (client *Client) ToggleBotUsernameIsActive(req *ToggleBotUsernameIsActiveRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21253,7 +24521,7 @@ type ReorderBotActiveUsernamesRequest struct {
 	Usernames []string `json:"usernames"`
 }
 
-// Changes order of active usernames of a bot. Can be called only if userTypeBot.can_be_edited == true
+// Changes the order of active usernames of a bot. Can be called only if userTypeBot.can_be_edited == true
 func (client *Client) ReorderBotActiveUsernames(req *ReorderBotActiveUsernamesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21280,7 +24548,7 @@ type SetBotInfoDescriptionRequest struct {
 	BotUserId int64 `json:"bot_user_id"`
 	// A two-letter ISO 639-1 language code. If empty, the description will be shown to all users for whose languages there is no dedicated description
 	LanguageCode string `json:"language_code"`
-	// New bot's description on the specified language
+	// New bot's description in the specified language
 	Description string `json:"description"`
 }
 
@@ -21341,7 +24609,7 @@ type SetBotInfoShortDescriptionRequest struct {
 	BotUserId int64 `json:"bot_user_id"`
 	// A two-letter ISO 639-1 language code. If empty, the short description will be shown to all users for whose languages there is no dedicated description
 	LanguageCode string `json:"language_code"`
-	// New bot's short description on the specified language
+	// New bot's short description in the specified language
 	ShortDescription string `json:"short_description"`
 }
 
@@ -21398,12 +24666,12 @@ func (client *Client) GetBotInfoShortDescription(req *GetBotInfoShortDescription
 }
 
 type SetMessageSenderBotVerificationRequest struct {
-	// Identifier of the owned bot, which will verify the user or the chat
+	// Identifier of the owned bot that will verify the user or the chat
 	BotUserId int64 `json:"bot_user_id"`
-	// Identifier of the user or the supergroup or channel chat, which will be verified by the bot
+	// Identifier of the user or the supergroup or channel chat that will be verified by the bot
 	VerifiedId MessageSender `json:"verified_id"`
-	// Custom description of verification reason; 0-getOption("bot_verification_custom_description_length_max"). If empty, then "was verified by organization "organization_name"" will be used as description. Can be specified only if the bot is allowed to provide custom description
-	CustomDescription string `json:"custom_description"`
+	// Custom description of the verification reason; 0-getOption("bot_verification_custom_description_length_max") characters. Only TextUrl entities are supported. If empty, then "was verified by organization "organization_name"" will be used as the description. Can be specified only if the bot is allowed to provide a custom description
+	CustomDescription *FormattedText `json:"custom_description"`
 }
 
 // Changes the verification status of a user or a chat by an owned bot
@@ -21430,9 +24698,9 @@ func (client *Client) SetMessageSenderBotVerification(req *SetMessageSenderBotVe
 }
 
 type RemoveMessageSenderBotVerificationRequest struct {
-	// Identifier of the owned bot, which verified the user or the chat
+	// Identifier of the owned bot that verified the user or the chat
 	BotUserId int64 `json:"bot_user_id"`
-	// Identifier of the user or the supergroup or channel chat, which verification is removed
+	// Identifier of the user or the supergroup or channel chat whose verification is removed
 	VerifiedId MessageSender `json:"verified_id"`
 }
 
@@ -21458,7 +24726,7 @@ func (client *Client) RemoveMessageSenderBotVerification(req *RemoveMessageSende
 	return UnmarshalOk(result.Data)
 }
 
-// Returns all active sessions of the current user
+// Returns all active sessions of the current user. Additionally, getBusinessConnectedBot must be used to show the bot on top of active sessions
 func (client *Client) GetActiveSessions() (*Sessions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21503,7 +24771,7 @@ func (client *Client) TerminateSession(req *TerminateSessionRequest) (*Ok, error
 	return UnmarshalOk(result.Data)
 }
 
-// Terminates all other sessions of the current user
+// Terminates all other sessions of the current user. Additionally, the application must suggest deleting the connected business bot using deleteBusinessConnectedBot if there is any
 func (client *Client) TerminateAllOtherSessions() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21632,7 +24900,7 @@ func (client *Client) SetInactiveSessionTtl(req *SetInactiveSessionTtlRequest) (
 	return UnmarshalOk(result.Data)
 }
 
-// Returns all website where the current user used Telegram to log in
+// Returns all websites where the current user used Telegram to log in
 func (client *Client) GetConnectedWebsites() (*ConnectedWebsites, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21656,7 +24924,7 @@ type DisconnectWebsiteRequest struct {
 	WebsiteId JsonInt64 `json:"website_id"`
 }
 
-// Disconnects website from the current user's Telegram account
+// Disconnects a website from the current user's Telegram account
 func (client *Client) DisconnectWebsite(req *DisconnectWebsiteRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21703,7 +24971,7 @@ type SetSupergroupUsernameRequest struct {
 	Username string `json:"username"`
 }
 
-// Changes the editable username of a supergroup or channel, requires owner privileges in the supergroup or channel
+// Changes the editable username of a supergroup or channel; requires owner privileges in the supergroup or channel
 func (client *Client) SetSupergroupUsername(req *SetSupergroupUsernameRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21734,7 +25002,7 @@ type ToggleSupergroupUsernameIsActiveRequest struct {
 	IsActive bool `json:"is_active"`
 }
 
-// Changes active state for a username of a supergroup or channel, requires owner privileges in the supergroup or channel. The editable username can't be disabled. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached
+// Changes the active state for a username of a supergroup or channel; requires owner privileges in the supergroup or channel. The editable username can't be disabled. May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been reached
 func (client *Client) ToggleSupergroupUsernameIsActive(req *ToggleSupergroupUsernameIsActiveRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21762,7 +25030,7 @@ type DisableAllSupergroupUsernamesRequest struct {
 	SupergroupId int64 `json:"supergroup_id"`
 }
 
-// Disables all active non-editable usernames of a supergroup or channel, requires owner privileges in the supergroup or channel
+// Disables all active non-editable usernames of a supergroup or channel; requires owner privileges in the supergroup or channel
 func (client *Client) DisableAllSupergroupUsernames(req *DisableAllSupergroupUsernamesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21790,7 +25058,7 @@ type ReorderSupergroupActiveUsernamesRequest struct {
 	Usernames []string `json:"usernames"`
 }
 
-// Changes order of active usernames of a supergroup or channel, requires owner privileges in the supergroup or channel
+// Changes the order of active usernames of a supergroup or channel; requires owner privileges in the supergroup or channel
 func (client *Client) ReorderSupergroupActiveUsernames(req *ReorderSupergroupActiveUsernamesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21848,7 +25116,7 @@ type SetSupergroupCustomEmojiStickerSetRequest struct {
 	CustomEmojiStickerSetId JsonInt64 `json:"custom_emoji_sticker_set_id"`
 }
 
-// Changes the custom emoji sticker set of a supergroup; requires can_change_info administrator right. The chat must have at least chatBoostFeatures.min_custom_emoji_sticker_set_boost_level boost level to pass the corresponding color
+// Changes the custom emoji sticker set of a supergroup; requires can_change_info administrator right. The chat must have at least chatBoostFeatures.min_custom_emoji_sticker_set_boost_level boost level to set a custom emoji sticker set
 func (client *Client) SetSupergroupCustomEmojiStickerSet(req *SetSupergroupCustomEmojiStickerSetRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21937,7 +25205,7 @@ type ToggleSupergroupSignMessagesRequest struct {
 	ShowMessageSender bool `json:"show_message_sender"`
 }
 
-// Toggles whether sender signature or link to the account is added to sent messages in a channel; requires can_change_info member right
+// Toggles whether the sender signature or a link to the account is added to sent messages in a channel; requires can_change_info member right
 func (client *Client) ToggleSupergroupSignMessages(req *ToggleSupergroupSignMessagesRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -21990,10 +25258,14 @@ func (client *Client) ToggleSupergroupJoinToSendMessages(req *ToggleSupergroupJo
 }
 
 type ToggleSupergroupJoinByRequestRequest struct {
-	// Identifier of the supergroup that isn't a broadcast group and isn't a channel direct message group
+	// Identifier of the supergroup that isn't a broadcast group and isn't a channel direct messages group
 	SupergroupId int64 `json:"supergroup_id"`
 	// New value of join_by_request
 	JoinByRequest bool `json:"join_by_request"`
+	// Identifier of the bot that will be the guard bot in the group; pass 0 if none; ignored if join_by_request == false. The bot must have administrator privileges and can_invite_users right in the supergroup chat, and must have userTypeBot.is_guard == true
+	GuardBotUserId int64 `json:"guard_bot_user_id"`
+	// Pass true to apply the change to the existing invite links, including primary links
+	ApplyToInviteLinks bool `json:"apply_to_invite_links"`
 }
 
 // Toggles whether all users directly joining the supergroup need to be approved by supergroup administrators; requires can_restrict_members administrator right
@@ -22003,8 +25275,10 @@ func (client *Client) ToggleSupergroupJoinByRequest(req *ToggleSupergroupJoinByR
 			Type: "toggleSupergroupJoinByRequest",
 		},
 		Data: map[string]interface{}{
-			"supergroup_id":   req.SupergroupId,
-			"join_by_request": req.JoinByRequest,
+			"supergroup_id":         req.SupergroupId,
+			"join_by_request":       req.JoinByRequest,
+			"guard_bot_user_id":     req.GuardBotUserId,
+			"apply_to_invite_links": req.ApplyToInviteLinks,
 		},
 	})
 	if err != nil {
@@ -22170,6 +25444,8 @@ type ToggleSupergroupIsForumRequest struct {
 	IsForum bool `json:"is_forum"`
 	// New value of has_forum_tabs; ignored if is_forum is false
 	HasForumTabs bool `json:"has_forum_tabs"`
+	// New value of has_forum_sidebar; ignored if is_forum is false. Must be false if has_forum_tabs is true
+	HasForumSidebar bool `json:"has_forum_sidebar"`
 }
 
 // Toggles whether the supergroup is a forum; requires owner privileges in the supergroup. Discussion supergroups can't be converted to forums
@@ -22179,9 +25455,10 @@ func (client *Client) ToggleSupergroupIsForum(req *ToggleSupergroupIsForumReques
 			Type: "toggleSupergroupIsForum",
 		},
 		Data: map[string]interface{}{
-			"supergroup_id":  req.SupergroupId,
-			"is_forum":       req.IsForum,
-			"has_forum_tabs": req.HasForumTabs,
+			"supergroup_id":     req.SupergroupId,
+			"is_forum":          req.IsForum,
+			"has_forum_tabs":    req.HasForumTabs,
+			"has_forum_sidebar": req.HasForumSidebar,
 		},
 	})
 	if err != nil {
@@ -22200,7 +25477,7 @@ type ToggleSupergroupIsBroadcastGroupRequest struct {
 	SupergroupId int64 `json:"supergroup_id"`
 }
 
-// Upgrades supergroup to a broadcast group; requires owner privileges in the supergroup
+// Upgrades a supergroup to a broadcast group; requires owner privileges in the supergroup
 func (client *Client) ToggleSupergroupIsBroadcastGroup(req *ToggleSupergroupIsBroadcastGroupRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22355,7 +25632,7 @@ type GetChatEventLogRequest struct {
 	UserIds []int64 `json:"user_ids"`
 }
 
-// Returns a list of service actions taken by chat members and administrators in the last 48 hours. Available only for supergroups and channels. Requires administrator rights. Returns results in reverse chronological order (i.e., in order of decreasing event_id)
+// Returns a list of service actions taken by chat members and administrators in the last 48 hours. Available only in supergroups and channels. Requires administrator rights. Returns results in reverse chronological order (i.e., in order of decreasing chatEvent.id)
 func (client *Client) GetChatEventLog(req *GetChatEventLogRequest) (*ChatEvents, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22407,7 +25684,7 @@ type GetPaymentFormRequest struct {
 	Theme *ThemeParameters `json:"theme"`
 }
 
-// Returns an invoice payment form. This method must be called when the user presses inline button of the type inlineKeyboardButtonTypeBuy, or wants to buy access to media in a messagePaidMedia message
+// Returns an invoice payment form. This method must be called when the user presses an inline button of the type inlineKeyboardButtonTypeBuy, or wants to buy access to media in a messagePaidMedia message
 func (client *Client) GetPaymentForm(req *GetPaymentFormRequest) (*PaymentForm, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22432,7 +25709,7 @@ func (client *Client) GetPaymentForm(req *GetPaymentFormRequest) (*PaymentForm, 
 type ValidateOrderInfoRequest struct {
 	// The invoice
 	InputInvoice InputInvoice `json:"input_invoice"`
-	// The order information, provided by the user; pass null if empty
+	// The order information provided by the user; pass null if empty
 	OrderInfo *OrderInfo `json:"order_info"`
 	// Pass true to save the order information
 	AllowSave bool `json:"allow_save"`
@@ -22470,9 +25747,9 @@ type SendPaymentFormRequest struct {
 	OrderInfoId string `json:"order_info_id"`
 	// Identifier of a chosen shipping option, if applicable
 	ShippingOptionId string `json:"shipping_option_id"`
-	// The credentials chosen by user for payment; pass null for a payment in Telegram Stars
+	// The credentials chosen by the user for payment; pass null for a payment in Telegram Stars
 	Credentials InputCredentials `json:"credentials"`
-	// Chosen by the user amount of tip in the smallest units of the currency
+	// Amount of the tip chosen by the user, in the smallest units of the currency
 	TipAmount int64 `json:"tip_amount"`
 }
 
@@ -22675,7 +25952,7 @@ type SendGiftRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// Text to show along with the gift; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed. Must be empty if the receiver enabled paid messages
 	Text *FormattedText `json:"text"`
-	// Pass true to show gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
+	// Pass true to show the gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
 	IsPrivate bool `json:"is_private"`
 	// Pass true to additionally pay for the gift upgrade and allow the receiver to upgrade it for free
 	PayForUpgrade bool `json:"pay_for_upgrade"`
@@ -22711,7 +25988,7 @@ type GetGiftAuctionStateRequest struct {
 	AuctionId string `json:"auction_id"`
 }
 
-// Returns auction state for a gift
+// Returns the auction state for a gift
 func (client *Client) GetGiftAuctionState(req *GetGiftAuctionStateRequest) (*GiftAuctionState, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22737,7 +26014,7 @@ type GetGiftAuctionAcquiredGiftsRequest struct {
 	GiftId JsonInt64 `json:"gift_id"`
 }
 
-// Returns the gifts that were acquired by the current user on a gift auction
+// Returns the gifts that were acquired by the current user at a gift auction
 func (client *Client) GetGiftAuctionAcquiredGifts(req *GetGiftAuctionAcquiredGiftsRequest) (*GiftAuctionAcquiredGifts, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22759,7 +26036,7 @@ func (client *Client) GetGiftAuctionAcquiredGifts(req *GetGiftAuctionAcquiredGif
 }
 
 type OpenGiftAuctionRequest struct {
-	// Identifier of the gift, which auction was opened
+	// Identifier of the gift whose auction was opened
 	GiftId JsonInt64 `json:"gift_id"`
 }
 
@@ -22785,7 +26062,7 @@ func (client *Client) OpenGiftAuction(req *OpenGiftAuctionRequest) (*Ok, error) 
 }
 
 type CloseGiftAuctionRequest struct {
-	// Identifier of the gift, which auction was closed
+	// Identifier of the gift whose auction was closed
 	GiftId JsonInt64 `json:"gift_id"`
 }
 
@@ -22819,7 +26096,7 @@ type PlaceGiftAuctionBidRequest struct {
 	UserId int64 `json:"user_id"`
 	// Text to show along with the gift; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed. Must be empty if the receiver enabled paid messages
 	Text *FormattedText `json:"text"`
-	// Pass true to show gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
+	// Pass true to show the gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
 	IsPrivate bool `json:"is_private"`
 }
 
@@ -22855,7 +26132,7 @@ type IncreaseGiftAuctionBidRequest struct {
 	StarCount int64 `json:"star_count"`
 }
 
-// Increases a bid for an auction gift without changing gift text and receiver
+// Increases a bid for an auction gift without changing the gift text and receiver
 func (client *Client) IncreaseGiftAuctionBid(req *IncreaseGiftAuctionBidRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -22878,17 +26155,46 @@ func (client *Client) IncreaseGiftAuctionBid(req *IncreaseGiftAuctionBidRequest)
 }
 
 type SellGiftRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request; for bots only
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Identifier of the gift
 	ReceivedGiftId string `json:"received_gift_id"`
 }
 
-// Sells a gift for Telegram Stars; requires owner privileges for gifts owned by a chat
+// Sells a gift for Telegram Stars. Use receivedGift.sell_star_count or messageGift.sell_star_count to check whether the gift is sellable. A gift can be sold if it is sellable and not more than getOption("gift_sell_period") seconds have passed since the gift was sent
 func (client *Client) SellGift(req *SellGiftRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "sellGift",
+		},
+		Data: map[string]interface{}{
+			"business_connection_id": req.BusinessConnectionId,
+			"received_gift_id":       req.ReceivedGiftId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DeleteGiftRequest struct {
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
+	BusinessConnectionId string `json:"business_connection_id"`
+	// Identifier of the gift
+	ReceivedGiftId string `json:"received_gift_id"`
+}
+
+// Deletes a gift without receiving Telegram Stars for it. Use receivedGift.can_be_deleted or messageGift.can_be_deleted to check whether the gift can be deleted. The gift may be deleted even if it can still be sold using sellGift
+func (client *Client) DeleteGift(req *DeleteGiftRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteGift",
 		},
 		Data: map[string]interface{}{
 			"business_connection_id": req.BusinessConnectionId,
@@ -23052,13 +26358,13 @@ func (client *Client) GetUpgradedGiftVariants(req *GetUpgradedGiftVariantsReques
 }
 
 type UpgradeGiftRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request; for bots only
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Identifier of the gift
 	ReceivedGiftId string `json:"received_gift_id"`
-	// Pass true to keep the original gift text, sender and receiver in the upgraded gift
+	// Pass true to keep the original gift text, sender, and receiver in the upgraded gift
 	KeepOriginalDetails bool `json:"keep_original_details"`
-	// The Telegram Star amount required to pay for the upgrade. It the gift has prepaid_upgrade_star_count > 0, then pass 0, otherwise, pass gift.upgrade_star_count
+	// The Telegram Star amount that must be paid for the upgrade. If the gift has prepaid_upgrade_star_count > 0, then pass 0; otherwise, pass gift.upgrade_star_count
 	StarCount int64 `json:"star_count"`
 }
 
@@ -23095,7 +26401,7 @@ type BuyGiftUpgradeRequest struct {
 	StarCount int64 `json:"star_count"`
 }
 
-// Pays for upgrade of a regular gift that is owned by another user or channel chat
+// Pays for the upgrade of a regular gift that is owned by another user or channel chat
 func (client *Client) BuyGiftUpgrade(req *BuyGiftUpgradeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23119,7 +26425,7 @@ func (client *Client) BuyGiftUpgrade(req *BuyGiftUpgradeRequest) (*Ok, error) {
 }
 
 type CraftGiftRequest struct {
-	// Identifier of the gifts to use for crafting. In the case of a successful craft, the resulting gift will have the number of the first gift. Consequently, the first gift must not have been withdrawn to the TON blockchain as an NFT and must have an empty gift_address
+	// Identifiers of the gifts to use for crafting. In the case of a successful craft, the resulting gift will have the number of the first gift. Consequently, unless getOption("can_craft_with_minted_first_gift") is true, the first gift must not be minted, which means it must have an empty gift_address
 	ReceivedGiftIds []string `json:"received_gift_ids"`
 }
 
@@ -23160,13 +26466,13 @@ func (client *Client) CraftGift(req *CraftGiftRequest) (CraftGiftResult, error) 
 }
 
 type TransferGiftRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request; for bots only
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Identifier of the gift
 	ReceivedGiftId string `json:"received_gift_id"`
 	// Identifier of the user or the channel chat that will receive the gift
 	NewOwnerId MessageSender `json:"new_owner_id"`
-	// The Telegram Star amount required to pay for the transfer
+	// The Telegram Star amount that must be paid for the transfer
 	StarCount int64 `json:"star_count"`
 }
 
@@ -23197,11 +26503,11 @@ func (client *Client) TransferGift(req *TransferGiftRequest) (*Ok, error) {
 type DropGiftOriginalDetailsRequest struct {
 	// Identifier of the gift
 	ReceivedGiftId string `json:"received_gift_id"`
-	// The Telegram Star amount required to pay for the operation
+	// The Telegram Star amount that must be paid for the operation
 	StarCount int64 `json:"star_count"`
 }
 
-// Drops original details for an upgraded gift
+// Drops the original details for an upgraded gift
 func (client *Client) DropGiftOriginalDetails(req *DropGiftOriginalDetailsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23230,18 +26536,24 @@ type SendResoldGiftRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// The price that the user agreed to pay for the gift
 	Price GiftResalePrice `json:"price"`
+	// Text to show along with the gift; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed. Must be empty if the receiver enabled paid messages and the price of the gift is less than the price of a paid message to the user
+	Text *FormattedText `json:"text"`
+	// Pass true to show the gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
+	IsPrivate bool `json:"is_private"`
 }
 
-// Sends an upgraded gift that is available for resale to another user or channel chat; gifts already owned by the current user must be transferred using transferGift and can't be passed to the method
+// Sends an upgraded gift that is available for resale to another user or channel chat; gifts already owned by the current user must be transferred using transferGift and can't be passed to the method. Gifts for which upgradedGift.uses_on_chain_resale is true must be bought using getGiftOnChainPurchaseTransaction
 func (client *Client) SendResoldGift(req *SendResoldGiftRequest) (GiftResaleResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "sendResoldGift",
 		},
 		Data: map[string]interface{}{
-			"gift_name": req.GiftName,
-			"owner_id":  req.OwnerId,
-			"price":     req.Price,
+			"gift_name":  req.GiftName,
+			"owner_id":   req.OwnerId,
+			"price":      req.Price,
+			"text":       req.Text,
+			"is_private": req.IsPrivate,
 		},
 	})
 	if err != nil {
@@ -23271,9 +26583,9 @@ type SendGiftPurchaseOfferRequest struct {
 	GiftName string `json:"gift_name"`
 	// The price that the user agreed to pay for the gift
 	Price GiftResalePrice `json:"price"`
-	// Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or 259200. Can also be 120 if Telegram test environment is used
+	// Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or 259200. Can also be 120 if the Telegram test environment is used
 	Duration int32 `json:"duration"`
-	// The number of Telegram Stars the user agreed to pay additionally for sending of the offer message to the current gift owner; pass userFullInfo.outgoing_paid_message_star_count for users and 0 otherwise
+	// The number of Telegram Stars the user agreed to pay additionally for sending the offer message to the current gift owner; pass userFullInfo.outgoing_paid_message_star_count for users and 0 otherwise
 	PaidMessageStarCount int64 `json:"paid_message_star_count"`
 }
 
@@ -23331,22 +26643,252 @@ func (client *Client) ProcessGiftPurchaseOffer(req *ProcessGiftPurchaseOfferRequ
 	return UnmarshalOk(result.Data)
 }
 
+type SendGiftOnChainPurchaseOfferRequest struct {
+	// Name of the upgraded gift
+	GiftName string `json:"gift_name"`
+	// The price offered for the gift, in the smallest units of TON Grams; must be at least upgradedGift.min_on_chain_purchase_offer_gram_amount
+	GramAmount JsonInt64 `json:"gram_amount"`
+	// Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or 259200
+	Duration int32 `json:"duration"`
+}
+
+// Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers"). Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
+func (client *Client) SendGiftOnChainPurchaseOffer(req *SendGiftOnChainPurchaseOfferRequest) (*GiftOnChainPurchaseOfferTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendGiftOnChainPurchaseOffer",
+		},
+		Data: map[string]interface{}{
+			"gift_name":   req.GiftName,
+			"gram_amount": req.GramAmount,
+			"duration":    req.Duration,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalGiftOnChainPurchaseOfferTransaction(result.Data)
+}
+
+type CancelGiftOnChainPurchaseOfferRequest struct {
+	// Identifier of the message messageUpgradedGiftOnChainPurchaseOffer with the offer in the chat 777000
+	MessageId int64 `json:"message_id"`
+}
+
+// Cancels an on-chain gift purchase offer sent by the current user; can be used only if getOption("can_use_ton_wallet"). A fine may be charged if the offer is canceled before it expires. Returns the transaction that must be sent from the TON wallet of the current user to cancel the offer. The offer is canceled only after the transaction is executed on the TON blockchain
+func (client *Client) CancelGiftOnChainPurchaseOffer(req *CancelGiftOnChainPurchaseOfferRequest) (*GiftOnChainPurchaseOfferTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "cancelGiftOnChainPurchaseOffer",
+		},
+		Data: map[string]interface{}{
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalGiftOnChainPurchaseOfferTransaction(result.Data)
+}
+
+type AcceptGiftOnChainPurchaseOfferRequest struct {
+	// Identifier of the message messageUpgradedGiftOnChainPurchaseOffer with the offer in the chat 777000
+	MessageId int64 `json:"message_id"`
+}
+
+// Accepts an on-chain gift purchase offer received by the current user; can be used only if getOption("can_use_ton_wallet"). The gift must not be listed for sale. Other offers for the gift will be canceled after the gift is sold. Returns the transaction that must be sent from the TON wallet of the current user to accept the offer. The offer is accepted only after the transaction is executed on the TON blockchain and the gift is transferred to the buyer
+func (client *Client) AcceptGiftOnChainPurchaseOffer(req *AcceptGiftOnChainPurchaseOfferRequest) (*GiftOnChainPurchaseOfferTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "acceptGiftOnChainPurchaseOffer",
+		},
+		Data: map[string]interface{}{
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalGiftOnChainPurchaseOfferTransaction(result.Data)
+}
+
+type DeclineGiftOnChainPurchaseOfferRequest struct {
+	// Identifier of the message messageUpgradedGiftOnChainPurchaseOffer with the offer in the chat 777000
+	MessageId int64 `json:"message_id"`
+}
+
+// Declines an on-chain gift purchase offer received by the current user. The offer is declined and the buyer is refunded only after the offer is canceled on the TON blockchain
+func (client *Client) DeclineGiftOnChainPurchaseOffer(req *DeclineGiftOnChainPurchaseOfferRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "declineGiftOnChainPurchaseOffer",
+		},
+		Data: map[string]interface{}{
+			"message_id": req.MessageId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetGiftOnChainPurchaseTransactionRequest struct {
+	// Name of the upgraded gift
+	GiftName string `json:"gift_name"`
+	// Identifier of the user or the channel chat that will receive the gift; must be the current user if giftResaleParameters.is_fixed_on_chain is false
+	OwnerId MessageSender `json:"owner_id"`
+	// The price of the gift, in the smallest units of TON Grams; must be equal to giftResaleParameters.gram_amount. The request fails with the error "STARGIFT_ONCHAIN_PRICE_CHANGED" if the price has changed. The amount that will be paid can be greater than the price because of blockchain fees
+	GramAmount JsonInt64 `json:"gram_amount"`
+	// Text to show along with the gift; 0-getOption("gift_text_length_max") characters. Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed. Must be empty if the receiver enabled paid messages and the price of the gift is less than the price of a paid message to the user
+	Text *FormattedText `json:"text"`
+	// Pass true to show the gift text and sender only to the gift receiver; otherwise, everyone will be able to see them
+	IsPrivate bool `json:"is_private"`
+}
+
+// Returns a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift for which upgradedGift.uses_on_chain_resale is true; can be used only if getOption("can_use_ton_wallet"). Gifts for which giftResaleParameters.is_fixed_on_chain is true can be bought only if getOption("can_buy_on_chain_fixed_price_gifts") is true, and other gifts can be bought only if getOption("can_buy_on_chain_gifts") is true. The type of the returned transaction depends on the type of the sale. The gift will be received by the new owner after the transaction is executed on the TON blockchain. If the gift is bought for the current user, then it will be received by the TON wallet of the current user, and will be shown on the user's profile page if it is still in the wallet
+func (client *Client) GetGiftOnChainPurchaseTransaction(req *GetGiftOnChainPurchaseTransactionRequest) (GiftOnChainSaleTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getGiftOnChainPurchaseTransaction",
+		},
+		Data: map[string]interface{}{
+			"gift_name":   req.GiftName,
+			"owner_id":    req.OwnerId,
+			"gram_amount": req.GramAmount,
+			"text":        req.Text,
+			"is_private":  req.IsPrivate,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeGiftOnChainSaleTransactionFragment:
+		return UnmarshalGiftOnChainSaleTransactionFragment(result.Data)
+
+	case TypeGiftOnChainSaleTransactionFixedPrice:
+		return UnmarshalGiftOnChainSaleTransactionFixedPrice(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
+type GetGiftOnChainListingTransactionRequest struct {
+	// Name of the upgraded gift
+	GiftName string `json:"gift_name"`
+	// The price of the gift that the buyer will pay, in the smallest units of TON Grams. The price in 1/100 of a Gram must be in the range getOption("gift_resale_gram_cent_count_min")-getOption("gift_resale_gram_cent_count_max")
+	GramAmount JsonInt64 `json:"gram_amount"`
+}
+
+// Returns a transaction that must be sent from the TON wallet of the current user to put an upgraded gift for which upgradedGift.uses_on_chain_resale is true up for sale, or to change the price of a gift for which giftResaleParameters.is_fixed_on_chain and giftResaleParameters.can_be_managed are true; can be used only if getOption("can_use_ton_wallet"). The type of the sale is chosen by the server. The gift is put up for sale only after the transaction is executed on the TON blockchain and the sale smart contract confirms that it has received the gift. The price of the gift minus the fee specified in upgradedGift.fee_basis_points will be received by the TON wallet of the current user when the gift is sold. If giftResaleParameters.is_fixed_on_chain is false, then the current sale must be canceled first using getGiftOnChainDelistingTransaction to change the price of the gift
+func (client *Client) GetGiftOnChainListingTransaction(req *GetGiftOnChainListingTransactionRequest) (GiftOnChainSaleTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getGiftOnChainListingTransaction",
+		},
+		Data: map[string]interface{}{
+			"gift_name":   req.GiftName,
+			"gram_amount": req.GramAmount,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeGiftOnChainSaleTransactionFragment:
+		return UnmarshalGiftOnChainSaleTransactionFragment(result.Data)
+
+	case TypeGiftOnChainSaleTransactionFixedPrice:
+		return UnmarshalGiftOnChainSaleTransactionFixedPrice(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
+type GetGiftOnChainDelistingTransactionRequest struct {
+	// Name of the upgraded gift
+	GiftName string `json:"gift_name"`
+}
+
+// Returns a transaction that must be sent from the TON wallet of the current user to cancel the on-chain sale of an upgraded gift for which giftResaleParameters.can_be_managed is true; can be used only if getOption("can_use_ton_wallet"). The sale is canceled only after the transaction is executed on the TON blockchain. Then, the gift will be in the TON wallet of the current user
+func (client *Client) GetGiftOnChainDelistingTransaction(req *GetGiftOnChainDelistingTransactionRequest) (GiftOnChainSaleTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getGiftOnChainDelistingTransaction",
+		},
+		Data: map[string]interface{}{
+			"gift_name": req.GiftName,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	switch result.Type {
+	case TypeGiftOnChainSaleTransactionFragment:
+		return UnmarshalGiftOnChainSaleTransactionFragment(result.Data)
+
+	case TypeGiftOnChainSaleTransactionFixedPrice:
+		return UnmarshalGiftOnChainSaleTransactionFixedPrice(result.Data)
+
+	default:
+		return nil, errors.New("invalid type")
+	}
+}
+
 type GetReceivedGiftsRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request; for bots only
+	// Unique identifier of the business connection on behalf of which to send the request; for bots only
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Identifier of the gift receiver
 	OwnerId MessageSender `json:"owner_id"`
-	// Pass collection identifier to get gifts only from the specified collection; pass 0 to get gifts regardless of collections
+	// Pass a collection identifier to get gifts only from the specified collection; pass 0 to get gifts regardless of collections
 	CollectionId int32 `json:"collection_id"`
 	// Pass true to exclude gifts that aren't saved to the chat's profile page. Always true for gifts received by other users and channel chats without can_post_messages administrator right
 	ExcludeUnsaved bool `json:"exclude_unsaved"`
 	// Pass true to exclude gifts that are saved to the chat's profile page. Always false for gifts received by other users and channel chats without can_post_messages administrator right
 	ExcludeSaved bool `json:"exclude_saved"`
-	// Pass true to exclude gifts that can be purchased unlimited number of times
+	// Pass true to exclude gifts that can be purchased an unlimited number of times
 	ExcludeUnlimited bool `json:"exclude_unlimited"`
-	// Pass true to exclude gifts that can be purchased limited number of times and can be upgraded
+	// Pass true to exclude gifts that can be purchased a limited number of times and can be upgraded
 	ExcludeUpgradable bool `json:"exclude_upgradable"`
-	// Pass true to exclude gifts that can be purchased limited number of times and can't be upgraded
+	// Pass true to exclude gifts that can be purchased a limited number of times and can't be upgraded
 	ExcludeNonUpgradable bool `json:"exclude_non_upgradable"`
 	// Pass true to exclude upgraded gifts
 	ExcludeUpgraded bool `json:"exclude_upgraded"`
@@ -23356,7 +26898,7 @@ type GetReceivedGiftsRequest struct {
 	ExcludeHosted bool `json:"exclude_hosted"`
 	// Pass true to sort results by gift price instead of send date
 	SortByPrice bool `json:"sort_by_price"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of gifts to be returned; must be positive and can't be greater than 100. For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -23425,13 +26967,13 @@ func (client *Client) GetReceivedGift(req *GetReceivedGiftRequest) (*ReceivedGif
 type GetGiftsForCraftingRequest struct {
 	// Identifier of the regular gift that will be used for crafting
 	RegularGiftId JsonInt64 `json:"regular_gift_id"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of gifts to be returned; must be positive and can't be greater than 100. For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
 }
 
-// Returns upgraded gifts of the current user who can be used to craft another gifts
+// Returns upgraded gifts of the current user that can be used to craft other gifts
 func (client *Client) GetGiftsForCrafting(req *GetGiftsForCraftingRequest) (*GiftsForCrafting, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23485,7 +27027,7 @@ type GetUpgradedGiftValueInfoRequest struct {
 	Name string `json:"name"`
 }
 
-// Returns information about value of an upgraded gift by its name
+// Returns information about the value of an upgraded gift by its name
 func (client *Client) GetUpgradedGiftValueInfo(req *GetUpgradedGiftValueInfoRequest) (*UpgradedGiftValueInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23506,22 +27048,19 @@ func (client *Client) GetUpgradedGiftValueInfo(req *GetUpgradedGiftValueInfoRequ
 	return UnmarshalUpgradedGiftValueInfo(result.Data)
 }
 
-type GetUpgradedGiftWithdrawalUrlRequest struct {
+type GetGiftMintingUrlRequest struct {
 	// Identifier of the gift
 	ReceivedGiftId string `json:"received_gift_id"`
-	// The 2-step verification password of the current user
-	Password string `json:"password"`
 }
 
-// Returns a URL for upgraded gift withdrawal in the TON blockchain as an NFT; requires owner privileges for gifts owned by a chat
-func (client *Client) GetUpgradedGiftWithdrawalUrl(req *GetUpgradedGiftWithdrawalUrlRequest) (*HttpUrl, error) {
+// Returns a URL for minting an upgraded gift as an NFT on the TON blockchain; requires owner privileges for gifts owned by a chat. The user must have a valid temporary password; see createTemporaryPassword
+func (client *Client) GetGiftMintingUrl(req *GetGiftMintingUrlRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
-			Type: "getUpgradedGiftWithdrawalUrl",
+			Type: "getGiftMintingUrl",
 		},
 		Data: map[string]interface{}{
 			"received_gift_id": req.ReceivedGiftId,
-			"password":         req.Password,
 		},
 	})
 	if err != nil {
@@ -23535,7 +27074,97 @@ func (client *Client) GetUpgradedGiftWithdrawalUrl(req *GetUpgradedGiftWithdrawa
 	return UnmarshalHttpUrl(result.Data)
 }
 
-// Returns promotional animation for upgraded gifts
+type MintGiftRequest struct {
+	// Identifier of the gift
+	ReceivedGiftId string `json:"received_gift_id"`
+	// Pass true to keep the gift displayed on the user's or the chat's profile page after minting
+	KeepOnProfile bool `json:"keep_on_profile"`
+}
+
+// Mints an upgraded gift as an NFT on the TON blockchain and sends the NFT directly to the TON wallet of the current user, which is created automatically if the user has no wallet yet; requires owner privileges for gifts owned by a chat. The user must have a valid temporary password; see createTemporaryPassword. Minting is irreversible. The NFT will be received by the wallet in a few seconds after the request succeeds
+func (client *Client) MintGift(req *MintGiftRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "mintGift",
+		},
+		Data: map[string]interface{}{
+			"received_gift_id": req.ReceivedGiftId,
+			"keep_on_profile":  req.KeepOnProfile,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetUpgradedGiftDepositInfoRequest struct {
+	// Identifier of the user or the channel chat that will receive the gift
+	OwnerId MessageSender `json:"owner_id"`
+	// Unique name of the upgraded gift
+	Name string `json:"name"`
+	// Pass true to hide the sender of the gift in the message received by the new owner
+	HideSender bool `json:"hide_sender"`
+}
+
+// Returns information needed to deposit an upgraded gift from the TON wallet of the current user to a Telegram account. Use sendTonWalletTransaction to complete the transfer of the gift. The gift will be received by the new owner with a message about the gift after the transfer is confirmed on the blockchain
+func (client *Client) GetUpgradedGiftDepositInfo(req *GetUpgradedGiftDepositInfoRequest) (*UpgradedGiftDepositInfo, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getUpgradedGiftDepositInfo",
+		},
+		Data: map[string]interface{}{
+			"owner_id":    req.OwnerId,
+			"name":        req.Name,
+			"hide_sender": req.HideSender,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalUpgradedGiftDepositInfo(result.Data)
+}
+
+type DisplayUpgradedGiftRequest struct {
+	// Identifier of the current user or a channel chat owned by the current user on whose profile page the gift will be shown; pass null to hide the gift from all profile pages
+	OwnerId MessageSender `json:"owner_id"`
+	// Unique name of the upgraded gift
+	Name string `json:"name"`
+}
+
+// Shows an upgraded gift from the TON wallet of the current user on a profile page or hides it from all profile pages; the gift remains in the wallet
+func (client *Client) DisplayUpgradedGift(req *DisplayUpgradedGiftRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "displayUpgradedGift",
+		},
+		Data: map[string]interface{}{
+			"owner_id": req.OwnerId,
+			"name":     req.Name,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns the promotional animation for upgraded gifts
 func (client *Client) GetUpgradedGiftsPromotionalAnimation() (*Animation, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23557,11 +27186,11 @@ func (client *Client) GetUpgradedGiftsPromotionalAnimation() (*Animation, error)
 type SetGiftResalePriceRequest struct {
 	// Identifier of the unique gift
 	ReceivedGiftId string `json:"received_gift_id"`
-	// The new price for the unique gift; pass null to disallow gift resale. The current user will receive getOption("gift_resale_star_earnings_per_mille") Telegram Stars for each 1000 Telegram Stars paid for the gift if the gift price is in Telegram Stars or getOption("gift_resale_ton_earnings_per_mille") Toncoins for each 1000 Toncoins paid for the gift if the gift price is in Toncoins
+	// The new price for the unique gift; pass null to disallow gift resale. The current user will receive getOption("gift_resale_star_earnings_per_mille") Telegram Stars for each 1000 Telegram Stars paid for the gift if the gift price is in Telegram Stars or getOption("gift_resale_gram_earnings_per_mille") TON Grams for each 1000 Grams paid for the gift if the gift price is in Grams
 	Price GiftResalePrice `json:"price"`
 }
 
-// Changes resale price of a unique gift owned by the current user
+// Changes the resale price of a unique gift owned by the current user; can be used only for gifts for which upgradedGift.uses_on_chain_resale is false
 func (client *Client) SetGiftResalePrice(req *SetGiftResalePriceRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23584,36 +27213,48 @@ func (client *Client) SetGiftResalePrice(req *SetGiftResalePriceRequest) (*Ok, e
 }
 
 type SearchGiftsForResaleRequest struct {
-	// Identifier of the regular gift that was upgraded to a unique gift
-	GiftId JsonInt64 `json:"gift_id"`
+	// Identifiers of the regular gifts that were upgraded to unique gifts; 1-getOption("gift_resale_search_gift_count_max") identifiers
+	GiftIds []JsonInt64 `json:"gift_ids"`
+	// Query to search for in names of models, symbols, and backdrops of the gifts; may be empty to return all gifts
+	Query string `json:"query"`
 	// Order in which the results will be sorted
 	Order GiftForResaleOrder `json:"order"`
-	// Pass true to get only gifts suitable for crafting
+	// Pass true to sort the results in the reverse order
+	ReverseOrder bool `json:"reverse_order"`
+	// Pass true to get only gifts suitable for crafting; must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
 	ForCrafting bool `json:"for_crafting"`
-	// Pass true to get only gifts that can be bought using Telegram Stars
+	// Pass true to get gifts that can be bought using Telegram Stars. If none of for_stars, for_grams, and for_fragment is true, then gifts that can be bought using Telegram Stars or TON Grams are returned, except gifts sold on-chain. The filter must be shown only if getOption("show_gift_resale_star_filter") is true and must be selected by default if getOption("select_gift_resale_star_filter_by_default") is true
 	ForStars bool `json:"for_stars"`
-	// Attributes used to filter received gifts. If multiple attributes of the same type are specified, then all of them are allowed. If none attributes of specific type are specified, then all values for this attribute type are allowed
+	// Pass true to get gifts that can be bought using TON Grams, including gifts sold on-chain using a fixed-price sale contract if getOption("can_buy_on_chain_fixed_price_gifts") is true. The filter must be shown only if getOption("show_gift_resale_gram_filter") is true and must be selected by default if getOption("select_gift_resale_gram_filter_by_default") is true
+	ForGrams bool `json:"for_grams"`
+	// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat. Must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
+	ForFragment bool `json:"for_fragment"`
+	// Attributes used to filter gifts. If multiple attributes of the same type are specified, then all of them are allowed. If no attributes of a specific type are specified, then all values for this attribute type are allowed. Model attributes must not be specified if more than one gift identifier is specified
 	Attributes []UpgradedGiftAttributeId `json:"attributes"`
-	// Offset of the first entry to return as received from the previous request with the same order and attributes; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request with the same order and attributes; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of gifts to return
 	Limit int32 `json:"limit"`
 }
 
-// Returns upgraded gifts that can be bought from other owners using sendResoldGift
+// Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction. If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models, giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must not be shown
 func (client *Client) SearchGiftsForResale(req *SearchGiftsForResaleRequest) (*GiftsForResale, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "searchGiftsForResale",
 		},
 		Data: map[string]interface{}{
-			"gift_id":      req.GiftId,
-			"order":        req.Order,
-			"for_crafting": req.ForCrafting,
-			"for_stars":    req.ForStars,
-			"attributes":   req.Attributes,
-			"offset":       req.Offset,
-			"limit":        req.Limit,
+			"gift_ids":      req.GiftIds,
+			"query":         req.Query,
+			"order":         req.Order,
+			"reverse_order": req.ReverseOrder,
+			"for_crafting":  req.ForCrafting,
+			"for_stars":     req.ForStars,
+			"for_grams":     req.ForGrams,
+			"for_fragment":  req.ForFragment,
+			"attributes":    req.Attributes,
+			"offset":        req.Offset,
+			"limit":         req.Limit,
 		},
 	})
 	if err != nil {
@@ -23658,7 +27299,7 @@ type CreateGiftCollectionRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// Name of the collection; 1-12 characters
 	Name string `json:"name"`
-	// Identifier of the gifts to add to the collection; 0-getOption("gift_collection_size_max") identifiers
+	// Identifiers of the gifts to add to the collection; 0-getOption("gift_collection_size_max") identifiers
 	ReceivedGiftIds []string `json:"received_gift_ids"`
 }
 
@@ -23692,7 +27333,7 @@ type ReorderGiftCollectionsRequest struct {
 	CollectionIds []int32 `json:"collection_ids"`
 }
 
-// Changes order of gift collections. If the collections are owned by a channel chat, then requires can_post_messages administrator right in the channel chat
+// Changes the order of gift collections. If the collections are owned by a channel chat, then requires can_post_messages administrator right in the channel chat
 func (client *Client) ReorderGiftCollections(req *ReorderGiftCollectionsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23752,7 +27393,7 @@ type SetGiftCollectionNameRequest struct {
 	Name string `json:"name"`
 }
 
-// Changes name of a gift collection. If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel chat. Returns the changed collection
+// Changes the name of a gift collection. If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel chat. Returns the changed collection
 func (client *Client) SetGiftCollectionName(req *SetGiftCollectionNameRequest) (*GiftCollection, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23780,7 +27421,7 @@ type AddGiftCollectionGiftsRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// Identifier of the gift collection
 	CollectionId int32 `json:"collection_id"`
-	// Identifier of the gifts to add to the collection; 1-getOption("gift_collection_size_max") identifiers. If after addition the collection has more than getOption("gift_collection_size_max") gifts, then the last one are removed from the collection
+	// Identifiers of the gifts to add to the collection; 1-getOption("gift_collection_size_max") identifiers. If after addition the collection has more than getOption("gift_collection_size_max") gifts, then the last ones are removed from the collection
 	ReceivedGiftIds []string `json:"received_gift_ids"`
 }
 
@@ -23812,7 +27453,7 @@ type RemoveGiftCollectionGiftsRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// Identifier of the gift collection
 	CollectionId int32 `json:"collection_id"`
-	// Identifier of the gifts to remove from the collection
+	// Identifiers of the gifts to remove from the collection
 	ReceivedGiftIds []string `json:"received_gift_ids"`
 }
 
@@ -23844,11 +27485,11 @@ type ReorderGiftCollectionGiftsRequest struct {
 	OwnerId MessageSender `json:"owner_id"`
 	// Identifier of the gift collection
 	CollectionId int32 `json:"collection_id"`
-	// Identifier of the gifts to move to the beginning of the collection. All other gifts are placed in the current order after the specified gifts
+	// Identifiers of the gifts to move to the beginning of the collection. All other gifts are placed in the current order after the specified gifts
 	ReceivedGiftIds []string `json:"received_gift_ids"`
 }
 
-// Changes order of gifts in a collection. If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel chat. Returns the changed collection
+// Changes the order of gifts in a collection. If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel chat. Returns the changed collection
 func (client *Client) ReorderGiftCollectionGifts(req *ReorderGiftCollectionGiftsRequest) (*GiftCollection, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -23872,7 +27513,7 @@ func (client *Client) ReorderGiftCollectionGifts(req *ReorderGiftCollectionGifts
 }
 
 type CreateInvoiceLinkRequest struct {
-	// Unique identifier of business connection on behalf of which to send the request
+	// Unique identifier of the business connection on behalf of which to send the request
 	BusinessConnectionId string `json:"business_connection_id"`
 	// Information about the invoice of the type inputMessageInvoice
 	Invoice InputMessageContent `json:"invoice"`
@@ -23901,13 +27542,13 @@ func (client *Client) CreateInvoiceLink(req *CreateInvoiceLinkRequest) (*HttpUrl
 }
 
 type RefundStarPaymentRequest struct {
-	// Identifier of the user who did the payment
+	// Identifier of the user who made the payment
 	UserId int64 `json:"user_id"`
 	// Telegram payment identifier
 	TelegramPaymentChargeId string `json:"telegram_payment_charge_id"`
 }
 
-// Refunds a previously done payment in Telegram Stars; for bots only
+// Refunds a previously made payment in Telegram Stars; for bots only
 func (client *Client) RefundStarPayment(req *RefundStarPaymentRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24012,7 +27653,7 @@ type SetDefaultBackgroundRequest struct {
 	ForDarkTheme bool `json:"for_dark_theme"`
 }
 
-// Sets default background for chats; adds the background to the list of installed backgrounds
+// Sets the default background for chats; adds the background to the list of installed backgrounds
 func (client *Client) SetDefaultBackground(req *SetDefaultBackgroundRequest) (*Background, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24040,7 +27681,7 @@ type DeleteDefaultBackgroundRequest struct {
 	ForDarkTheme bool `json:"for_dark_theme"`
 }
 
-// Deletes default background for chats
+// Deletes the default background for chats
 func (client *Client) DeleteDefaultBackground(req *DeleteDefaultBackgroundRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24092,7 +27733,7 @@ type RemoveInstalledBackgroundRequest struct {
 	BackgroundId JsonInt64 `json:"background_id"`
 }
 
-// Removes background from the list of installed backgrounds
+// Removes a background from the list of installed backgrounds
 func (client *Client) RemoveInstalledBackground(req *RemoveInstalledBackgroundRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24113,13 +27754,61 @@ func (client *Client) RemoveInstalledBackground(req *RemoveInstalledBackgroundRe
 	return UnmarshalOk(result.Data)
 }
 
-// Resets list of installed backgrounds to its default value
+// Resets the list of installed backgrounds to its default value
 func (client *Client) ResetInstalledBackgrounds() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "resetInstalledBackgrounds",
 		},
 		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns the list of backdrops that can be used as a background of a theme of the screen for sharing a link to a user or a chat
+func (client *Client) GetProfileShareThemeBackdrops() (*ProfileShareThemeBackdrops, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getProfileShareThemeBackdrops",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalProfileShareThemeBackdrops(result.Data)
+}
+
+type SetProfileShareThemeRequest struct {
+	// Identifier of the chat with the current user, or an identifier of a supergroup or a channel chat
+	ChatId int64 `json:"chat_id"`
+	// The new theme; pass null to use the default theme
+	Theme InputProfileShareTheme `json:"theme"`
+}
+
+// Changes the theme of the screen for sharing a link to the current user or a chat. The chat must have a username. Requires can_change_info administrator right in supergroups and channels
+func (client *Client) SetProfileShareTheme(req *SetProfileShareThemeRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setProfileShareTheme",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+			"theme":   req.Theme,
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -24163,7 +27852,7 @@ type GetLanguagePackInfoRequest struct {
 	LanguagePackId string `json:"language_pack_id"`
 }
 
-// Returns information about a language pack. Returned language pack identifier may be different from a provided one. Can be called before authorization
+// Returns information about a language pack. The returned language pack identifier may be different from the provided one. Can be called before authorization
 func (client *Client) GetLanguagePackInfo(req *GetLanguagePackInfoRequest) (*LanguagePackInfo, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24218,7 +27907,7 @@ type SynchronizeLanguagePackRequest struct {
 	LanguagePackId string `json:"language_pack_id"`
 }
 
-// Fetches the latest versions of all strings from a language pack in the current localization target from the server. This method doesn't need to be called explicitly for the current used/base language packs. Can be called before authorization
+// Fetches the latest versions of all strings from a language pack in the current localization target from the server. This method doesn't need to be called explicitly for the currently used/base language packs. Can be called before authorization
 func (client *Client) SynchronizeLanguagePack(req *SynchronizeLanguagePackRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24244,7 +27933,7 @@ type AddCustomServerLanguagePackRequest struct {
 	LanguagePackId string `json:"language_pack_id"`
 }
 
-// Adds a custom server language pack to the list of installed language packs in current localization target. Can be called before authorization
+// Adds a custom server language pack to the list of installed language packs in the current localization target. Can be called before authorization
 func (client *Client) AddCustomServerLanguagePack(req *AddCustomServerLanguagePackRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24266,7 +27955,7 @@ func (client *Client) AddCustomServerLanguagePack(req *AddCustomServerLanguagePa
 }
 
 type SetCustomLanguagePackRequest struct {
-	// Information about the language pack. Language pack identifier must start with 'X', consist only of English letters, digits and hyphens, and must not exceed 64 characters. Can be called before authorization
+	// Information about the language pack. The language pack identifier must start with 'X', consist only of English letters, digits, and hyphens, and must not exceed 64 characters. Can be called before authorization
 	Info *LanguagePackInfo `json:"info"`
 	// Strings of the new language pack
 	Strings []*LanguagePackString `json:"strings"`
@@ -24327,7 +28016,7 @@ type SetCustomLanguagePackStringRequest struct {
 	NewString *LanguagePackString `json:"new_string"`
 }
 
-// Adds, edits or deletes a string in a custom local language pack. Can be called before authorization
+// Adds, edits, or deletes a string in a custom local language pack. Can be called before authorization
 func (client *Client) SetCustomLanguagePackString(req *SetCustomLanguagePackStringRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24354,7 +28043,7 @@ type DeleteLanguagePackRequest struct {
 	LanguagePackId string `json:"language_pack_id"`
 }
 
-// Deletes all information about a language pack in the current localization target. The language pack which is currently in use (including base language pack) or is being synchronized can't be deleted. Can be called before authorization
+// Deletes all information about a language pack in the current localization target. The language pack that is currently in use (including the base language pack) or is being synchronized can't be deleted. Can be called before authorization
 func (client *Client) DeleteLanguagePack(req *DeleteLanguagePackRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24409,7 +28098,7 @@ type ProcessPushNotificationRequest struct {
 	Payload string `json:"payload"`
 }
 
-// Handles a push notification. Returns error with code 406 if the push notification is not supported and connection to the server is required to fetch new data. Can be called before authorization
+// Handles a push notification. Returns an error with code 406 if the push notification is not supported and a connection to the server is required to fetch new data. Can be called before authorization
 func (client *Client) ProcessPushNotification(req *ProcessPushNotificationRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24435,7 +28124,7 @@ type GetPushReceiverIdRequest struct {
 	Payload string `json:"payload"`
 }
 
-// Returns a globally unique push notification subscription identifier for identification of an account, which has received a push notification. Can be called synchronously
+// Returns a globally unique push notification subscription identifier for identification of an account that has received a push notification. Can be called synchronously
 func GetPushReceiverId(req *GetPushReceiverIdRequest) (*PushReceiverId, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -24457,7 +28146,7 @@ func GetPushReceiverId(req *GetPushReceiverIdRequest) (*PushReceiverId, error) {
 }
 
 // deprecated
-// Returns a globally unique push notification subscription identifier for identification of an account, which has received a push notification. Can be called synchronously
+// Returns a globally unique push notification subscription identifier for identification of an account that has received a push notification. Can be called synchronously
 func (client *Client) GetPushReceiverId(req *GetPushReceiverIdRequest) (*PushReceiverId, error) {
 	return GetPushReceiverId(req)
 }
@@ -24811,7 +28500,7 @@ func (client *Client) GetOption(req *GetOptionRequest) (OptionValue, error) {
 type SetOptionRequest struct {
 	// The name of the option
 	Name string `json:"name"`
-	// The new value of the option; pass null to reset option value to a default value
+	// The new value of the option; pass null to reset the option value to the default value
 	Value OptionValue `json:"value"`
 }
 
@@ -24937,7 +28626,7 @@ func (client *Client) SetDefaultMessageAutoDeleteTime(req *SetDefaultMessageAuto
 	return UnmarshalOk(result.Data)
 }
 
-// Returns default message auto-delete time setting for new chats
+// Returns the default message auto-delete time setting for new chats
 func (client *Client) GetDefaultMessageAutoDeleteTime() (*MessageAutoDeleteTime, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -24982,18 +28671,44 @@ func (client *Client) RemoveChatActionBar(req *RemoveChatActionBarRequest) (*Ok,
 	return UnmarshalOk(result.Data)
 }
 
+type MarkChatAsNotSpamRequest struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+}
+
+// Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its notification settings are reset to the default
+func (client *Client) MarkChatAsNotSpam(req *MarkChatAsNotSpamRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "markChatAsNotSpam",
+		},
+		Data: map[string]interface{}{
+			"chat_id": req.ChatId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type ReportChatRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
 	// Option identifier chosen by the user; leave empty for the initial request
 	OptionId []byte `json:"option_id"`
-	// Identifiers of reported messages. Use messageProperties.can_report_chat to check whether the message can be reported
+	// Identifiers of reported messages. Use messageProperties.can_report_chat to check whether the message can be reported. Ephemeral messages must be reported separately
 	MessageIds []int64 `json:"message_ids"`
 	// Additional report details if asked by the server; 0-1024 characters; leave empty for the initial request
 	Text string `json:"text"`
 }
 
-// Reports a chat to the Telegram moderators. A chat can be reported only from the chat action bar, or if chat.can_be_reported
+// Reports a chat to the Telegram moderators. A chat can be reported only from the chat action bar, if chat.can_be_reported, or if messageProperties.can_report_chat
 func (client *Client) ReportChat(req *ReportChatRequest) (ReportChatResult, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -25072,7 +28787,7 @@ type ReportMessageReactionsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Message identifier
 	MessageId int64 `json:"message_id"`
-	// Identifier of the sender, which added the reaction
+	// Identifier of the sender who added the reaction
 	SenderId MessageSender `json:"sender_id"`
 }
 
@@ -25160,7 +28875,7 @@ func (client *Client) GetChatRevenueWithdrawalUrl(req *GetChatRevenueWithdrawalU
 type GetChatRevenueTransactionsRequest struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// Offset of the first transaction to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first transaction to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of transactions to be returned; up to 100
 	Limit int32 `json:"limit"`
@@ -25192,13 +28907,13 @@ func (client *Client) GetChatRevenueTransactions(req *GetChatRevenueTransactions
 type GetTonTransactionsRequest struct {
 	// Direction of the transactions to receive; pass null to get all transactions
 	Direction TransactionDirection `json:"direction"`
-	// Offset of the first transaction to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first transaction to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of transactions to return
 	Limit int32 `json:"limit"`
 }
 
-// Returns the list of Toncoin transactions of the current user
+// Returns the list of TON Gram transactions of the current user
 func (client *Client) GetTonTransactions(req *GetTonTransactionsRequest) (*TonTransactions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -25221,8 +28936,1219 @@ func (client *Client) GetTonTransactions(req *GetTonTransactionsRequest) (*TonTr
 	return UnmarshalTonTransactions(result.Data)
 }
 
+type GetTonWalletTransactionsRequest struct {
+	// Direction of the transactions to receive; pass null to get all transactions
+	Direction TransactionDirection `json:"direction"`
+	// Offset of the first transaction to return as received from the previous request; use an empty string to get the first chunk of results
+	Offset string `json:"offset"`
+	// The maximum number of transactions to return
+	Limit int32 `json:"limit"`
+}
+
+// Returns the list of TON wallet transactions of the current user; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetTonWalletTransactions(req *GetTonWalletTransactionsRequest) (*TonWalletTransactions, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletTransactions",
+		},
+		Data: map[string]interface{}{
+			"direction": req.Direction,
+			"offset":    req.Offset,
+			"limit":     req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletTransactions(result.Data)
+}
+
+type GetTonWalletTransactionRequest struct {
+	// Identifier of the transaction
+	TransactionId string `json:"transaction_id"`
+}
+
+// Returns a TON wallet transaction by its identifier
+func (client *Client) GetTonWalletTransaction(req *GetTonWalletTransactionRequest) (*TonWalletTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletTransaction",
+		},
+		Data: map[string]interface{}{
+			"transaction_id": req.TransactionId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletTransaction(result.Data)
+}
+
+type GetTonWalletTransactionByMsgHashRequest struct {
+	// Value of msg_hash of the transaction
+	MsgHash string `json:"msg_hash"`
+}
+
+// Returns a TON wallet transaction by its msg_hash; returns an error if the transaction isn't finalized yet
+func (client *Client) GetTonWalletTransactionByMsgHash(req *GetTonWalletTransactionByMsgHashRequest) (*TonWalletTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletTransactionByMsgHash",
+		},
+		Data: map[string]interface{}{
+			"msg_hash": req.MsgHash,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletTransaction(result.Data)
+}
+
+// Loads the state of the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) LoadTonWalletState() (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "loadTonWalletState",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Loads or reloads the current state of gasless transfers for the current user; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) LoadTonWalletGaslessTransfersInfo() (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "loadTonWalletGaslessTransfersInfo",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns information about the balance of the current user in the bot https://t.me/walt; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) CheckWalletBotBalance() (*WalletBotBalance, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "checkWalletBotBalance",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalWalletBotBalance(result.Data)
+}
+
+type GetUserTonWalletAddressesRequest struct {
+	// Identifiers of the users whose wallet addresses have to be returned. If a user has no TON wallet, it will be skipped in the result
+	UserIds []int64 `json:"user_ids"`
+}
+
+// Returns TON wallet addresses of the specified users; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetUserTonWalletAddresses(req *GetUserTonWalletAddressesRequest) (*UserTonWalletAddresses, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getUserTonWalletAddresses",
+		},
+		Data: map[string]interface{}{
+			"user_ids": req.UserIds,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalUserTonWalletAddresses(result.Data)
+}
+
+type CreateUserTonWalletRequest struct {
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+}
+
+// Creates a TON wallet for the specified regular user; can be used only if getOption("can_use_ton_wallet"). The current user must have a positive TON wallet balance
+func (client *Client) CreateUserTonWallet(req *CreateUserTonWalletRequest) (*UserTonWalletAddress, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createUserTonWallet",
+		},
+		Data: map[string]interface{}{
+			"user_id": req.UserId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalUserTonWalletAddress(result.Data)
+}
+
+type GetAddressTonWalletRequest struct {
+	// Address on the TON blockchain
+	Address string `json:"address"`
+}
+
+// Returns information about a TON wallet with the given address; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetAddressTonWallet(req *GetAddressTonWalletRequest) (*UserTonWalletAddress, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getAddressTonWallet",
+		},
+		Data: map[string]interface{}{
+			"address": req.Address,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalUserTonWalletAddress(result.Data)
+}
+
+type GetTonWalletSecretPhraseRequest struct {
+	// Password of the current user; pass an empty string unless an error with a message "PASSWORD_MISSING" was received for a passwordless request
+	Password string `json:"password"`
+}
+
+// Returns the secret phrase of the user's TON wallet. Works only if tonWalletState.can_export_phrase is true
+func (client *Client) GetTonWalletSecretPhrase(req *GetTonWalletSecretPhraseRequest) (*TonWalletSecretPhrase, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletSecretPhrase",
+		},
+		Data: map[string]interface{}{
+			"password": req.Password,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletSecretPhrase(result.Data)
+}
+
+// Returns a challenge that may be used to prove ownership of a TON wallet; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetTonWalletOwnershipProofChallenge() (*TonWalletOwnershipProofChallenge, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletOwnershipProofChallenge",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletOwnershipProofChallenge(result.Data)
+}
+
+type EnableTonWalletBackupRequest struct {
+	// The secret phrase of the user's TON wallet as a space-separated list of words
+	SecretPhrase string `json:"secret_phrase"`
+	// Proof of the TON wallet ownership; use getTonWalletOwnershipProofChallenge to get a challenge for the proof
+	Proof *TonWalletOwnershipProof `json:"proof"`
+}
+
+// Enables backup of the TON wallet of the user. Works only if tonWalletState.can_enable_backup is true
+func (client *Client) EnableTonWalletBackup(req *EnableTonWalletBackupRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "enableTonWalletBackup",
+		},
+		Data: map[string]interface{}{
+			"secret_phrase": req.SecretPhrase,
+			"proof":         req.Proof,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DisableTonWalletBackupRequest struct {
+	// Password of the current user; pass an empty string unless an error with a message "PASSWORD_MISSING" was received for a passwordless request
+	Password string `json:"password"`
+}
+
+// Disables backup of the TON wallet of the user. Works only if tonWalletState.is_backup_enabled is true
+func (client *Client) DisableTonWalletBackup(req *DisableTonWalletBackupRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "disableTonWalletBackup",
+		},
+		Data: map[string]interface{}{
+			"password": req.Password,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type DisableTonWalletBackupWithProofRequest struct {
+	// Proof of the TON wallet ownership; use getTonWalletOwnershipProofChallenge to get a challenge for the proof
+	Proof *TonWalletOwnershipProof `json:"proof"`
+}
+
+// Disables backup of the TON wallet of the user using proof of wallet ownership instead of the password. Works only if tonWalletState.is_backup_enabled is true
+func (client *Client) DisableTonWalletBackupWithProof(req *DisableTonWalletBackupWithProofRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "disableTonWalletBackupWithProof",
+		},
+		Data: map[string]interface{}{
+			"proof": req.Proof,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type SendTonWalletTransferRequest struct {
+	// Identifier of the user who will receive the transfer; pass 0 if unknown
+	UserId int64 `json:"user_id"`
+	// Address on the TON blockchain of the transaction peer
+	Address string `json:"address"`
+	// The sent amount, in the smallest units of TON Grams
+	Amount JsonInt64 `json:"amount"`
+	// Comment added to the transaction
+	Comment string `json:"comment"`
+	// Pass true if the comment is encrypted and must be decrypted using the receiver's or sender's private key
+	IsCommentEncrypted bool `json:"is_comment_encrypted"`
+	// Non-persistent identifier, which will be returned in the messageSendingStatePending object and can be used to match sent messages and corresponding updateNewMessage updates
+	SendingId int32 `json:"sending_id"`
+	// Serialized data for a regular transfer request. The minimum allowed transfer amount is getOption("ton_wallet_transfer_amount_min")
+	RegularTransferData []byte `json:"regular_transfer_data"`
+	// Serialized data for a gasless transfer request; pass an empty string to force a regular request. The minimum allowed transfer amount for a gasless transfer is getOption("ton_wallet_gasless_transfer_amount_min")
+	GaslessTransferData []byte `json:"gasless_transfer_data"`
+}
+
+// Sends TON Grams from the user's TON wallet; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) SendTonWalletTransfer(req *SendTonWalletTransferRequest) (*TonWalletTransferResult, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendTonWalletTransfer",
+		},
+		Data: map[string]interface{}{
+			"user_id":               req.UserId,
+			"address":               req.Address,
+			"amount":                req.Amount,
+			"comment":               req.Comment,
+			"is_comment_encrypted":  req.IsCommentEncrypted,
+			"sending_id":            req.SendingId,
+			"regular_transfer_data": req.RegularTransferData,
+			"gasless_transfer_data": req.GaslessTransferData,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletTransferResult(result.Data)
+}
+
+type SendTonWalletTransactionRequest struct {
+	// Serialized signed data for a regular transaction
+	RegularTransactionData []byte `json:"regular_transaction_data"`
+	// Serialized signed data for a gasless transaction; pass an empty string to force a regular transaction
+	GaslessTransactionData []byte `json:"gasless_transaction_data"`
+}
+
+// Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction, tonWalletStakingTransaction, and upgradedGiftDepositInfo objects
+func (client *Client) SendTonWalletTransaction(req *SendTonWalletTransactionRequest) (*TonWalletTransferResult, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendTonWalletTransaction",
+		},
+		Data: map[string]interface{}{
+			"regular_transaction_data": req.RegularTransactionData,
+			"gasless_transaction_data": req.GaslessTransactionData,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletTransferResult(result.Data)
+}
+
+type DeleteTonWalletRequest struct {
+	// Password of the current user; pass an empty string unless an error with a message "PASSWORD_MISSING" was received for a passwordless request
+	Password string `json:"password"`
+}
+
+// Deletes the current TON wallet of the user and creates a new one; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) DeleteTonWallet(req *DeleteTonWalletRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "deleteTonWallet",
+		},
+		Data: map[string]interface{}{
+			"password": req.Password,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ReplaceTonWalletRequest struct {
+	// Password of the current user; pass an empty string unless an error with a message "PASSWORD_MISSING" was received for a passwordless request
+	Password string `json:"password"`
+	// Original public key of the new TON wallet
+	AnchorPublicKey []byte `json:"anchor_public_key"`
+	// Proof of ownership of the new private key of the TON wallet; use getTonWalletOwnershipProofChallenge to get a challenge for the proof
+	Proof *TonWalletOwnershipProof `json:"proof"`
+}
+
+// Replaces the current TON wallet with another existing v6r2 wallet or changes the private key of the current TON wallet; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) ReplaceTonWallet(req *ReplaceTonWalletRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "replaceTonWallet",
+		},
+		Data: map[string]interface{}{
+			"password":          req.Password,
+			"anchor_public_key": req.AnchorPublicKey,
+			"proof":             req.Proof,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns exchange rates of currencies to USD
+func (client *Client) GetCurrencyExchangeRates() (*CurrencyExchangeRates, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCurrencyExchangeRates",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCurrencyExchangeRates(result.Data)
+}
+
+type GetTonWalletNftsRequest struct {
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
+	Offset string `json:"offset"`
+	// The maximum number of NFTs to be returned; must be positive and can't be greater than 20
+	Limit int32 `json:"limit"`
+}
+
+// Returns NFTs stored on the TON wallet of the user; can be used only if getOption("can_use_ton_wallet"). The result also includes NFTs of the user that are put up for sale using a fixed-price sale contract
+func (client *Client) GetTonWalletNfts(req *GetTonWalletNftsRequest) (*TonNfts, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletNfts",
+		},
+		Data: map[string]interface{}{
+			"offset": req.Offset,
+			"limit":  req.Limit,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonNfts(result.Data)
+}
+
+// Returns names of upgraded gift collections whose NFTs can be used as background_nft_address in setTonWalletCardStickers; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetTonWalletCardBackgroundGiftCollectionNames() (*UpgradedGiftCollectionNames, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletCardBackgroundGiftCollectionNames",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalUpgradedGiftCollectionNames(result.Data)
+}
+
+type SetTonWalletCardStickersRequest struct {
+	// The new list of stickers; pass an empty list to remove all stickers. Up to 10 stickers can be added. Each NFT can be used only once
+	Stickers []*InputTonWalletCardSticker `json:"stickers"`
+	// Address of the NFT from the new list of stickers, whose colors will be used for the card background; pass an empty string to use the default background. The NFT must correspond to an upgraded gift with can_be_ton_wallet_card_background == true
+	BackgroundNftAddress string `json:"background_nft_address"`
+}
+
+// Changes the list of stickers on the TON wallet card of the current user; can be used only if getOption("can_use_ton_wallet"). The whole list of stickers is replaced. The request can take up to 20 seconds to complete, so it must be called only on an explicit user action. Stickers are removed automatically if the corresponding NFT leaves the wallet or the wallet is replaced. Returns the updated card
+func (client *Client) SetTonWalletCardStickers(req *SetTonWalletCardStickersRequest) (*TonWalletCard, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setTonWalletCardStickers",
+		},
+		Data: map[string]interface{}{
+			"stickers":               req.Stickers,
+			"background_nft_address": req.BackgroundNftAddress,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletCard(result.Data)
+}
+
+// Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The information may be up to 2 minutes old. The method must be called again 3-5 seconds after a staking transaction is sent
+func (client *Client) GetTonWalletStakingInfo() (*TonWalletStakingInfo, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletStakingInfo",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletStakingInfo(result.Data)
+}
+
+type GetTonWalletStakeTransactionRequest struct {
+	// The amount to be attached to the transaction, in the smallest units of TON Grams; must be greater than 1000000000. Ignored if stake_all is true
+	Amount JsonInt64 `json:"amount"`
+	// Pass true to stake the whole balance of the wallet except the amount reserved for a future withdrawal
+	StakeAll bool `json:"stake_all"`
+}
+
+// Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The staked amount is 1000000000 less than the amount attached to the transaction; the rest will be returned to the wallet
+func (client *Client) GetTonWalletStakeTransaction(req *GetTonWalletStakeTransactionRequest) (*TonWalletStakingTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletStakeTransaction",
+		},
+		Data: map[string]interface{}{
+			"amount":    req.Amount,
+			"stake_all": req.StakeAll,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletStakingTransaction(result.Data)
+}
+
+type GetTonWalletUnstakeTransactionRequest struct {
+	// The amount to withdraw, in the smallest units of TON Grams. Ignored if withdraw_all is true
+	Amount JsonInt64 `json:"amount"`
+	// Pass true to withdraw all staked TON Grams
+	WithdrawAll bool `json:"withdraw_all"`
+}
+
+// Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The withdrawn TON Grams are either received immediately or added to tonWalletStakingInfo.pending_amount and received automatically after the end of the current staking round
+func (client *Client) GetTonWalletUnstakeTransaction(req *GetTonWalletUnstakeTransactionRequest) (*TonWalletStakingTransaction, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonWalletUnstakeTransaction",
+		},
+		Data: map[string]interface{}{
+			"amount":       req.Amount,
+			"withdraw_all": req.WithdrawAll,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonWalletStakingTransaction(result.Data)
+}
+
+// Returns active TON Connect sessions; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) GetTonConnectSessions() (*TonConnectSessions, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonConnectSessions",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectSessions(result.Data)
+}
+
+type CreateTonConnectSessionRequest struct {
+	// Hex-encoded public X25519 key of the dApp
+	DappClientId string `json:"dapp_client_id"`
+	// URL of the manifest of the dApp
+	ManifestUrl string `json:"manifest_url"`
+}
+
+// Creates a TON Connect session; can be used only if getOption("can_use_ton_wallet")
+func (client *Client) CreateTonConnectSession(req *CreateTonConnectSessionRequest) (*TonConnectSession, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createTonConnectSession",
+		},
+		Data: map[string]interface{}{
+			"dapp_client_id": req.DappClientId,
+			"manifest_url":   req.ManifestUrl,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectSession(result.Data)
+}
+
+type SetTonConnectSessionWalletClientIdRequest struct {
+	// Unique identifier of the session
+	SessionId JsonInt64 `json:"session_id"`
+	// Hex-encoded public X25519 key of the current user's application calculated from the TON wallet private key and session parameters
+	WalletClientId string `json:"wallet_client_id"`
+}
+
+// Sets wallet_client_id for a pending TON Connect session. Then, sendTonConnectSessionConnectResult must be used to accept or reject the session. If the session was created for an OAuth request, then acceptOauthRequest must be used instead
+func (client *Client) SetTonConnectSessionWalletClientId(req *SetTonConnectSessionWalletClientIdRequest) (*TonConnectChallenge, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "setTonConnectSessionWalletClientId",
+		},
+		Data: map[string]interface{}{
+			"session_id":       req.SessionId,
+			"wallet_client_id": req.WalletClientId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectChallenge(result.Data)
+}
+
+type SendTonConnectSessionConnectResultRequest struct {
+	// Unique identifier of the session
+	SessionId JsonInt64 `json:"session_id"`
+	// Answer to the challenge received from setTonConnectSessionWalletClientId
+	ChallengeAnswer []byte `json:"challenge_answer"`
+	// Pass true to reject the request; pass false to accept it
+	IsError bool `json:"is_error"`
+	// Body of the result
+	Body []byte `json:"body"`
+	// Identifier to trace the connection request
+	TraceId string `json:"trace_id"`
+}
+
+// Accepts or rejects a TON Connect session
+func (client *Client) SendTonConnectSessionConnectResult(req *SendTonConnectSessionConnectResultRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendTonConnectSessionConnectResult",
+		},
+		Data: map[string]interface{}{
+			"session_id":       req.SessionId,
+			"challenge_answer": req.ChallengeAnswer,
+			"is_error":         req.IsError,
+			"body":             req.Body,
+			"trace_id":         req.TraceId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetTonConnectSessionPendingRequestsRequest struct {
+	// Unique identifier of the session
+	SessionId JsonInt64 `json:"session_id"`
+}
+
+// Returns pending requests in a TON Connect session
+func (client *Client) GetTonConnectSessionPendingRequests(req *GetTonConnectSessionPendingRequestsRequest) (*TonConnectRequests, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonConnectSessionPendingRequests",
+		},
+		Data: map[string]interface{}{
+			"session_id": req.SessionId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectRequests(result.Data)
+}
+
+type GetTonConnectDAppPendingRequestsRequest struct {
+	// Hex-encoded public X25519 key of the dApp
+	DappClientId string `json:"dapp_client_id"`
+}
+
+// Returns pending requests with a dApp through TON Connect
+func (client *Client) GetTonConnectDAppPendingRequests(req *GetTonConnectDAppPendingRequestsRequest) (*TonConnectRequests, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonConnectDAppPendingRequests",
+		},
+		Data: map[string]interface{}{
+			"dapp_client_id": req.DappClientId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectRequests(result.Data)
+}
+
+type ClaimTonConnectRequestRequest struct {
+	// Unique identifier of the TON Connect session
+	SessionId JsonInt64 `json:"session_id"`
+	// Identifier of the message with the request
+	MessageId int64 `json:"message_id"`
+	// Identifier of the request assigned by the dApp
+	DappRequestId string `json:"dapp_request_id"`
+	// Pass true to reject the request
+	IsRejected bool `json:"is_rejected"`
+}
+
+// Claims a request received through TON Connect for processing on this device
+func (client *Client) ClaimTonConnectRequest(req *ClaimTonConnectRequestRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "claimTonConnectRequest",
+		},
+		Data: map[string]interface{}{
+			"session_id":      req.SessionId,
+			"message_id":      req.MessageId,
+			"dapp_request_id": req.DappRequestId,
+			"is_rejected":     req.IsRejected,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type AnswerTonConnectRequestRequest struct {
+	// Unique identifier of the TON Connect session
+	SessionId JsonInt64 `json:"session_id"`
+	// Identifier of the message with the request
+	MessageId int64 `json:"message_id"`
+	// Identifier to trace the request
+	TraceId string `json:"trace_id"`
+	// Body of the response
+	Body []byte `json:"body"`
+}
+
+// Sends an answer for a request received through TON Connect
+func (client *Client) AnswerTonConnectRequest(req *AnswerTonConnectRequestRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "answerTonConnectRequest",
+		},
+		Data: map[string]interface{}{
+			"session_id": req.SessionId,
+			"message_id": req.MessageId,
+			"trace_id":   req.TraceId,
+			"body":       req.Body,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetTonConnectSessionNextEventIdRequest struct {
+	// Unique identifier of the TON Connect session
+	SessionId JsonInt64 `json:"session_id"`
+}
+
+// Returns the next event identifier for the given TON Connect session
+func (client *Client) GetTonConnectSessionNextEventId(req *GetTonConnectSessionNextEventIdRequest) (*TonConnectSessionEventId, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonConnectSessionNextEventId",
+		},
+		Data: map[string]interface{}{
+			"session_id": req.SessionId,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonConnectSessionEventId(result.Data)
+}
+
+type DisconnectTonConnectSessionRequest struct {
+	// Unique identifier of the TON Connect session to close
+	SessionId JsonInt64 `json:"session_id"`
+	// Encrypted body of the disconnect event; may be empty if the session has already been closed. Use getTonConnectSessionNextEventId to get the event identifier for the event
+	Body []byte `json:"body"`
+}
+
+// Closes a TON Connect session
+func (client *Client) DisconnectTonConnectSession(req *DisconnectTonConnectSessionRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "disconnectTonConnectSession",
+		},
+		Data: map[string]interface{}{
+			"session_id": req.SessionId,
+			"body":       req.Body,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type GetOnRampProvidersRequest struct {
+	// Pass a cryptocurrency to receive only providers that support it; pass an empty string to receive all providers
+	Cryptocurrency string `json:"cryptocurrency"`
+}
+
+// Returns available on-ramp providers
+func (client *Client) GetOnRampProviders(req *GetOnRampProvidersRequest) (*OnRampProviders, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getOnRampProviders",
+		},
+		Data: map[string]interface{}{
+			"cryptocurrency": req.Cryptocurrency,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOnRampProviders(result.Data)
+}
+
+type GetOnRampProviderBaseCurrenciesRequest struct {
+	// Unique identifier of the on-ramp provider; only for providers that support base currencies
+	ProviderId string `json:"provider_id"`
+	// The cryptocurrency that will be bought
+	Cryptocurrency string `json:"cryptocurrency"`
+}
+
+// Returns the list of fiat currencies supported by an on-ramp provider for the given cryptocurrency
+func (client *Client) GetOnRampProviderBaseCurrencies(req *GetOnRampProviderBaseCurrenciesRequest) (*Currencies, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getOnRampProviderBaseCurrencies",
+		},
+		Data: map[string]interface{}{
+			"provider_id":    req.ProviderId,
+			"cryptocurrency": req.Cryptocurrency,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCurrencies(result.Data)
+}
+
+type GetOnRampPaymentAvailabilityRequest struct {
+	// Unique identifier of the on-ramp provider
+	ProviderId string `json:"provider_id"`
+	// The cryptocurrency that will be bought
+	Cryptocurrency string `json:"cryptocurrency"`
+	// ISO 4217 currency code of the currency that will be used for the purchase; pass an empty string if unknown
+	BaseCurrency string `json:"base_currency"`
+}
+
+// Returns the available on-ramp payment methods based on the current user location
+func (client *Client) GetOnRampPaymentAvailability(req *GetOnRampPaymentAvailabilityRequest) (*OnRampPaymentAvailability, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getOnRampPaymentAvailability",
+		},
+		Data: map[string]interface{}{
+			"provider_id":    req.ProviderId,
+			"cryptocurrency": req.Cryptocurrency,
+			"base_currency":  req.BaseCurrency,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOnRampPaymentAvailability(result.Data)
+}
+
+type GetOnRampPaymentLimitsRequest struct {
+	// Unique identifier of the on-ramp provider
+	ProviderId string `json:"provider_id"`
+	// The cryptocurrency that will be bought
+	Cryptocurrency string `json:"cryptocurrency"`
+	// ISO 4217 currency code of the currency that will be used for the purchase
+	BaseCurrency string `json:"base_currency"`
+	// Name of the chosen payment method; pass an empty string if none
+	PaymentMethodName string `json:"payment_method_name"`
+}
+
+// Returns the limits for an on-ramp payment; only for providers that support limits retrieval
+func (client *Client) GetOnRampPaymentLimits(req *GetOnRampPaymentLimitsRequest) (*OnRampPaymentLimits, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getOnRampPaymentLimits",
+		},
+		Data: map[string]interface{}{
+			"provider_id":         req.ProviderId,
+			"cryptocurrency":      req.Cryptocurrency,
+			"base_currency":       req.BaseCurrency,
+			"payment_method_name": req.PaymentMethodName,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOnRampPaymentLimits(result.Data)
+}
+
+type GetOnRampPaymentQuoteRequest struct {
+	// Unique identifier of the on-ramp provider
+	ProviderId string `json:"provider_id"`
+	// The cryptocurrency that will be bought
+	Cryptocurrency string `json:"cryptocurrency"`
+	// ISO 4217 currency code of the currency that will be used for the purchase
+	BaseCurrency string `json:"base_currency"`
+	// The amount of the cryptocurrency to buy; pass an empty string if the user selected base_currency_amount
+	CryptocurrencyAmount string `json:"cryptocurrency_amount"`
+	// The amount of the base currency to spend; pass an empty string if the user selected cryptocurrency_amount
+	BaseCurrencyAmount string `json:"base_currency_amount"`
+	// Name of the chosen payment method; pass an empty string if none
+	PaymentMethodName string `json:"payment_method_name"`
+}
+
+// Returns a quote for an on-ramp payment; only for providers that support quote retrieval
+func (client *Client) GetOnRampPaymentQuote(req *GetOnRampPaymentQuoteRequest) (*OnRampPaymentQuote, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getOnRampPaymentQuote",
+		},
+		Data: map[string]interface{}{
+			"provider_id":           req.ProviderId,
+			"cryptocurrency":        req.Cryptocurrency,
+			"base_currency":         req.BaseCurrency,
+			"cryptocurrency_amount": req.CryptocurrencyAmount,
+			"base_currency_amount":  req.BaseCurrencyAmount,
+			"payment_method_name":   req.PaymentMethodName,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOnRampPaymentQuote(result.Data)
+}
+
+type CreateOnRampPaymentSessionRequest struct {
+	// Unique identifier of the on-ramp provider
+	ProviderId string `json:"provider_id"`
+	// The cryptocurrency that will be bought
+	Cryptocurrency string `json:"cryptocurrency"`
+	// Address to which the cryptocurrency will be sent
+	Address string `json:"address"`
+	// Name of the chosen payment method; pass an empty string if none
+	PaymentMethodName string `json:"payment_method_name"`
+	// ISO 4217 currency code of the currency that will be used for the purchase; pass an empty string if unknown
+	BaseCurrency string `json:"base_currency"`
+	// The amount of the cryptocurrency to buy; pass an empty string if the user selected base_currency_amount
+	CryptocurrencyAmount string `json:"cryptocurrency_amount"`
+	// The amount of the base currency to spend; pass an empty string if the user selected cryptocurrency_amount
+	BaseCurrencyAmount string `json:"base_currency_amount"`
+	// Memo for the query; pass an empty string if none
+	Memo string `json:"memo"`
+	// Preferred theme for the WebView; pass "light" for a light theme, "dark" for a dark theme, or leave empty for a default theme
+	Theme string `json:"theme"`
+	// The URL opened on successful payment; pass an empty string if none
+	SuccessReturnUrl string `json:"success_return_url"`
+	// The URL opened on failed payment; pass an empty string if none
+	FailReturnUrl string `json:"fail_return_url"`
+}
+
+// Creates a session for an on-ramp payment
+func (client *Client) CreateOnRampPaymentSession(req *CreateOnRampPaymentSessionRequest) (*OnRampPaymentSession, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "createOnRampPaymentSession",
+		},
+		Data: map[string]interface{}{
+			"provider_id":           req.ProviderId,
+			"cryptocurrency":        req.Cryptocurrency,
+			"address":               req.Address,
+			"payment_method_name":   req.PaymentMethodName,
+			"base_currency":         req.BaseCurrency,
+			"cryptocurrency_amount": req.CryptocurrencyAmount,
+			"base_currency_amount":  req.BaseCurrencyAmount,
+			"memo":                  req.Memo,
+			"theme":                 req.Theme,
+			"success_return_url":    req.SuccessReturnUrl,
+			"fail_return_url":       req.FailReturnUrl,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOnRampPaymentSession(result.Data)
+}
+
+type SendTonCenterApiRequestRequest struct {
+	// The path of the requested endpoint. See https://toncenter.com/api/v3/index.html for the list of supported endpoints
+	Endpoint string `json:"endpoint"`
+	// Type of the request
+	Type TonCenterApiRequestType `json:"type"`
+}
+
+// Sends a request to the TON Center API and returns its response in JSON format
+func (client *Client) SendTonCenterApiRequest(req *SendTonCenterApiRequestRequest) (*Text, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "sendTonCenterApiRequest",
+		},
+		Data: map[string]interface{}{
+			"endpoint": req.Endpoint,
+			"type":     req.Type,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalText(result.Data)
+}
+
+// Returns a URL for the TON Center Streaming API
+func (client *Client) GetTonCenterStreamingApiUrl() (*TonCenterStreamingApiUrl, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getTonCenterStreamingApiUrl",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalTonCenterStreamingApiUrl(result.Data)
+}
+
 type GetStarRevenueStatisticsRequest struct {
-	// Identifier of the owner of the Telegram Stars; can be identifier of the current user, an owned bot, or a supergroup or a channel chat with supergroupFullInfo.can_get_star_revenue_statistics == true
+	// Identifier of the owner of the Telegram Stars; can be an identifier of the current user, an owned bot, or a supergroup or a channel chat with supergroupFullInfo.can_get_star_revenue_statistics == true
 	OwnerId MessageSender `json:"owner_id"`
 	// Pass true if a dark theme is used by the application
 	IsDark bool `json:"is_dark"`
@@ -25251,7 +30177,7 @@ func (client *Client) GetStarRevenueStatistics(req *GetStarRevenueStatisticsRequ
 }
 
 type GetStarWithdrawalUrlRequest struct {
-	// Identifier of the owner of the Telegram Stars; can be identifier of the current user, an owned bot, or an owned supergroup or channel chat
+	// Identifier of the owner of the Telegram Stars; can be an identifier of the current user, an owned bot, or an owned supergroup or channel chat
 	OwnerId MessageSender `json:"owner_id"`
 	// The number of Telegram Stars to withdraw; must be between getOption("star_withdrawal_count_min") and getOption("star_withdrawal_count_max")
 	StarCount int64 `json:"star_count"`
@@ -25283,7 +30209,7 @@ func (client *Client) GetStarWithdrawalUrl(req *GetStarWithdrawalUrlRequest) (*H
 }
 
 type GetStarAdAccountUrlRequest struct {
-	// Identifier of the owner of the Telegram Stars; can be identifier of an owned bot, or identifier of an owned channel chat
+	// Identifier of the owner of the Telegram Stars; can be an identifier of an owned bot, or an identifier of an owned channel chat
 	OwnerId MessageSender `json:"owner_id"`
 }
 
@@ -25308,16 +30234,16 @@ func (client *Client) GetStarAdAccountUrl(req *GetStarAdAccountUrlRequest) (*Htt
 	return UnmarshalHttpUrl(result.Data)
 }
 
-type GetTonRevenueStatisticsRequest struct {
+type GetGramRevenueStatisticsRequest struct {
 	// Pass true if a dark theme is used by the application
 	IsDark bool `json:"is_dark"`
 }
 
-// Returns detailed Toncoin revenue statistics of the current user
-func (client *Client) GetTonRevenueStatistics(req *GetTonRevenueStatisticsRequest) (*TonRevenueStatistics, error) {
+// Returns detailed TON Gram revenue statistics of the current user
+func (client *Client) GetGramRevenueStatistics(req *GetGramRevenueStatisticsRequest) (*GramRevenueStatistics, error) {
 	result, err := client.Send(Request{
 		meta: meta{
-			Type: "getTonRevenueStatistics",
+			Type: "getGramRevenueStatistics",
 		},
 		Data: map[string]interface{}{
 			"is_dark": req.IsDark,
@@ -25331,19 +30257,19 @@ func (client *Client) GetTonRevenueStatistics(req *GetTonRevenueStatisticsReques
 		return nil, buildResponseError(result.Data)
 	}
 
-	return UnmarshalTonRevenueStatistics(result.Data)
+	return UnmarshalGramRevenueStatistics(result.Data)
 }
 
-type GetTonWithdrawalUrlRequest struct {
+type GetGramWithdrawalUrlRequest struct {
 	// The 2-step verification password of the current user
 	Password string `json:"password"`
 }
 
-// Returns a URL for Toncoin withdrawal from the current user's account. The user must have at least 10 toncoins to withdraw and can withdraw up to 100000 Toncoins in one transaction
-func (client *Client) GetTonWithdrawalUrl(req *GetTonWithdrawalUrlRequest) (*HttpUrl, error) {
+// Returns a URL for TON Gram withdrawal from the current user's account. The user must have at least 10 Grams to withdraw and can withdraw up to 100000 Grams in one transaction
+func (client *Client) GetGramWithdrawalUrl(req *GetGramWithdrawalUrlRequest) (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
-			Type: "getTonWithdrawalUrl",
+			Type: "getGramWithdrawalUrl",
 		},
 		Data: map[string]interface{}{
 			"password": req.Password,
@@ -25358,6 +30284,25 @@ func (client *Client) GetTonWithdrawalUrl(req *GetTonWithdrawalUrlRequest) (*Htt
 	}
 
 	return UnmarshalHttpUrl(result.Data)
+}
+
+// Withdraws all available TON Grams of the current user directly to the TON wallet of the current user, which is created automatically if the user has no wallet yet. The user must have a valid temporary password; see createTemporaryPassword. If the wallet is being created, then the request fails with the error "WALLET_CREATING" and must be repeated later. The withdrawal is completed only after the transaction is confirmed on the TON blockchain
+func (client *Client) WithdrawGrams() (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "withdrawGrams",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
 }
 
 type GetChatStatisticsRequest struct {
@@ -25435,7 +30380,7 @@ type GetMessagePublicForwardsRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// Message identifier
 	MessageId int64 `json:"message_id"`
-	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of messages and stories to be returned; must be positive and can't be greater than 100. For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified limit
 	Limit int32 `json:"limit"`
@@ -25502,11 +30447,11 @@ type GetStatisticalGraphRequest struct {
 	ChatId int64 `json:"chat_id"`
 	// The token for graph loading
 	Token string `json:"token"`
-	// X-value for zoomed in graph or 0 otherwise
+	// X-value for a zoomed-in graph or 0 otherwise
 	X int64 `json:"x"`
 }
 
-// Loads an asynchronous or a zoomed in statistical graph
+// Loads an asynchronous or a zoomed-in statistical graph
 func (client *Client) GetStatisticalGraph(req *GetStatisticalGraphRequest) (StatisticalGraph, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -25614,7 +30559,7 @@ type OptimizeStorageRequest struct {
 	Count int32 `json:"count"`
 	// The amount of time after the creation of a file during which it can't be deleted, in seconds. Pass -1 to use the default value
 	ImmunityDelay int32 `json:"immunity_delay"`
-	// If non-empty, only files with the given types are considered. By default, all types except thumbnails, profile photos, stickers and wallpapers are deleted
+	// If non-empty, only files with the given types are considered. By default, all types except thumbnails, profile photos, stickers, and wallpapers are deleted
 	FileTypes []FileType `json:"file_types"`
 	// If non-empty, only files from the given chats are considered. Use 0 as chat identifier to delete files not belonging to any chat (e.g., profile photos)
 	ChatIds []int64 `json:"chat_ids"`
@@ -25626,7 +30571,7 @@ type OptimizeStorageRequest struct {
 	ChatLimit int32 `json:"chat_limit"`
 }
 
-// Optimizes storage usage, i.e. deletes some files and returns new storage usage statistics. Secret thumbnails can't be deleted
+// Optimizes storage usage, i.e., deletes some files and returns new storage usage statistics. Secret thumbnails can't be deleted
 func (client *Client) OptimizeStorage(req *OptimizeStorageRequest) (*StorageStatistics, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -25656,11 +30601,11 @@ func (client *Client) OptimizeStorage(req *OptimizeStorageRequest) (*StorageStat
 }
 
 type SetNetworkTypeRequest struct {
-	// The new network type; pass null to set network type to networkTypeOther
+	// The new network type; pass null to set the network type to networkTypeOther
 	Type NetworkType `json:"type"`
 }
 
-// Sets the current network type. Can be called before authorization. Calling this method forces all network connections to reopen, mitigating the delay in switching between different networks, so it must be called whenever the network is changed, even if the network type remains the same. Network type is used to check whether the library can use the network at all and also for collecting detailed network data usage statistics
+// Sets the current network type. Can be called before authorization. Calling this method forces all network connections to reopen, mitigating the delay in switching between different networks, so it must be called whenever the network is changed, even if the network type remains the same. The network type is used to check whether the library can use the network at all and also for collecting detailed network data usage statistics
 func (client *Client) SetNetworkType(req *SetNetworkTypeRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -25853,6 +30798,109 @@ func (client *Client) ClearAutosaveSettingsExceptions() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
 			Type: "clearAutosaveSettingsExceptions",
+		},
+		Data: map[string]interface{}{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ChangeWebBrowserSettingsRequest struct {
+	// Pass true if links must be opened in an external browser by default
+	OpenExternalBrowser bool `json:"open_external_browser"`
+	// Pass true if a close button must be shown in the in-app browser; for the Android app only
+	DisplayCloseButton bool `json:"display_close_button"`
+}
+
+// Changes web browser settings
+func (client *Client) ChangeWebBrowserSettings(req *ChangeWebBrowserSettingsRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "changeWebBrowserSettings",
+		},
+		Data: map[string]interface{}{
+			"open_external_browser": req.OpenExternalBrowser,
+			"display_close_button":  req.DisplayCloseButton,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type AddWebBrowserSettingsExceptionRequest struct {
+	// Pass true if the specified website must be opened in an external browser; pass false to open it in the in-app browser. There can be at most 100 exceptions in each list of the exceptions
+	OpenExternalBrowser bool `json:"open_external_browser"`
+	// URL of the website
+	Url string `json:"url"`
+}
+
+// Adds special handling for the opening of the specified URL
+func (client *Client) AddWebBrowserSettingsException(req *AddWebBrowserSettingsExceptionRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "addWebBrowserSettingsException",
+		},
+		Data: map[string]interface{}{
+			"open_external_browser": req.OpenExternalBrowser,
+			"url":                   req.Url,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type RemoveWebBrowserSettingsExceptionRequest struct {
+	// URL of the website
+	Url string `json:"url"`
+}
+
+// Removes special handling for the opening of the specified URL
+func (client *Client) RemoveWebBrowserSettingsException(req *RemoveWebBrowserSettingsExceptionRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "removeWebBrowserSettingsException",
+		},
+		Data: map[string]interface{}{
+			"url": req.Url,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Removes special handling for the opening of all links
+func (client *Client) RemoveAllWebBrowserSettingsExceptions() (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "removeAllWebBrowserSettingsExceptions",
 		},
 		Data: map[string]interface{}{},
 	})
@@ -26094,7 +31142,7 @@ type SetPassportElementErrorsRequest struct {
 	Errors []*InputPassportElementError `json:"errors"`
 }
 
-// Informs the user who some of the elements in their Telegram Passport contain errors; for bots only. The user will not be able to resend the elements, until the errors are fixed
+// Informs the user that some of the elements in their Telegram Passport contain errors; for bots only. The user will not be able to resend the elements until the errors are fixed
 func (client *Client) SetPassportElementErrors(req *SetPassportElementErrorsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26255,7 +31303,7 @@ type GetPassportAuthorizationFormAvailableElementsRequest struct {
 	Password string `json:"password"`
 }
 
-// Returns already available Telegram Passport elements suitable for completing a Telegram Passport authorization form. Result can be received only once for each authorization form
+// Returns already available Telegram Passport elements suitable for completing a Telegram Passport authorization form. The result can be received only once for each authorization form
 func (client *Client) GetPassportAuthorizationFormAvailableElements(req *GetPassportAuthorizationFormAvailableElementsRequest) (*PassportElementsWithErrors, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26280,7 +31328,7 @@ func (client *Client) GetPassportAuthorizationFormAvailableElements(req *GetPass
 type SendPassportAuthorizationFormRequest struct {
 	// Authorization form identifier
 	AuthorizationFormId int32 `json:"authorization_form_id"`
-	// Types of Telegram Passport elements chosen by user to complete the authorization form
+	// Types of Telegram Passport elements chosen by the user to complete the authorization form
 	Types []PassportElementType `json:"types"`
 }
 
@@ -26340,7 +31388,7 @@ type UploadStickerFileRequest struct {
 	UserId int64 `json:"user_id"`
 	// Sticker format
 	StickerFormat StickerFormat `json:"sticker_format"`
-	// File file to upload; must fit in a 512x512 square. For WEBP stickers the file must be in WEBP or PNG format, which will be converted to WEBP server-side. See https://core.telegram.org/animated_stickers#technical-requirements for technical requirements
+	// File to upload; must fit in a 512x512 square. For WEBP stickers, the file must be in WEBP or PNG format, which will be converted to WEBP server-side. See https://core.telegram.org/animated_stickers#technical-requirements for technical requirements
 	Sticker InputFile `json:"sticker"`
 }
 
@@ -26436,14 +31484,14 @@ type CreateNewStickerSetRequest struct {
 	UserId int64 `json:"user_id"`
 	// Sticker set title; 1-64 characters
 	Title string `json:"title"`
-	// Sticker set name. Can contain only English letters, digits and underscores. Must end with *"_by_<bot username>"* (*<bot_username>* is case insensitive) for bots; 0-64 characters. If empty, then the name returned by getSuggestedStickerSetName will be used automatically
+	// Sticker set name. Can contain only English letters, digits, and underscores. Must end with *"_by_<bot username>"* (*<bot_username>* is case-insensitive) for bots; 0-64 characters. If empty, then the name returned by getSuggestedStickerSetName will be used automatically
 	Name string `json:"name"`
 	// Type of the stickers in the set
 	StickerType StickerType `json:"sticker_type"`
 	// Pass true if stickers in the sticker set must be repainted; for custom emoji sticker sets only
 	NeedsRepainting bool `json:"needs_repainting"`
 	// List of stickers to be added to the set; 1-200 stickers for custom emoji sticker sets, and 1-120 stickers otherwise. For TGS stickers, uploadStickerFile must be used before the sticker is shown
-	Stickers []*InputSticker `json:"stickers"`
+	Stickers []*NewSticker `json:"stickers"`
 	// Source of the sticker set; may be empty if unknown
 	Source string `json:"source"`
 }
@@ -26478,10 +31526,10 @@ func (client *Client) CreateNewStickerSet(req *CreateNewStickerSetRequest) (*Sti
 type AddStickerToSetRequest struct {
 	// Sticker set owner; ignored for regular users
 	UserId int64 `json:"user_id"`
-	// Sticker set name. The sticker set must be owned by the current user, and contain less than 200 stickers for custom emoji sticker sets and less than 120 otherwise
+	// Sticker set name. The sticker set must be owned by the current user, and contain fewer than 200 stickers for custom emoji sticker sets and fewer than 120 otherwise
 	Name string `json:"name"`
 	// Sticker to add to the set
-	Sticker *InputSticker `json:"sticker"`
+	Sticker *NewSticker `json:"sticker"`
 }
 
 // Adds a new sticker to a set
@@ -26515,10 +31563,10 @@ type ReplaceStickerInSetRequest struct {
 	// Sticker to remove from the set
 	OldSticker InputFile `json:"old_sticker"`
 	// Sticker to add to the set
-	NewSticker *InputSticker `json:"new_sticker"`
+	NewSticker *NewSticker `json:"new_sticker"`
 }
 
-// Replaces existing sticker in a set. The function is equivalent to removeStickerFromSet, then addStickerToSet, then setStickerPositionInSet
+// Replaces an existing sticker in a set. The function is equivalent to removeStickerFromSet, then addStickerToSet, then setStickerPositionInSet
 func (client *Client) ReplaceStickerInSet(req *ReplaceStickerInSetRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26549,7 +31597,7 @@ type SetStickerSetThumbnailRequest struct {
 	Name string `json:"name"`
 	// Thumbnail to set; pass null to remove the sticker set thumbnail
 	Thumbnail InputFile `json:"thumbnail"`
-	// Format of the thumbnail; pass null if thumbnail is removed
+	// Format of the thumbnail; pass null if the thumbnail is removed
 	Format StickerFormat `json:"format"`
 }
 
@@ -26580,7 +31628,7 @@ func (client *Client) SetStickerSetThumbnail(req *SetStickerSetThumbnailRequest)
 type SetCustomEmojiStickerSetThumbnailRequest struct {
 	// Sticker set name. The sticker set must be owned by the current user
 	Name string `json:"name"`
-	// Identifier of the custom emoji from the sticker set, which will be set as sticker set thumbnail; pass 0 to remove the sticker set thumbnail
+	// Identifier of the custom emoji from the sticker set that will be set as sticker set thumbnail; pass 0 to remove the sticker set thumbnail
 	CustomEmojiId JsonInt64 `json:"custom_emoji_id"`
 }
 
@@ -26664,7 +31712,7 @@ func (client *Client) DeleteStickerSet(req *DeleteStickerSetRequest) (*Ok, error
 type SetStickerPositionInSetRequest struct {
 	// Sticker
 	Sticker InputFile `json:"sticker"`
-	// New position of the sticker in the set, 0-based
+	// New position of the sticker in the set; 0-based
 	Position int32 `json:"position"`
 }
 
@@ -26748,7 +31796,7 @@ func (client *Client) SetStickerEmojis(req *SetStickerEmojisRequest) (*Ok, error
 type SetStickerKeywordsRequest struct {
 	// Sticker
 	Sticker InputFile `json:"sticker"`
-	// List of up to 20 keywords with total length up to 64 characters, which can be used to find the sticker
+	// List of up to 20 keywords with a total length of up to 64 characters, which can be used to find the sticker
 	Keywords []string `json:"keywords"`
 }
 
@@ -26777,7 +31825,7 @@ func (client *Client) SetStickerKeywords(req *SetStickerKeywordsRequest) (*Ok, e
 type SetStickerMaskPositionRequest struct {
 	// Sticker
 	Sticker InputFile `json:"sticker"`
-	// Position where the mask is placed; pass null to remove mask position
+	// Position where the mask is placed; pass null to remove the mask position
 	MaskPosition *MaskPosition `json:"mask_position"`
 }
 
@@ -26847,7 +31895,7 @@ type GetMapThumbnailFileRequest struct {
 	ChatId int64 `json:"chat_id"`
 }
 
-// Returns information about a file with a map thumbnail in PNG format. Only map thumbnail files with size less than 1MB can be downloaded
+// Returns information about a file with a map thumbnail in PNG format. Only map thumbnail files with a size of less than 1 MB can be downloaded
 func (client *Client) GetMapThumbnailFile(req *GetMapThumbnailFileRequest) (*File, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26878,7 +31926,7 @@ type GetPremiumLimitRequest struct {
 	LimitType PremiumLimitType `json:"limit_type"`
 }
 
-// Returns information about a limit, increased for Premium users. Returns a 404 error if the limit is unknown
+// Returns information about a limit increased for Premium users. Returns a 404 error if the limit is unknown
 func (client *Client) GetPremiumLimit(req *GetPremiumLimitRequest) (*PremiumLimit, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26904,7 +31952,7 @@ type GetPremiumFeaturesRequest struct {
 	Source PremiumSource `json:"source"`
 }
 
-// Returns information about features, available to Premium users
+// Returns information about features available to Premium users
 func (client *Client) GetPremiumFeatures(req *GetPremiumFeaturesRequest) (*PremiumFeatures, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -26996,7 +32044,7 @@ func (client *Client) ViewPremiumFeature(req *ViewPremiumFeatureRequest) (*Ok, e
 	return UnmarshalOk(result.Data)
 }
 
-// Informs TDLib that the user clicked Premium subscription button on the Premium features screen
+// Informs TDLib that the user clicked the Premium subscription button on the Premium features screen
 func (client *Client) ClickPremiumSubscriptionButton() (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27015,7 +32063,7 @@ func (client *Client) ClickPremiumSubscriptionButton() (*Ok, error) {
 	return UnmarshalOk(result.Data)
 }
 
-// Returns state of Telegram Premium subscription and promotion videos for Premium features
+// Returns the state of the Telegram Premium subscription and promotion videos for Premium features
 func (client *Client) GetPremiumState() (*PremiumState, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27054,11 +32102,11 @@ func (client *Client) GetPremiumGiftPaymentOptions() (*PremiumGiftPaymentOptions
 }
 
 type GetPremiumGiveawayPaymentOptionsRequest struct {
-	// Identifier of the supergroup or channel chat, which will be automatically boosted by receivers of the gift codes and which is administered by the user
+	// Identifier of the supergroup or channel chat that will be automatically boosted by receivers of the gift codes and that is administered by the user
 	BoostedChatId int64 `json:"boosted_chat_id"`
 }
 
-// Returns available options for creating of Telegram Premium giveaway or manual distribution of Telegram Premium among chat members
+// Returns available options for creating a Telegram Premium giveaway or manual distribution of Telegram Premium among chat members
 func (client *Client) GetPremiumGiveawayPaymentOptions(req *GetPremiumGiveawayPaymentOptionsRequest) (*PremiumGiveawayPaymentOptions, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27132,9 +32180,9 @@ func (client *Client) ApplyPremiumGiftCode(req *ApplyPremiumGiftCodeRequest) (*O
 }
 
 type GiftPremiumWithStarsRequest struct {
-	// Identifier of the user which will receive Telegram Premium
+	// Identifier of the user who will receive Telegram Premium
 	UserId int64 `json:"user_id"`
-	// The number of Telegram Stars to pay for subscription
+	// The number of Telegram Stars to pay for a subscription
 	StarCount int64 `json:"star_count"`
 	// Number of months the Telegram Premium subscription will be active for the user
 	MonthCount int32 `json:"month_count"`
@@ -27142,7 +32190,7 @@ type GiftPremiumWithStarsRequest struct {
 	Text *FormattedText `json:"text"`
 }
 
-// Allows to buy a Telegram Premium subscription for another user with payment in Telegram Stars; for bots only
+// Allows buying a Telegram Premium subscription for another user with payment in Telegram Stars; for bots only
 func (client *Client) GiftPremiumWithStars(req *GiftPremiumWithStarsRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27171,7 +32219,7 @@ type LaunchPrepaidGiveawayRequest struct {
 	GiveawayId JsonInt64 `json:"giveaway_id"`
 	// Giveaway parameters
 	Parameters *GiveawayParameters `json:"parameters"`
-	// The number of users to receive giveaway prize
+	// The number of users to receive a giveaway prize
 	WinnerCount int32 `json:"winner_count"`
 	// The number of Telegram Stars to be distributed through the giveaway; pass 0 for Telegram Premium giveaways
 	StarCount int64 `json:"star_count"`
@@ -27202,7 +32250,7 @@ func (client *Client) LaunchPrepaidGiveaway(req *LaunchPrepaidGiveawayRequest) (
 }
 
 type GetGiveawayInfoRequest struct {
-	// Identifier of the channel chat which started the giveaway
+	// Identifier of the channel chat that started the giveaway
 	ChatId int64 `json:"chat_id"`
 	// Identifier of the giveaway or a giveaway winners message in the chat
 	MessageId int64 `json:"message_id"`
@@ -27304,13 +32352,13 @@ func (client *Client) GetStarGiveawayPaymentOptions() (*StarGiveawayPaymentOptio
 }
 
 type GetStarTransactionsRequest struct {
-	// Identifier of the owner of the Telegram Stars; can be the identifier of the current user, identifier of an owned bot, or identifier of a supergroup or a channel chat with supergroupFullInfo.can_get_star_revenue_statistics == true
+	// Identifier of the owner of the Telegram Stars; can be the identifier of the current user, an identifier of an owned bot, or an identifier of a supergroup or a channel chat with supergroupFullInfo.can_get_star_revenue_statistics == true
 	OwnerId MessageSender `json:"owner_id"`
 	// If non-empty, only transactions related to the Star Subscription will be returned
 	SubscriptionId string `json:"subscription_id"`
 	// Direction of the transactions to receive; pass null to get all transactions
 	Direction TransactionDirection `json:"direction"`
-	// Offset of the first transaction to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first transaction to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of transactions to return
 	Limit int32 `json:"limit"`
@@ -27342,9 +32390,9 @@ func (client *Client) GetStarTransactions(req *GetStarTransactionsRequest) (*Sta
 }
 
 type GetStarSubscriptionsRequest struct {
-	// Pass true to receive only expiring subscriptions for which there are no enough Telegram Stars to extend
+	// Pass true to receive only expiring subscriptions for which there aren't enough Telegram Stars to extend
 	OnlyExpiring bool `json:"only_expiring"`
-	// Offset of the first subscription to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first subscription to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 }
 
@@ -27403,7 +32451,7 @@ type AssignStoreTransactionRequest struct {
 	Purpose StorePaymentPurpose `json:"purpose"`
 }
 
-// Informs server about an in-store purchase. For official applications only
+// Informs the server about an in-store purchase. For official applications only
 func (client *Client) AssignStoreTransaction(req *AssignStoreTransactionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27432,7 +32480,7 @@ type EditStarSubscriptionRequest struct {
 	IsCanceled bool `json:"is_canceled"`
 }
 
-// Cancels or re-enables Telegram Star subscription
+// Cancels or re-enables a Telegram Star subscription
 func (client *Client) EditStarSubscription(req *EditStarSubscriptionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27463,7 +32511,7 @@ type EditUserStarSubscriptionRequest struct {
 	IsCanceled bool `json:"is_canceled"`
 }
 
-// Cancels or re-enables Telegram Star subscription for a user; for bots only
+// Cancels or re-enables a Telegram Star subscription for a user; for bots only
 func (client *Client) EditUserStarSubscription(req *EditUserStarSubscriptionRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27513,13 +32561,13 @@ func (client *Client) ReuseStarSubscription(req *ReuseStarSubscriptionRequest) (
 }
 
 type SetChatAffiliateProgramRequest struct {
-	// Identifier of the chat with an owned bot for which affiliate program is changed
+	// Identifier of the chat with an owned bot for which the affiliate program is changed
 	ChatId int64 `json:"chat_id"`
 	// Parameters of the affiliate program; pass null to close the currently active program. If there is an active program, then commission and program duration can only be increased. If the active program is scheduled to be closed, then it can't be changed anymore
 	Parameters *AffiliateProgramParameters `json:"parameters"`
 }
 
-// Changes affiliate program for a bot
+// Changes the affiliate program for a bot
 func (client *Client) SetChatAffiliateProgram(req *SetChatAffiliateProgramRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27548,7 +32596,7 @@ type SearchChatAffiliateProgramRequest struct {
 	Referrer string `json:"referrer"`
 }
 
-// Searches a chat with an affiliate program. Returns the chat if found and the program is active
+// Searches for a chat with an affiliate program. Returns the chat if found and the program is active
 func (client *Client) SearchChatAffiliateProgram(req *SearchChatAffiliateProgramRequest) (*Chat, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27571,17 +32619,17 @@ func (client *Client) SearchChatAffiliateProgram(req *SearchChatAffiliateProgram
 }
 
 type SearchAffiliateProgramsRequest struct {
-	// The affiliate for which affiliate programs are searched for
+	// The affiliate for which affiliate programs are searched
 	Affiliate AffiliateType `json:"affiliate"`
 	// Sort order for the results
 	SortOrder AffiliateProgramSortOrder `json:"sort_order"`
-	// Offset of the first affiliate program to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first affiliate program to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of affiliate programs to return
 	Limit int32 `json:"limit"`
 }
 
-// Searches affiliate programs that can be connected to the given affiliate
+// Searches for affiliate programs that can be connected to the given affiliate
 func (client *Client) SearchAffiliatePrograms(req *SearchAffiliateProgramsRequest) (*FoundAffiliatePrograms, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27608,7 +32656,7 @@ func (client *Client) SearchAffiliatePrograms(req *SearchAffiliateProgramsReques
 type ConnectAffiliateProgramRequest struct {
 	// The affiliate to which the affiliate program will be connected
 	Affiliate AffiliateType `json:"affiliate"`
-	// Identifier of the bot, which affiliate program is connected
+	// Identifier of the bot whose affiliate program is connected
 	BotUserId int64 `json:"bot_user_id"`
 }
 
@@ -27664,13 +32712,13 @@ func (client *Client) DisconnectAffiliateProgram(req *DisconnectAffiliateProgram
 }
 
 type GetConnectedAffiliateProgramRequest struct {
-	// The affiliate to which the affiliate program will be connected
+	// The affiliate to which the affiliate program is connected
 	Affiliate AffiliateType `json:"affiliate"`
 	// Identifier of the bot that created the program
 	BotUserId int64 `json:"bot_user_id"`
 }
 
-// Returns an affiliate program that was connected to the given affiliate by identifier of the bot that created the program
+// Returns an affiliate program that was connected to the given affiliate by the identifier of the bot that created the program
 func (client *Client) GetConnectedAffiliateProgram(req *GetConnectedAffiliateProgramRequest) (*ConnectedAffiliateProgram, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27693,9 +32741,9 @@ func (client *Client) GetConnectedAffiliateProgram(req *GetConnectedAffiliatePro
 }
 
 type GetConnectedAffiliateProgramsRequest struct {
-	// The affiliate to which the affiliate program were connected
+	// The affiliate to which the affiliate programs were connected
 	Affiliate AffiliateType `json:"affiliate"`
-	// Offset of the first affiliate program to return as received from the previous request; use empty string to get the first chunk of results
+	// Offset of the first affiliate program to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// The maximum number of affiliate programs to return
 	Limit int32 `json:"limit"`
@@ -27729,7 +32777,7 @@ type GetBusinessFeaturesRequest struct {
 	Source BusinessFeature `json:"source"`
 }
 
-// Returns information about features, available to Business users
+// Returns information about features available to Business users
 func (client *Client) GetBusinessFeatures(req *GetBusinessFeaturesRequest) (*BusinessFeatures, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27755,7 +32803,7 @@ type AcceptTermsOfServiceRequest struct {
 	TermsOfServiceId string `json:"terms_of_service_id"`
 }
 
-// Accepts Telegram terms of services
+// Accepts Telegram terms of service
 func (client *Client) AcceptTermsOfService(req *AcceptTermsOfServiceRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -27787,7 +32835,7 @@ type SearchStringsByPrefixRequest struct {
 	ReturnNoneForEmptyQuery bool `json:"return_none_for_empty_query"`
 }
 
-// Searches specified query by word prefixes in the provided strings. Returns 0-based positions of strings that matched. Can be called synchronously
+// Searches for the specified query by word prefixes in the provided strings. Returns 0-based positions of strings that matched. Can be called synchronously
 func SearchStringsByPrefix(req *SearchStringsByPrefixRequest) (*FoundPositions, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -27812,7 +32860,7 @@ func SearchStringsByPrefix(req *SearchStringsByPrefixRequest) (*FoundPositions, 
 }
 
 // deprecated
-// Searches specified query by word prefixes in the provided strings. Returns 0-based positions of strings that matched. Can be called synchronously
+// Searches for the specified query by word prefixes in the provided strings. Returns 0-based positions of strings that matched. Can be called synchronously
 func (client *Client) SearchStringsByPrefix(req *SearchStringsByPrefixRequest) (*FoundPositions, error) {
 	return SearchStringsByPrefix(req)
 }
@@ -27920,7 +32968,33 @@ func (client *Client) GetCountries() (*Countries, error) {
 	return UnmarshalCountries(result.Data)
 }
 
-// Uses the current IP address to find the current country. Returns two-letter ISO 3166-1 alpha-2 country code. Can be called before authorization
+type GetCountryRequest struct {
+	// A two-letter ISO 3166-1 alpha-2 country code
+	CountryCode string `json:"country_code"`
+}
+
+// Returns information about an existing country. Can be called before authorization
+func (client *Client) GetCountry(req *GetCountryRequest) (*CountryInfo, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "getCountry",
+		},
+		Data: map[string]interface{}{
+			"country_code": req.CountryCode,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalCountryInfo(result.Data)
+}
+
+// Uses the current IP address to find the current country. Returns a two-letter ISO 3166-1 alpha-2 country code. Can be called before authorization
 func (client *Client) GetCountryCode() (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28052,7 +33126,33 @@ func (client *Client) GetDeepLinkInfo(req *GetDeepLinkInfoRequest) (*DeepLinkInf
 	return UnmarshalDeepLinkInfo(result.Data)
 }
 
-// Returns application config, provided by the server. Can be called before authorization
+type DismissWebTokenRequest struct {
+	// The token to dismiss
+	Token string `json:"token"`
+}
+
+// Dismisses a received web token without consumption; for official Telegram apps only
+func (client *Client) DismissWebToken(req *DismissWebTokenRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "dismissWebToken",
+		},
+		Data: map[string]interface{}{
+			"token": req.Token,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+// Returns the application config provided by the server. Can be called before authorization
 func (client *Client) GetApplicationConfig() (JsonValue, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28095,13 +33195,13 @@ func (client *Client) GetApplicationConfig() (JsonValue, error) {
 type SaveApplicationLogEventRequest struct {
 	// Event type
 	Type string `json:"type"`
-	// Optional chat identifier, associated with the event
+	// Optional chat identifier associated with the event
 	ChatId int64 `json:"chat_id"`
 	// The log event data
 	Data JsonValue `json:"data"`
 }
 
-// Saves application log event on the server. Can be called before authorization
+// Saves an application log event on the server. Can be called before authorization
 func (client *Client) SaveApplicationLogEvent(req *SaveApplicationLogEventRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28124,7 +33224,7 @@ func (client *Client) SaveApplicationLogEvent(req *SaveApplicationLogEventReques
 	return UnmarshalOk(result.Data)
 }
 
-// Returns the link for downloading official Telegram application to be used when the current user invites friends to Telegram
+// Returns the link for downloading the official Telegram application to be used when the current user invites friends to Telegram
 func (client *Client) GetApplicationDownloadLink() (*HttpUrl, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28148,6 +33248,8 @@ type AddProxyRequest struct {
 	Proxy *Proxy `json:"proxy"`
 	// Pass true to immediately enable the proxy
 	Enable bool `json:"enable"`
+	// Comment to set for the proxy
+	Comment string `json:"comment"`
 }
 
 // Adds a proxy server for network requests. Can be called before authorization
@@ -28157,8 +33259,9 @@ func (client *Client) AddProxy(req *AddProxyRequest) (*AddedProxy, error) {
 			Type: "addProxy",
 		},
 		Data: map[string]interface{}{
-			"proxy":  req.Proxy,
-			"enable": req.Enable,
+			"proxy":   req.Proxy,
+			"enable":  req.Enable,
+			"comment": req.Comment,
 		},
 	})
 	if err != nil {
@@ -28179,6 +33282,8 @@ type EditProxyRequest struct {
 	Proxy *Proxy `json:"proxy"`
 	// Pass true to immediately enable the proxy
 	Enable bool `json:"enable"`
+	// New comment for the proxy
+	Comment string `json:"comment"`
 }
 
 // Edits an existing proxy server for network requests. Can be called before authorization
@@ -28191,6 +33296,7 @@ func (client *Client) EditProxy(req *EditProxyRequest) (*AddedProxy, error) {
 			"proxy_id": req.ProxyId,
 			"proxy":    req.Proxy,
 			"enable":   req.Enable,
+			"comment":  req.Comment,
 		},
 	})
 	if err != nil {
@@ -28299,7 +33405,7 @@ type PingProxyRequest struct {
 	Proxy *Proxy `json:"proxy"`
 }
 
-// Computes time needed to receive a response from a Telegram server through a proxy. Can be called before authorization
+// Computes the time needed to receive a response from a Telegram server through a proxy. Can be called before authorization
 func (client *Client) PingProxy(req *PingProxyRequest) (*Seconds, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28320,12 +33426,70 @@ func (client *Client) PingProxy(req *PingProxyRequest) (*Seconds, error) {
 	return UnmarshalSeconds(result.Data)
 }
 
+type ProcessWebProxyCarrierMessageRequest struct {
+	// Identifier of the carrier
+	CarrierId int32 `json:"carrier_id"`
+	// The received message
+	Message WebProxyCarrierMessage `json:"message"`
+}
+
+// Passes a message, which the page of a web proxy carrier passed to postMessage of the bridge object, to TDLib. Must be called in the order in which the messages were passed. Can be called before authorization
+func (client *Client) ProcessWebProxyCarrierMessage(req *ProcessWebProxyCarrierMessageRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "processWebProxyCarrierMessage",
+		},
+		Data: map[string]interface{}{
+			"carrier_id": req.CarrierId,
+			"message":    req.Message,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
+type ReportWebProxyCarrierErrorRequest struct {
+	// Identifier of the carrier
+	CarrierId int32 `json:"carrier_id"`
+	// The error
+	Error WebProxyCarrierError `json:"error"`
+}
+
+// Reports that a web proxy carrier failed. TDLib closes the carrier and decides whether and when to request a new one. Can be called before authorization
+func (client *Client) ReportWebProxyCarrierError(req *ReportWebProxyCarrierErrorRequest) (*Ok, error) {
+	result, err := client.Send(Request{
+		meta: meta{
+			Type: "reportWebProxyCarrierError",
+		},
+		Data: map[string]interface{}{
+			"carrier_id": req.CarrierId,
+			"error":      req.Error,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Type == "error" {
+		return nil, buildResponseError(result.Data)
+	}
+
+	return UnmarshalOk(result.Data)
+}
+
 type SetLogStreamRequest struct {
 	// New log stream
 	LogStream LogStream `json:"log_stream"`
 }
 
-// Sets new log stream for internal logging of TDLib. Can be called synchronously
+// Sets a new log stream for internal logging of TDLib. Can be called synchronously
 func SetLogStream(req *SetLogStreamRequest) (*Ok, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -28347,12 +33511,12 @@ func SetLogStream(req *SetLogStreamRequest) (*Ok, error) {
 }
 
 // deprecated
-// Sets new log stream for internal logging of TDLib. Can be called synchronously
+// Sets a new log stream for internal logging of TDLib. Can be called synchronously
 func (client *Client) SetLogStream(req *SetLogStreamRequest) (*Ok, error) {
 	return SetLogStream(req)
 }
 
-// Returns information about currently used log stream for internal logging of TDLib. Can be called synchronously
+// Returns information about the currently used log stream for internal logging of TDLib. Can be called synchronously
 func GetLogStream() (LogStream, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -28384,13 +33548,13 @@ func GetLogStream() (LogStream, error) {
 }
 
 // deprecated
-// Returns information about currently used log stream for internal logging of TDLib. Can be called synchronously
+// Returns information about the currently used log stream for internal logging of TDLib. Can be called synchronously
 func (client *Client) GetLogStream() (LogStream, error) {
 	return GetLogStream()
 }
 
 type SetLogVerbosityLevelRequest struct {
-	// New value of the verbosity level for logging. Value 0 corresponds to fatal errors, value 1 corresponds to errors, value 2 corresponds to warnings and debug warnings, value 3 corresponds to informational, value 4 corresponds to debug, value 5 corresponds to verbose debug, value greater than 5 and up to 1023 can be used to enable even more logging
+	// New value of the verbosity level for logging. Value 0 corresponds to fatal errors, value 1 corresponds to errors, value 2 corresponds to warnings and debug warnings, value 3 corresponds to informational, value 4 corresponds to debug, value 5 corresponds to verbose debug, a value greater than 5 and up to 1023 can be used to enable even more logging
 	NewVerbosityLevel int32 `json:"new_verbosity_level"`
 }
 
@@ -28421,7 +33585,7 @@ func (client *Client) SetLogVerbosityLevel(req *SetLogVerbosityLevelRequest) (*O
 	return SetLogVerbosityLevel(req)
 }
 
-// Returns current verbosity level of the internal logging of TDLib. Can be called synchronously
+// Returns the current verbosity level of the internal logging of TDLib. Can be called synchronously
 func GetLogVerbosityLevel() (*LogVerbosityLevel, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -28441,7 +33605,7 @@ func GetLogVerbosityLevel() (*LogVerbosityLevel, error) {
 }
 
 // deprecated
-// Returns current verbosity level of the internal logging of TDLib. Can be called synchronously
+// Returns the current verbosity level of the internal logging of TDLib. Can be called synchronously
 func (client *Client) GetLogVerbosityLevel() (*LogVerbosityLevel, error) {
 	return GetLogVerbosityLevel()
 }
@@ -28472,7 +33636,7 @@ func (client *Client) GetLogTags() (*LogTags, error) {
 }
 
 type SetLogTagVerbosityLevelRequest struct {
-	// Logging tag to change verbosity level
+	// Logging tag for which to change the verbosity level
 	Tag string `json:"tag"`
 	// New verbosity level; 1-1024
 	NewVerbosityLevel int32 `json:"new_verbosity_level"`
@@ -28507,11 +33671,11 @@ func (client *Client) SetLogTagVerbosityLevel(req *SetLogTagVerbosityLevelReques
 }
 
 type GetLogTagVerbosityLevelRequest struct {
-	// Logging tag to change verbosity level
+	// Logging tag for which to change the verbosity level
 	Tag string `json:"tag"`
 }
 
-// Returns current verbosity level for a specified TDLib internal log tag. Can be called synchronously
+// Returns the current verbosity level for a specified TDLib internal log tag. Can be called synchronously
 func GetLogTagVerbosityLevel(req *GetLogTagVerbosityLevelRequest) (*LogVerbosityLevel, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -28533,7 +33697,7 @@ func GetLogTagVerbosityLevel(req *GetLogTagVerbosityLevelRequest) (*LogVerbosity
 }
 
 // deprecated
-// Returns current verbosity level for a specified TDLib internal log tag. Can be called synchronously
+// Returns the current verbosity level for a specified TDLib internal log tag. Can be called synchronously
 func (client *Client) GetLogTagVerbosityLevel(req *GetLogTagVerbosityLevelRequest) (*LogVerbosityLevel, error) {
 	return GetLogTagVerbosityLevel(req)
 }
@@ -28545,7 +33709,7 @@ type AddLogMessageRequest struct {
 	Text string `json:"text"`
 }
 
-// Adds a message to TDLib internal log. Can be called synchronously
+// Adds a message to the TDLib internal log. Can be called synchronously
 func AddLogMessage(req *AddLogMessageRequest) (*Ok, error) {
 	result, err := Execute(Request{
 		meta: meta{
@@ -28568,7 +33732,7 @@ func AddLogMessage(req *AddLogMessageRequest) (*Ok, error) {
 }
 
 // deprecated
-// Adds a message to TDLib internal log. Can be called synchronously
+// Adds a message to the TDLib internal log. Can be called synchronously
 func (client *Client) AddLogMessage(req *AddLogMessageRequest) (*Ok, error) {
 	return AddLogMessage(req)
 }
@@ -28628,7 +33792,7 @@ func (client *Client) SetUserSupportInfo(req *SetUserSupportInfoRequest) (*UserS
 	return UnmarshalUserSupportInfo(result.Data)
 }
 
-// Returns localized name of the Telegram support user; for Telegram support only
+// Returns the localized name of the Telegram support user; for Telegram support only
 func (client *Client) GetSupportName() (*Text, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28870,13 +34034,13 @@ func (client *Client) TestNetwork() (*Ok, error) {
 type TestProxyRequest struct {
 	// The proxy to test
 	Proxy *Proxy `json:"proxy"`
-	// Identifier of a datacenter with which to test connection
+	// Identifier of a datacenter with which to test the connection
 	DcId int32 `json:"dc_id"`
 	// The maximum overall timeout for the request
 	Timeout float64 `json:"timeout"`
 }
 
-// Sends a simple network request to the Telegram servers via proxy; for testing only. Can be called before authorization
+// Sends a simple network request to the Telegram servers via a proxy; for testing only. Can be called before authorization
 func (client *Client) TestProxy(req *TestProxyRequest) (*Ok, error) {
 	result, err := client.Send(Request{
 		meta: meta{
@@ -28953,6 +34117,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateMessageContent:
 		return UnmarshalUpdateMessageContent(result.Data)
 
+	case TypeUpdateMessageEphemeralContent:
+		return UnmarshalUpdateMessageEphemeralContent(result.Data)
+
 	case TypeUpdateMessageEdited:
 		return UnmarshalUpdateMessageEdited(result.Data)
 
@@ -28970,6 +34137,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateMessageUnreadReactions:
 		return UnmarshalUpdateMessageUnreadReactions(result.Data)
+
+	case TypeUpdateMessageContainsUnreadPollVotes:
+		return UnmarshalUpdateMessageContainsUnreadPollVotes(result.Data)
 
 	case TypeUpdateMessageFactCheck:
 		return UnmarshalUpdateMessageFactCheck(result.Data)
@@ -29028,6 +34198,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateChatDraftMessage:
 		return UnmarshalUpdateChatDraftMessage(result.Data)
 
+	case TypeUpdateChatTextCompositionParameters:
+		return UnmarshalUpdateChatTextCompositionParameters(result.Data)
+
 	case TypeUpdateChatEmojiStatus:
 		return UnmarshalUpdateChatEmojiStatus(result.Data)
 
@@ -29076,6 +34249,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateChatIsMarkedAsUnread:
 		return UnmarshalUpdateChatIsMarkedAsUnread(result.Data)
 
+	case TypeUpdateChatIsMarkedAsSpam:
+		return UnmarshalUpdateChatIsMarkedAsSpam(result.Data)
+
 	case TypeUpdateChatViewAsTopics:
 		return UnmarshalUpdateChatViewAsTopics(result.Data)
 
@@ -29085,8 +34261,17 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateChatHasScheduledMessages:
 		return UnmarshalUpdateChatHasScheduledMessages(result.Data)
 
+	case TypeUpdateChatHasWelcomeMessages:
+		return UnmarshalUpdateChatHasWelcomeMessages(result.Data)
+
 	case TypeUpdateChatFolders:
 		return UnmarshalUpdateChatFolders(result.Data)
+
+	case TypeUpdateNewsfeedReadPosition:
+		return UnmarshalUpdateNewsfeedReadPosition(result.Data)
+
+	case TypeUpdateNewsfeedSettings:
+		return UnmarshalUpdateNewsfeedSettings(result.Data)
 
 	case TypeUpdateChatOnlineMemberCount:
 		return UnmarshalUpdateChatOnlineMemberCount(result.Data)
@@ -29114,6 +34299,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateQuickReplyShortcutMessages:
 		return UnmarshalUpdateQuickReplyShortcutMessages(result.Data)
+
+	case TypeUpdateChatWelcomeMessages:
+		return UnmarshalUpdateChatWelcomeMessages(result.Data)
 
 	case TypeUpdateForumTopicInfo:
 		return UnmarshalUpdateForumTopicInfo(result.Data)
@@ -29145,8 +34333,14 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateChatAction:
 		return UnmarshalUpdateChatAction(result.Data)
 
-	case TypeUpdatePendingTextMessage:
-		return UnmarshalUpdatePendingTextMessage(result.Data)
+	case TypeUpdatePendingMessage:
+		return UnmarshalUpdatePendingMessage(result.Data)
+
+	case TypeUpdateStopMessageDraft:
+		return UnmarshalUpdateStopMessageDraft(result.Data)
+
+	case TypeUpdateCommunity:
+		return UnmarshalUpdateCommunity(result.Data)
 
 	case TypeUpdateUserStatus:
 		return UnmarshalUpdateUserStatus(result.Data)
@@ -29171,6 +34365,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateSupergroupFullInfo:
 		return UnmarshalUpdateSupergroupFullInfo(result.Data)
+
+	case TypeUpdateCommunityFullInfo:
+		return UnmarshalUpdateCommunityFullInfo(result.Data)
 
 	case TypeUpdateServiceNotification:
 		return UnmarshalUpdateServiceNotification(result.Data)
@@ -29253,6 +34450,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateUnreadChatCount:
 		return UnmarshalUpdateUnreadChatCount(result.Data)
 
+	case TypeUpdateChatJoinResult:
+		return UnmarshalUpdateChatJoinResult(result.Data)
+
 	case TypeUpdateStory:
 		return UnmarshalUpdateStory(result.Data)
 
@@ -29273,6 +34473,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateStoryStealthMode:
 		return UnmarshalUpdateStoryStealthMode(result.Data)
+
+	case TypeUpdateAllowedBotUsernamePremiumSuffixes:
+		return UnmarshalUpdateAllowedBotUsernamePremiumSuffixes(result.Data)
 
 	case TypeUpdateTrustedMiniAppBots:
 		return UnmarshalUpdateTrustedMiniAppBots(result.Data)
@@ -29313,11 +34516,23 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateProfileAccentColors:
 		return UnmarshalUpdateProfileAccentColors(result.Data)
 
+	case TypeUpdateWebBrowserSettings:
+		return UnmarshalUpdateWebBrowserSettings(result.Data)
+
 	case TypeUpdateLanguagePackStrings:
 		return UnmarshalUpdateLanguagePackStrings(result.Data)
 
 	case TypeUpdateConnectionState:
 		return UnmarshalUpdateConnectionState(result.Data)
+
+	case TypeUpdateWebProxyCarrierOpened:
+		return UnmarshalUpdateWebProxyCarrierOpened(result.Data)
+
+	case TypeUpdateWebProxyCarrierData:
+		return UnmarshalUpdateWebProxyCarrierData(result.Data)
+
+	case TypeUpdateWebProxyCarrierClosed:
+		return UnmarshalUpdateWebProxyCarrierClosed(result.Data)
 
 	case TypeUpdateFreezeState:
 		return UnmarshalUpdateFreezeState(result.Data)
@@ -29330,6 +34545,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateUnconfirmedSession:
 		return UnmarshalUpdateUnconfirmedSession(result.Data)
+
+	case TypeUpdateSimBindingState:
+		return UnmarshalUpdateSimBindingState(result.Data)
 
 	case TypeUpdateAttachmentMenuBots:
 		return UnmarshalUpdateAttachmentMenuBots(result.Data)
@@ -29358,8 +34576,20 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateOwnedStarCount:
 		return UnmarshalUpdateOwnedStarCount(result.Data)
 
-	case TypeUpdateOwnedTonCount:
-		return UnmarshalUpdateOwnedTonCount(result.Data)
+	case TypeUpdateOwnedGramCount:
+		return UnmarshalUpdateOwnedGramCount(result.Data)
+
+	case TypeUpdateTonWalletState:
+		return UnmarshalUpdateTonWalletState(result.Data)
+
+	case TypeUpdateTonWalletGaslessTransfersInfo:
+		return UnmarshalUpdateTonWalletGaslessTransfersInfo(result.Data)
+
+	case TypeUpdateTonWalletTonConnectSession:
+		return UnmarshalUpdateTonWalletTonConnectSession(result.Data)
+
+	case TypeUpdateTonWalletTonConnectSessionDisconnectRequired:
+		return UnmarshalUpdateTonWalletTonConnectSessionDisconnectRequired(result.Data)
 
 	case TypeUpdateChatRevenueAmount:
 		return UnmarshalUpdateChatRevenueAmount(result.Data)
@@ -29367,11 +34597,14 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateStarRevenueStatus:
 		return UnmarshalUpdateStarRevenueStatus(result.Data)
 
-	case TypeUpdateTonRevenueStatus:
-		return UnmarshalUpdateTonRevenueStatus(result.Data)
+	case TypeUpdateGramRevenueStatus:
+		return UnmarshalUpdateGramRevenueStatus(result.Data)
 
 	case TypeUpdateSpeechRecognitionTrial:
 		return UnmarshalUpdateSpeechRecognitionTrial(result.Data)
+
+	case TypeUpdateSpeechRecognitionInFile:
+		return UnmarshalUpdateSpeechRecognitionInFile(result.Data)
 
 	case TypeUpdateGroupCallMessageLevels:
 		return UnmarshalUpdateGroupCallMessageLevels(result.Data)
@@ -29421,6 +34654,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 	case TypeUpdateNewChosenInlineResult:
 		return UnmarshalUpdateNewChosenInlineResult(result.Data)
 
+	case TypeUpdateNewGuestQuery:
+		return UnmarshalUpdateNewGuestQuery(result.Data)
+
 	case TypeUpdateNewCallbackQuery:
 		return UnmarshalUpdateNewCallbackQuery(result.Data)
 
@@ -29429,6 +34665,18 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateNewBusinessCallbackQuery:
 		return UnmarshalUpdateNewBusinessCallbackQuery(result.Data)
+
+	case TypeUpdateNewWidgetQuery:
+		return UnmarshalUpdateNewWidgetQuery(result.Data)
+
+	case TypeUpdateNewInlineWidgetQuery:
+		return UnmarshalUpdateNewInlineWidgetQuery(result.Data)
+
+	case TypeUpdateNewWidgetCopyQuery:
+		return UnmarshalUpdateNewWidgetCopyQuery(result.Data)
+
+	case TypeUpdateNewBotProfileWidgetQuery:
+		return UnmarshalUpdateNewBotProfileWidgetQuery(result.Data)
 
 	case TypeUpdateNewShippingQuery:
 		return UnmarshalUpdateNewShippingQuery(result.Data)
@@ -29441,6 +34689,9 @@ func (client *Client) TestUseUpdate() (Update, error) {
 
 	case TypeUpdateNewCustomQuery:
 		return UnmarshalUpdateNewCustomQuery(result.Data)
+
+	case TypeUpdateUserSubscription:
+		return UnmarshalUpdateUserSubscription(result.Data)
 
 	case TypeUpdatePoll:
 		return UnmarshalUpdatePoll(result.Data)
